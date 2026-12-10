@@ -17,8 +17,9 @@ jobs:
         run: ./gradlew build --no-daemon -q || true
       - name: Dump API
         run: |
+          set +e +o pipefail
           mkdir -p dump
-          find ~/.gradle $GITHUB_WORKSPACE/.gradle $GITHUB_WORKSPACE/build -name "*.jar" 2>/dev/null | sort > dump/jars.txt
+          find ~/.gradle $GITHUB_WORKSPACE -name "*.jar" 2>/dev/null | sort > dump/jars.txt
           API=$(grep -iE "labymod.*api|/api-[0-9]" dump/jars.txt | grep -v sources | head -20)
           echo "$API" > dump/api-jars.txt
           for j in $API; do unzip -Z1 "$j" | grep '\.class$' | grep -v '\$' ; done | sort -u > dump/api-classes.txt

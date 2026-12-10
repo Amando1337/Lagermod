@@ -76,6 +76,37 @@ public class StorageChest {
         || (this.category != null && this.category.toLowerCase(Locale.ROOT).contains(q));
   }
 
+  public void moveTo(String row, String number, ChestPosition position) {
+    this.row = clean(row);
+    this.number = clean(number);
+    this.position = position.key();
+  }
+
+  public void setName(String name) {
+    this.name = name == null || name.isBlank() ? null : name.trim();
+  }
+
+  public void setCategory(String category) {
+    this.category = category == null || category.isBlank() ? null : category.trim();
+  }
+
+  public void setLocation(ChestLocation location) {
+    this.location = location;
+  }
+
+  /** Alter der Daten in Tagen, seit die Kiste zuletzt geprüft wurde. */
+  public long ageDays() {
+    return Math.max(0, (System.currentTimeMillis() - this.lastChecked) / 86_400_000L);
+  }
+
+  public int totalAmount() {
+    int total = 0;
+    for (StoredItem item : this.items) {
+      total = (int) Math.min(Integer.MAX_VALUE, (long) total + item.getAmount());
+    }
+    return total;
+  }
+
   public void touch() {
     this.lastChecked = System.currentTimeMillis();
   }

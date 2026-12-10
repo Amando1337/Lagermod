@@ -1,7 +1,9 @@
 package de.amando.lagermod.core.data;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -12,6 +14,10 @@ public class Storage {
   private String id;
   private String name;
   private List<StorageChest> chests = new ArrayList<>();
+  /** Im HUD angezeigte Items (Summen-Schlüssel). */
+  private List<String> pinned = new ArrayList<>();
+  /** Mindestbestand pro Item (Summen-Schlüssel → Anzahl). */
+  private Map<String, Integer> minimums = new LinkedHashMap<>();
 
   public Storage() {
   }
@@ -32,6 +38,13 @@ public class Storage {
       this.chests = new ArrayList<>();
     }
     this.chests.removeIf(chest -> chest == null);
+    if (this.pinned == null) {
+      this.pinned = new ArrayList<>();
+    }
+    if (this.minimums == null) {
+      this.minimums = new LinkedHashMap<>();
+    }
+    this.minimums.values().removeIf(value -> value == null || value <= 0);
     for (StorageChest chest : this.chests) {
       chest.repair();
     }
@@ -44,6 +57,46 @@ public class Storage {
       }
     }
     return null;
+  }
+
+  public StorageChest findChestById(String id) {
+    for (StorageChest chest : this.chests) {
+      if (chest.getId().equals(id)) {
+        return chest;
+      }
+    }
+    return null;
+  }
+
+  /** Findet eine Kiste über ihren Block, auch über die zweite Hälfte einer Doppelkiste. */
+  public StorageChest findChestAt(ChestLocation location) {
+    if (location == null) {
+      return null;
+    }
+    StorageChest neighbour = null;
+    for (StorageChest chest : this.chests) {
+      if (location.sameBlock(chest.getLocation())) {
+        return chest;
+      }
+      if (neighbour == null && location.isNeighbour(chest.getLocation())) {
+        neighbour = chest;
+      }
+    }
+    return neighbour;
+  }
+
+  public void setName(String name) {
+    if (name != null && !name.isBlank()) {
+      this.name = name.trim();
+    }
+  }
+
+  public List<String> getPinned() {
+    return this.pinned;
+  }
+
+  public Map<String, Integer> getMinimums() {
+    return this.minimums;
   }
 
   public String getId() {

@@ -22,5 +22,16 @@
   "kistenlagermod.screen.position.middle": "Mitte",
   "kistenlagermod.screen.position.bottom": "Unten",
   "kistenlagermod.screen.position.label": "Position: %s ▼",
-  "kistenlagermod.screen.search.not_found": "Keine Treffer für \"%s\""
+  "kistenlagermod.screen.search.not_found": "Keine Treffer für \"%s\"",
+  "kistenlagermod.settings.enabled.name": "Addon aktiv",
+  "kistenlagermod.settings.enabled.description": "Schaltet LagerMod ein oder aus",
+  "lagermod.feedback.added": "Hinzugefügt: %s× %s",
+  "lagermod.feedback.removed": "Entfernt: %s× %s",
+  "lagermod.feedback.invalid_name": "Bitte einen Item-Namen eingeben.",
+  "lagermod.feedback.invalid_amount": "Bitte eine Anzahl größer als 0 eingeben (nur Ziffern).",
+  "lagermod.feedback.not_enough": "In dieser Kiste sind nur %s× %s.",
+  "lagermod.feedback.chest_not_found": "Diese Kiste gibt es nicht im Lager.",
+  "lagermod.feedback.chest_not_found_hint": "Diese Kiste gibt es nicht. %s liegt hier: %s",
+  "lagermod.feedback.item_not_in_chest": "%s liegt nicht in dieser Kiste.",
+  "lagermod.feedback.item_not_in_chest_hint": "%s liegt nicht hier, sondern: %s"
 }

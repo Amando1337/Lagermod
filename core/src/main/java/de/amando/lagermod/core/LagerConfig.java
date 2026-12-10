@@ -1,4 +1,4 @@
-package lager;
+package de.amando.lagermod.core;
 
 import net.labymod.api.addon.AddonConfig;
 import net.labymod.api.client.gui.screen.key.Key;

@@ -78,3 +78,8 @@ access_widener_index.json
 
 # Don't ignore libraries
 !libs/*.jar
+# Nur lokal
+/bin/
+/core/bin/
+/api/bin/
+/run/

@@ -1,0 +1,731 @@
+=== net.labymod.api.event.client.gui.screen.ActivityInitializeEvent
+Compiled from "ActivityInitializeEvent.java"
+public final class net.labymod.api.event.client.gui.screen.ActivityInitializeEvent extends java.lang.Record implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ActivityInitializeEvent(net.labymod.api.client.gui.screen.activity.Activity);
+  public java.lang.String getIdentifier();
+  public boolean is(java.lang.Class<? extends net.labymod.api.client.gui.screen.activity.Activity>);
+  public boolean is(java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.labymod.api.client.gui.screen.activity.Activity activity();
+}
+=== net.labymod.api.event.client.gui.screen.ActivityOpenEvent
+Compiled from "ActivityOpenEvent.java"
+public class net.labymod.api.event.client.gui.screen.ActivityOpenEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ActivityOpenEvent(net.labymod.api.client.gui.screen.activity.Activity);
+  public net.labymod.api.client.gui.screen.activity.Activity activity();
+}
+=== net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent
+Compiled from "ContainerScreenRenderEvent.java"
+public final class net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent();
+  public net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent set(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.gui.screen.container.ContainerScreenView, net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer);
+  public net.labymod.api.client.gui.screen.ScreenContext screenContext();
+  public net.labymod.api.client.gui.screen.container.ContainerScreenView view();
+  public net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer layer();
+}
+=== net.labymod.api.event.client.gui.screen.ContainerSlotClickEvent
+Compiled from "ContainerSlotClickEvent.java"
+public final class net.labymod.api.event.client.gui.screen.ContainerSlotClickEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ContainerSlotClickEvent(net.labymod.api.client.gui.screen.container.ContainerScreenView, int, boolean, int, net.labymod.api.client.gui.screen.container.ContainerClickType, boolean, boolean);
+  public net.labymod.api.client.gui.screen.container.ContainerScreenView view();
+  public int slotIndex();
+  public net.labymod.api.client.gui.screen.container.ContainerSlotView slot();
+  public boolean isOutside();
+  public net.labymod.api.client.gui.screen.container.ContainerClickType type();
+  public boolean isSecondary();
+  public boolean isWholeStack();
+  public int swapHotbarSlot();
+  public boolean isSwapWithOffHand();
+  public int rawButton();
+  public boolean isSweep();
+  public boolean isProgrammatic();
+}
+=== net.labymod.api.event.client.gui.screen.FileDroppedEvent
+Compiled from "FileDroppedEvent.java"
+public class net.labymod.api.event.client.gui.screen.FileDroppedEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.FileDroppedEvent(net.labymod.api.client.gui.mouse.MutableMouse, java.util.List<java.nio.file.Path>);
+  public net.labymod.api.client.gui.mouse.MutableMouse mouse();
+  public java.util.List<java.nio.file.Path> paths();
+}
+=== net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent
+Compiled from "IngameMenuInitializeEvent.java"
+public class net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent();
+  public void addButton(net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent$PauseMenuButton);
+  public void addLeftButton(net.labymod.api.client.component.Component, net.labymod.api.client.gui.icon.Icon, java.lang.Runnable);
+  public void addRightButton(net.labymod.api.client.component.Component, net.labymod.api.client.gui.icon.Icon, java.lang.Runnable);
+  public void addLeftButton(net.labymod.api.client.component.Component, java.lang.Runnable);
+  public void addRightButton(net.labymod.api.client.component.Component, java.lang.Runnable);
+  public void forEachRightButton(java.util.function.Consumer<net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent$PauseMenuButton>);
+  public void forEachLeftButton(java.util.function.Consumer<net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent$PauseMenuButton>);
+  public void forEachButton(net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent$PauseMenuButtonPosition, java.util.function.Consumer<net.labymod.api.event.client.gui.screen.IngameMenuInitializeEvent$PauseMenuButton>);
+}
+=== net.labymod.api.event.client.gui.screen.MainMenuInitializeEvent
+Compiled from "MainMenuInitializeEvent.java"
+public class net.labymod.api.event.client.gui.screen.MainMenuInitializeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.MainMenuInitializeEvent();
+  public void addButton(net.labymod.api.event.client.gui.screen.MainMenuInitializeEvent$MainMenuButton);
+  public void addIconButton(net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.component.Component, java.lang.Runnable);
+  public void forEachButton(java.util.function.Consumer<net.labymod.api.event.client.gui.screen.MainMenuInitializeEvent$MainMenuButton>);
+}
+=== net.labymod.api.event.client.gui.screen.ScreenDisplayEvent
+Compiled from "ScreenDisplayEvent.java"
+public class net.labymod.api.event.client.gui.screen.ScreenDisplayEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ScreenDisplayEvent(net.labymod.api.client.gui.screen.ScreenWrapper, net.labymod.api.client.gui.screen.ScreenWrapper);
+  public net.labymod.api.client.gui.screen.ScreenInstance getPreviousScreen();
+  public net.labymod.api.client.gui.screen.ScreenInstance getScreen();
+  public void setScreen(net.labymod.api.client.gui.screen.ScreenInstance);
+}
+=== net.labymod.api.event.client.gui.screen.ScreenOpenEvent
+Compiled from "ScreenOpenEvent.java"
+public class net.labymod.api.event.client.gui.screen.ScreenOpenEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ScreenOpenEvent(net.labymod.api.client.gui.screen.ScreenInstance);
+  public net.labymod.api.client.gui.screen.ScreenInstance getScreen();
+  public net.labymod.api.client.gui.screen.ScreenInstance getPreviousScreen();
+  public void setScreen(net.labymod.api.client.gui.screen.ScreenInstance);
+}
+=== net.labymod.api.event.client.gui.screen.ScreenResizeEvent
+Compiled from "ScreenResizeEvent.java"
+public class net.labymod.api.event.client.gui.screen.ScreenResizeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ScreenResizeEvent(int, int, int, int);
+  public int getWidth();
+  public int getHeight();
+  public int getRawWidth();
+  public int getRawHeight();
+}
+=== net.labymod.api.event.client.gui.screen.ScreenUpdateVanillaWidgetEvent
+Compiled from "ScreenUpdateVanillaWidgetEvent.java"
+public class net.labymod.api.event.client.gui.screen.ScreenUpdateVanillaWidgetEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.ScreenUpdateVanillaWidgetEvent(net.labymod.api.client.gui.screen.widget.AbstractWidget<?>);
+  public net.labymod.api.client.gui.screen.widget.AbstractWidget<?> getWidget();
+}
+=== net.labymod.api.event.client.gui.screen.VanillaWidgetReplacementEvent
+Compiled from "VanillaWidgetReplacementEvent.java"
+public class net.labymod.api.event.client.gui.screen.VanillaWidgetReplacementEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.VanillaWidgetReplacementEvent(net.labymod.api.client.gui.screen.widget.AbstractWidget<?>);
+  public net.labymod.api.client.gui.screen.widget.AbstractWidget<?> getWidget();
+  public net.labymod.api.client.gui.screen.widget.converter.WidgetReplacementStrategy getReplacementStrategy();
+  public void setReplacementStrategy(net.labymod.api.client.gui.screen.widget.converter.WidgetReplacementStrategy);
+  public void setReplacement(java.util.function.Supplier<net.labymod.api.client.gui.screen.widget.AbstractWidget<?>>);
+  public void setReplacementStrategy(java.util.function.Supplier<net.labymod.api.client.gui.screen.widget.AbstractWidget<?>>, net.labymod.api.client.gui.screen.widget.converter.WidgetReplacementStrategy$ReplacementBehavior...);
+}
+=== net.labymod.api.event.client.gui.screen.VersionedScreenInitEvent
+Compiled from "VersionedScreenInitEvent.java"
+public class net.labymod.api.event.client.gui.screen.VersionedScreenInitEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.VersionedScreenInitEvent(java.lang.Object);
+  public java.lang.Object getVersionedScreen();
+}
+=== net.labymod.api.event.client.gui.screen.playerlist.PlayerListCardEvent
+Compiled from "PlayerListCardEvent.java"
+public class net.labymod.api.event.client.gui.screen.playerlist.PlayerListCardEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.playerlist.PlayerListCardEvent(net.labymod.api.client.gui.screen.playerlist.PlayerListEntry, java.util.List<net.labymod.api.client.component.Component>);
+  public net.labymod.api.client.gui.screen.playerlist.PlayerListEntry entry();
+  public java.util.List<net.labymod.api.client.component.Component> lines();
+}
+=== net.labymod.api.event.client.gui.screen.playerlist.PlayerListContextMenuEvent
+Compiled from "PlayerListContextMenuEvent.java"
+public class net.labymod.api.event.client.gui.screen.playerlist.PlayerListContextMenuEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.playerlist.PlayerListContextMenuEvent(net.labymod.api.client.gui.screen.playerlist.PlayerListEntry, net.labymod.api.client.gui.screen.widget.context.ContextMenu);
+  public net.labymod.api.client.gui.screen.playerlist.PlayerListEntry entry();
+  public net.labymod.api.client.gui.screen.widget.context.ContextMenu contextMenu();
+}
+=== net.labymod.api.event.client.gui.screen.playerlist.PlayerListUpdateEvent
+Compiled from "PlayerListUpdateEvent.java"
+public class net.labymod.api.event.client.gui.screen.playerlist.PlayerListUpdateEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.playerlist.PlayerListUpdateEvent();
+}
+=== net.labymod.api.event.client.gui.screen.playerlist.PlayerListUserUpdateEvent
+Compiled from "PlayerListUserUpdateEvent.java"
+public class net.labymod.api.event.client.gui.screen.playerlist.PlayerListUserUpdateEvent extends net.labymod.api.event.client.gui.screen.playerlist.PlayerListUpdateEvent {
+  public net.labymod.api.event.client.gui.screen.playerlist.PlayerListUserUpdateEvent(net.labymod.api.client.network.NetworkPlayerInfo);
+  public net.labymod.api.client.network.NetworkPlayerInfo playerInfo();
+}
+=== net.labymod.api.event.client.gui.screen.playerlist.ServerBannerEvent
+Compiled from "ServerBannerEvent.java"
+public class net.labymod.api.event.client.gui.screen.playerlist.ServerBannerEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.playerlist.ServerBannerEvent(java.lang.String, java.lang.String);
+  public java.lang.String getUrl();
+  public void setUrl(java.lang.String);
+  public java.lang.String getHash();
+  public void setHash(java.lang.String);
+}
+=== net.labymod.api.event.client.gui.screen.theme.ThemeChangeEvent
+Compiled from "ThemeChangeEvent.java"
+public class net.labymod.api.event.client.gui.screen.theme.ThemeChangeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.theme.ThemeChangeEvent(net.labymod.api.client.gui.screen.theme.Theme, net.labymod.api.client.gui.screen.theme.Theme, net.labymod.api.event.Phase);
+  public net.labymod.api.event.Phase phase();
+  public net.labymod.api.client.gui.screen.theme.Theme oldTheme();
+  public net.labymod.api.client.gui.screen.theme.Theme newTheme();
+  public void setNewTheme(net.labymod.api.client.gui.screen.theme.Theme);
+}
+=== net.labymod.api.event.client.gui.screen.theme.ThemeLoadEvent
+Compiled from "ThemeLoadEvent.java"
+public class net.labymod.api.event.client.gui.screen.theme.ThemeLoadEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.theme.ThemeLoadEvent(net.labymod.api.event.client.gui.screen.theme.ThemeLoadEvent$Phase, net.labymod.api.client.gui.screen.theme.Theme);
+  public net.labymod.api.event.client.gui.screen.theme.ThemeLoadEvent$Phase phase();
+  public net.labymod.api.client.gui.screen.theme.Theme theme();
+}
+=== net.labymod.api.event.client.gui.screen.theme.ThemeRegisterEvent
+Compiled from "ThemeRegisterEvent.java"
+public class net.labymod.api.event.client.gui.screen.theme.ThemeRegisterEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.theme.ThemeRegisterEvent(net.labymod.api.client.gui.screen.theme.Theme);
+  public net.labymod.api.client.gui.screen.theme.Theme theme();
+}
+=== net.labymod.api.event.client.gui.screen.theme.ThemeUnregisterEvent
+Compiled from "ThemeUnregisterEvent.java"
+public class net.labymod.api.event.client.gui.screen.theme.ThemeUnregisterEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.theme.ThemeUnregisterEvent(net.labymod.api.client.gui.screen.theme.Theme);
+  public net.labymod.api.client.gui.screen.theme.Theme theme();
+}
+=== net.labymod.api.event.client.gui.screen.theme.ThemeUpdateEvent
+Compiled from "ThemeUpdateEvent.java"
+public class net.labymod.api.event.client.gui.screen.theme.ThemeUpdateEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.theme.ThemeUpdateEvent(net.labymod.api.client.gui.screen.theme.Theme, net.labymod.api.event.client.gui.screen.theme.ThemeUpdateEvent$Reason);
+  public net.labymod.api.client.gui.screen.theme.Theme theme();
+  public net.labymod.api.event.client.gui.screen.theme.ThemeUpdateEvent$Reason reason();
+}
+=== net.labymod.api.event.client.gui.screen.title.TitleScreenLogoInitializeEvent
+Compiled from "TitleScreenLogoInitializeEvent.java"
+public class net.labymod.api.event.client.gui.screen.title.TitleScreenLogoInitializeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.title.TitleScreenLogoInitializeEvent(java.lang.String, net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.widget.Widget);
+  public java.lang.String getType();
+  public net.labymod.api.client.gui.screen.widget.Widget getMinecraftWidget();
+  public net.labymod.api.client.gui.screen.widget.Widget getEditionWidget();
+  public void setMinecraftWidget(net.labymod.api.client.gui.screen.widget.Widget);
+  public void setEditionWidget(net.labymod.api.client.gui.screen.widget.Widget);
+}
+=== net.labymod.api.event.client.gui.screen.title.TitleScreenRenderEvent
+Compiled from "TitleScreenRenderEvent.java"
+public final class net.labymod.api.event.client.gui.screen.title.TitleScreenRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.title.TitleScreenRenderEvent(net.labymod.api.event.Phase, net.labymod.api.client.render.matrix.Stack, net.labymod.api.client.gui.mouse.MutableMouse, float);
+  public net.labymod.api.event.Phase phase();
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public net.labymod.api.client.gui.mouse.MutableMouse mouse();
+  public float getPartialTicks();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+=== net.labymod.api.event.client.gui.screen.title.TitleScreenSplashTextEvent
+Compiled from "TitleScreenSplashTextEvent.java"
+public final class net.labymod.api.event.client.gui.screen.title.TitleScreenSplashTextEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.gui.screen.title.TitleScreenSplashTextEvent(java.lang.String);
+  public void setSplashText(java.lang.String);
+  public java.lang.String getSplashText();
+}
+=== net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent
+Compiled from "TooltipOpenEvent.java"
+public class net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent implements net.labymod.api.event.Event,net.labymod.api.event.Cancellable {
+  public net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.tooltip.Tooltip);
+  public net.labymod.api.client.gui.screen.widget.Widget target();
+  public net.labymod.api.client.gui.tooltip.Tooltip tooltip();
+  public java.util.List<net.labymod.api.client.gui.tooltip.TooltipPart> parts();
+  public void addLine(net.labymod.api.client.component.Component);
+  public net.labymod.api.client.gui.tooltip.TooltipContent content();
+  public net.labymod.api.client.gui.tooltip.TooltipAnchor anchor();
+  public void setAnchor(net.labymod.api.client.gui.tooltip.TooltipAnchor);
+  public net.labymod.api.client.gui.tooltip.TooltipRenderer renderer();
+  public void setRenderer(net.labymod.api.client.gui.tooltip.TooltipRenderer);
+  public boolean isCancelled();
+  public void setCancelled(boolean);
+}
+=== net.labymod.api.event.client.gui.screen.tree.ScreenPhase
+Compiled from "ScreenPhase.java"
+public final class net.labymod.api.event.client.gui.screen.tree.ScreenPhase extends java.lang.Enum<net.labymod.api.event.client.gui.screen.tree.ScreenPhase> {
+  public static final net.labymod.api.event.client.gui.screen.tree.ScreenPhase PRE;
+  public static final net.labymod.api.event.client.gui.screen.tree.ScreenPhase POST;
+  public static net.labymod.api.event.client.gui.screen.tree.ScreenPhase[] values();
+  public static net.labymod.api.event.client.gui.screen.tree.ScreenPhase valueOf(java.lang.String);
+}
+=== net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopHandler
+Compiled from "ScreenTreeTopHandler.java"
+public interface net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopHandler {
+  public default void mouseClicked(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
+  public default boolean mouseClickedUnhandled(net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
+  public default void mouseReleased(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
+  public default void mouseScrolled(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, double);
+  public default void mouseDragged(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton, double, double);
+  public default void fileDropped(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.MouseUser, net.labymod.api.client.gui.mouse.MutableMouse, java.util.List<java.nio.file.Path>);
+  public default void keyPressed(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.KeyboardUser, net.labymod.api.client.gui.screen.key.Key, net.labymod.api.client.gui.screen.key.InputType);
+  public default void keyReleased(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.KeyboardUser, net.labymod.api.client.gui.screen.key.Key, net.labymod.api.client.gui.screen.key.InputType);
+  public default void charTyped(net.labymod.api.event.client.gui.screen.tree.ScreenPhase, net.labymod.api.client.gui.KeyboardUser, net.labymod.api.client.gui.screen.key.Key, char);
+}
+=== net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopRegistry
+Compiled from "ScreenTreeTopRegistry.java"
+public interface net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopRegistry extends net.labymod.api.service.Registry<net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopHandler>, net.labymod.api.event.client.gui.screen.tree.ScreenTreeTopHandler {
+}
+=== net.labymod.api.event.client.render.CancellableRenderEvent
+Compiled from "CancellableRenderEvent.java"
+public abstract class net.labymod.api.event.client.render.CancellableRenderEvent extends net.labymod.api.event.client.render.RenderEvent implements net.labymod.api.event.Cancellable {
+  public boolean isCancelled();
+  public void setCancelled(boolean);
+}
+=== net.labymod.api.event.client.render.CancellableScreenRenderEvent
+Compiled from "CancellableScreenRenderEvent.java"
+public abstract class net.labymod.api.event.client.render.CancellableScreenRenderEvent extends net.labymod.api.event.client.render.ScreenRenderEvent implements net.labymod.api.event.Cancellable {
+  public boolean isCancelled();
+  public void setCancelled(boolean);
+}
+=== net.labymod.api.event.client.render.GameRenderEvent
+Compiled from "GameRenderEvent.java"
+public class net.labymod.api.event.client.render.GameRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.GameRenderEvent(net.labymod.api.event.Phase, net.labymod.api.client.gui.screen.ScreenContext);
+  public net.labymod.api.event.Phase phase();
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public net.labymod.api.client.gui.screen.ScreenContext context();
+  public float getPartialTicks();
+}
+=== net.labymod.api.event.client.render.PlayerNameTagRenderEvent
+Compiled from "PlayerNameTagRenderEvent.java"
+public class net.labymod.api.event.client.render.PlayerNameTagRenderEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public static final net.labymod.api.client.component.TextComponent EDITED_COMPONENT;
+  public net.labymod.api.event.client.render.PlayerNameTagRenderEvent(net.labymod.api.event.client.render.PlayerNameTagRenderEvent$Context, net.labymod.api.client.network.NetworkPlayerInfo, net.labymod.api.client.component.Component, net.labymod.api.client.entity.player.tag.TagType);
+  public net.labymod.api.event.client.render.PlayerNameTagRenderEvent$Context context();
+  public net.labymod.api.client.network.NetworkPlayerInfo getPlayerInfo();
+  public net.labymod.api.client.network.NetworkPlayerInfo playerInfo();
+  public net.labymod.api.client.component.Component nameTag();
+  public net.labymod.api.client.entity.player.tag.TagType tagType();
+  public void setNameTag(net.labymod.api.client.component.Component);
+}
+=== net.labymod.api.event.client.render.RenderEvent
+Compiled from "RenderEvent.java"
+public class net.labymod.api.event.client.render.RenderEvent extends net.labymod.api.event.client.render.StackCheckingEvent {
+  public net.labymod.api.event.client.render.RenderEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase);
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public net.labymod.api.event.Phase phase();
+}
+=== net.labymod.api.event.client.render.RenderHandEvent
+Compiled from "RenderHandEvent.java"
+public class net.labymod.api.event.client.render.RenderHandEvent extends net.labymod.api.event.client.render.CancellableRenderEvent {
+  public net.labymod.api.event.client.render.RenderHandEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase);
+}
+=== net.labymod.api.event.client.render.RenderTypeAttachmentEvent
+Compiled from "RenderTypeAttachmentEvent.java"
+public class net.labymod.api.event.client.render.RenderTypeAttachmentEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.RenderTypeAttachmentEvent(java.lang.String, net.labymod.api.event.client.render.RenderTypeAttachmentEvent$State, net.labymod.api.event.Phase);
+  public java.lang.String name();
+  public net.labymod.api.event.client.render.RenderTypeAttachmentEvent$State state();
+  public net.labymod.api.event.Phase phase();
+}
+=== net.labymod.api.event.client.render.ScreenRenderEvent
+Compiled from "ScreenRenderEvent.java"
+public class net.labymod.api.event.client.render.ScreenRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.ScreenRenderEvent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase);
+  public net.labymod.api.client.gui.screen.ScreenContext screenContext();
+  public net.labymod.api.event.Phase phase();
+  public float getTickDelta();
+}
+=== net.labymod.api.event.client.render.StackCheckingEvent
+Compiled from "StackCheckingEvent.java"
+public abstract class net.labymod.api.event.client.render.StackCheckingEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.StackCheckingEvent();
+  public void preInvoke(net.labymod.api.event.method.SubscribeMethod);
+  public abstract net.labymod.api.client.render.matrix.Stack stack();
+  public void postInvoke(net.labymod.api.event.method.SubscribeMethod);
+}
+=== net.labymod.api.event.client.render.camera.CameraRotationEvent
+Compiled from "CameraRotationEvent.java"
+public class net.labymod.api.event.client.render.camera.CameraRotationEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.camera.CameraRotationEvent(float, float);
+  public float getYaw();
+  public float getPitch();
+  public void setYaw(float);
+  public void setPitch(float);
+}
+=== net.labymod.api.event.client.render.camera.CameraSetupEvent
+Compiled from "CameraSetupEvent.java"
+public class net.labymod.api.event.client.render.camera.CameraSetupEvent extends net.labymod.api.event.client.render.RenderEvent {
+  public net.labymod.api.event.client.render.camera.CameraSetupEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase);
+}
+=== net.labymod.api.event.client.render.entity.DroppedItemScaleEvent
+Compiled from "DroppedItemScaleEvent.java"
+public class net.labymod.api.event.client.render.entity.DroppedItemScaleEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.entity.DroppedItemScaleEvent();
+  public net.labymod.api.event.client.render.entity.DroppedItemScaleEvent set(net.labymod.api.client.entity.Entity, net.labymod.api.client.world.item.ItemStack, net.labymod.api.client.render.matrix.Stack);
+  public net.labymod.api.client.entity.Entity entity();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public float scale();
+  public void multiplyScale(float);
+}
+=== net.labymod.api.event.client.render.entity.EntityRenderEvent
+Compiled from "EntityRenderEvent.java"
+public class net.labymod.api.event.client.render.entity.EntityRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.entity.EntityRenderEvent(net.labymod.api.client.entity.Entity, net.labymod.api.event.Phase);
+  public net.labymod.api.client.entity.Entity entity();
+  public net.labymod.api.event.Phase phase();
+}
+=== net.labymod.api.event.client.render.entity.EntityRenderPassEvent
+Compiled from "EntityRenderPassEvent.java"
+public class net.labymod.api.event.client.render.entity.EntityRenderPassEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.entity.EntityRenderPassEvent(net.labymod.api.event.client.render.entity.EntityRenderPassEvent$Phase);
+  public net.labymod.api.event.client.render.entity.EntityRenderPassEvent$Phase getPhase();
+}
+=== net.labymod.api.event.client.render.entity.LivingEntityScaleEvent
+Compiled from "LivingEntityScaleEvent.java"
+public class net.labymod.api.event.client.render.entity.LivingEntityScaleEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.entity.LivingEntityScaleEvent(net.labymod.api.client.entity.LivingEntity);
+  public net.labymod.api.client.entity.LivingEntity entity();
+  public float scale();
+  public void setScale(float);
+}
+=== net.labymod.api.event.client.render.entity.layers.ItemInHandLayerRenderEvent
+Compiled from "ItemInHandLayerRenderEvent.java"
+public class net.labymod.api.event.client.render.entity.layers.ItemInHandLayerRenderEvent extends net.labymod.api.event.client.render.CancellableRenderEvent {
+  public net.labymod.api.event.client.render.entity.layers.ItemInHandLayerRenderEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase, net.labymod.api.client.entity.LivingEntity, net.labymod.api.client.world.item.ItemStack, net.labymod.api.client.render.model.ModelTransformType, net.labymod.api.client.entity.LivingEntity$HandSide, int);
+  public net.labymod.api.client.entity.LivingEntity livingEntity();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public net.labymod.api.client.render.model.ModelTransformType type();
+  public net.labymod.api.client.entity.LivingEntity$HandSide handSide();
+  public int getCombinedLight();
+}
+=== net.labymod.api.event.client.render.font.StringRenderEvent
+Compiled from "StringRenderEvent.java"
+public class net.labymod.api.event.client.render.font.StringRenderEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.font.StringRenderEvent(net.labymod.api.client.render.matrix.Stack, java.lang.String, float, float, int, boolean);
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public java.lang.String getText();
+  public float getX();
+  public float getY();
+  public int getColor();
+  public void setColor(int);
+  public boolean isShadow();
+  public void setShadow(boolean);
+}
+=== net.labymod.api.event.client.render.font.StringWidthEvent
+Compiled from "StringWidthEvent.java"
+public class net.labymod.api.event.client.render.font.StringWidthEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.font.StringWidthEvent(java.lang.CharSequence, net.labymod.api.client.component.format.Style, int);
+  public java.lang.CharSequence getText();
+  public net.labymod.api.client.component.format.Style getStyle();
+  public int getWidth();
+  public void setWidth(int);
+}
+=== net.labymod.api.event.client.render.item.GuiItemLocation
+Compiled from "GuiItemLocation.java"
+public final class net.labymod.api.event.client.render.item.GuiItemLocation extends java.lang.Enum<net.labymod.api.event.client.render.item.GuiItemLocation> {
+  public static final net.labymod.api.event.client.render.item.GuiItemLocation HOTBAR;
+  public static final net.labymod.api.event.client.render.item.GuiItemLocation CONTAINER;
+  public static final net.labymod.api.event.client.render.item.GuiItemLocation CURSOR;
+  public static final net.labymod.api.event.client.render.item.GuiItemLocation OTHER;
+  public static net.labymod.api.event.client.render.item.GuiItemLocation[] values();
+  public static net.labymod.api.event.client.render.item.GuiItemLocation valueOf(java.lang.String);
+}
+=== net.labymod.api.event.client.render.item.HotbarSlotRenderEvent
+Compiled from "HotbarSlotRenderEvent.java"
+public final class net.labymod.api.event.client.render.item.HotbarSlotRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.item.HotbarSlotRenderEvent();
+  public net.labymod.api.event.client.render.item.HotbarSlotRenderEvent set(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.world.item.ItemStack, int, boolean, boolean, int, int);
+  public net.labymod.api.client.gui.screen.ScreenContext screenContext();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public int hotbarSlot();
+  public boolean isOffhand();
+  public boolean isSelected();
+  public boolean isPreview();
+  public int x();
+  public int y();
+}
+=== net.labymod.api.event.client.render.item.ItemDecorationRenderEvent
+Compiled from "ItemDecorationRenderEvent.java"
+public final class net.labymod.api.event.client.render.item.ItemDecorationRenderEvent implements net.labymod.api.event.Event {
+  public static final int OFFHAND_SLOT;
+  public net.labymod.api.event.client.render.item.ItemDecorationRenderEvent();
+  public net.labymod.api.event.client.render.item.ItemDecorationRenderEvent set(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.world.item.ItemStack, int, int, boolean, net.labymod.api.event.client.render.item.GuiItemLocation, int, int);
+  public net.labymod.api.client.gui.screen.ScreenContext screenContext();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public int x();
+  public int y();
+  public boolean barVisible();
+  public net.labymod.api.event.client.render.item.GuiItemLocation location();
+  public int hotbarSlot();
+  public int containerSlot();
+}
+=== net.labymod.api.event.client.render.item.ItemSlotBackgroundRenderEvent
+Compiled from "ItemSlotBackgroundRenderEvent.java"
+public final class net.labymod.api.event.client.render.item.ItemSlotBackgroundRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.item.ItemSlotBackgroundRenderEvent();
+  public net.labymod.api.event.client.render.item.ItemSlotBackgroundRenderEvent set(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.world.item.ItemStack, int, int, net.labymod.api.event.client.render.item.GuiItemLocation, int, int);
+  public net.labymod.api.client.gui.screen.ScreenContext screenContext();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public int x();
+  public int y();
+  public net.labymod.api.event.client.render.item.GuiItemLocation location();
+  public int hotbarSlot();
+  public int containerSlot();
+}
+=== net.labymod.api.event.client.render.item.PlayerItemRenderContextEvent
+Compiled from "PlayerItemRenderContextEvent.java"
+public class net.labymod.api.event.client.render.item.PlayerItemRenderContextEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.item.PlayerItemRenderContextEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.client.world.item.ItemStack, net.labymod.api.client.render.model.ModelTransformType, net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, int, float);
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public net.labymod.api.client.render.model.ModelTransformType transformType();
+  public net.labymod.api.client.entity.player.Player player();
+  public net.labymod.api.client.render.model.entity.player.PlayerModel playerModel();
+  public int getPackedLight();
+  public float getPartialTicks();
+}
+=== net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent
+Compiled from "RenderFirstPersonItemInHandEvent.java"
+public class net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, net.labymod.api.client.entity.LivingEntity$Hand, net.labymod.api.client.entity.LivingEntity$HandSide, net.labymod.api.client.world.item.ItemStack, net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent$AnimationType, float, float, float, boolean);
+  public net.labymod.api.client.render.matrix.Stack stack();
+  public net.labymod.api.client.entity.player.Player player();
+  public net.labymod.api.client.render.model.entity.player.PlayerModel playerModel();
+  public net.labymod.api.client.entity.LivingEntity$Hand hand();
+  public net.labymod.api.client.entity.LivingEntity$HandSide side();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent$AnimationType animationType();
+  public net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent$TransformPhase phase();
+  public void setPhase(net.labymod.api.event.client.render.item.RenderFirstPersonItemInHandEvent$TransformPhase);
+  public float getAttackProgress();
+  public void setAttackProgress(float);
+  public float getPartialTicks();
+  public float getEquipProgress();
+  public void setEquipProgress(float);
+  public boolean isRenderItem();
+  public void setRenderItem(boolean);
+  public boolean isUsingItem();
+  public void setUsingItem(boolean);
+  public boolean isApplyItemArmTransform();
+  public void setApplyItemArmTransform(boolean);
+  public boolean isApplyItemArmAttackTransform();
+  public void setApplyItemArmAttackTransform(boolean);
+  public boolean isAttackWhileItemUse();
+  public void setAttackWhileItemUse(boolean);
+}
+=== net.labymod.api.event.client.render.model.entity.HumanoidModelAnimateEvent
+Compiled from "HumanoidModelAnimateEvent.java"
+public class net.labymod.api.event.client.render.model.entity.HumanoidModelAnimateEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.model.entity.HumanoidModelAnimateEvent(net.labymod.api.client.entity.LivingEntity, net.labymod.api.client.render.model.entity.HumanoidModel, net.labymod.api.event.Phase);
+  public net.labymod.api.client.entity.LivingEntity livingEntity();
+  public net.labymod.api.client.render.model.entity.HumanoidModel model();
+  public net.labymod.api.event.Phase phase();
+}
+=== net.labymod.api.event.client.render.model.entity.HumanoidModelPoseAnimationEvent
+Compiled from "HumanoidModelPoseAnimationEvent.java"
+public class net.labymod.api.event.client.render.model.entity.HumanoidModelPoseAnimationEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.model.entity.HumanoidModelPoseAnimationEvent(net.labymod.api.event.Phase, net.labymod.api.client.entity.LivingEntity, net.labymod.api.client.entity.LivingEntity$HandSide);
+  public net.labymod.api.event.Phase phase();
+  public net.labymod.api.client.entity.LivingEntity livingEntity();
+  public net.labymod.api.client.entity.LivingEntity$HandSide handSide();
+}
+=== net.labymod.api.event.client.render.model.entity.player.PlayerCapeRenderEvent
+Compiled from "PlayerCapeRenderEvent.java"
+public class net.labymod.api.event.client.render.model.entity.player.PlayerCapeRenderEvent extends net.labymod.api.event.client.render.RenderEvent implements net.labymod.api.event.Cancellable {
+  public net.labymod.api.event.client.render.model.entity.player.PlayerCapeRenderEvent(net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase);
+  public net.labymod.api.client.entity.player.Player player();
+  public net.labymod.api.client.render.model.entity.player.PlayerModel playerModel();
+  public boolean isCancelled();
+  public void setCancelled(boolean);
+}
+=== net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent
+Compiled from "PlayerModelRenderEvent.java"
+public class net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent extends net.labymod.api.event.client.render.RenderEvent implements net.labymod.api.event.Cancellable {
+  public net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent(net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase, int);
+  public net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent(net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase, int, net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent$Type);
+  public net.labymod.api.client.entity.player.Player player();
+  public net.labymod.api.client.render.model.entity.player.PlayerModel model();
+  public int getLightCoords();
+  public net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent$Type type();
+  public boolean isCancelled();
+  public void setCancelled(boolean);
+}
+=== net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderHandEvent
+Compiled from "PlayerModelRenderHandEvent.java"
+public class net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderHandEvent extends net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderEvent {
+  public net.labymod.api.event.client.render.model.entity.player.PlayerModelRenderHandEvent(net.labymod.api.client.entity.player.Player, net.labymod.api.client.render.model.entity.player.PlayerModel, net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase, net.labymod.api.client.options.MainHand, int);
+  public net.labymod.api.client.options.MainHand hand();
+}
+=== net.labymod.api.event.client.render.overlay.ArmorBarRenderEvent
+Compiled from "ArmorBarRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.ArmorBarRenderEvent extends net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent {
+  public net.labymod.api.event.client.render.overlay.ArmorBarRenderEvent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase, net.labymod.api.client.entity.player.Player, int, int, int, int, int[], int[]);
+  public net.labymod.api.client.entity.player.Player player();
+  public int x();
+  public int y();
+  public int armorValue();
+  public int iconCount();
+  public int iconX(int);
+  public int iconY(int);
+}
+=== net.labymod.api.event.client.render.overlay.AttackIndicatorPositionEvent
+Compiled from "AttackIndicatorPositionEvent.java"
+public class net.labymod.api.event.client.render.overlay.AttackIndicatorPositionEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.overlay.AttackIndicatorPositionEvent(net.labymod.api.client.options.AttackIndicatorPosition);
+  public net.labymod.api.client.options.AttackIndicatorPosition position();
+  public void setPosition(net.labymod.api.client.options.AttackIndicatorPosition);
+}
+=== net.labymod.api.event.client.render.overlay.CameraOverlayRenderEvent
+Compiled from "CameraOverlayRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.CameraOverlayRenderEvent extends net.labymod.api.event.client.render.CancellableScreenRenderEvent {
+  public net.labymod.api.event.client.render.overlay.CameraOverlayRenderEvent(net.labymod.api.event.client.render.overlay.CameraOverlayRenderEvent$OverlayType, net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase, float);
+  public net.labymod.api.event.client.render.overlay.CameraOverlayRenderEvent$OverlayType overlayType();
+  public float getOpacity();
+  public void setOpacity(float);
+}
+=== net.labymod.api.event.client.render.overlay.FoodBarRenderEvent
+Compiled from "FoodBarRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.FoodBarRenderEvent extends net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent {
+  public net.labymod.api.event.client.render.overlay.FoodBarRenderEvent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase, net.labymod.api.client.entity.player.Player, int, int, int, int, float);
+  public net.labymod.api.client.entity.player.Player player();
+  public int x();
+  public int y();
+  public int jitterOffset();
+  public int foodLevel();
+  public float saturationLevel();
+}
+=== net.labymod.api.event.client.render.overlay.HeartBarLayoutEvent
+Compiled from "HeartBarLayoutEvent.java"
+public class net.labymod.api.event.client.render.overlay.HeartBarLayoutEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.overlay.HeartBarLayoutEvent(int);
+  public int vanillaRows();
+  public int rows();
+  public void setRows(int);
+}
+=== net.labymod.api.event.client.render.overlay.HeartBarRenderEvent
+Compiled from "HeartBarRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.HeartBarRenderEvent extends net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent {
+  public net.labymod.api.event.client.render.overlay.HeartBarRenderEvent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase, net.labymod.api.client.entity.player.Player, int, int, int, int, int, float, int, int, int, boolean, boolean);
+  public net.labymod.api.client.entity.player.Player player();
+  public int x();
+  public int y();
+  public int rowHeight();
+  public int offsetHeartIndex();
+  public int lowHealthJitter();
+  public float maxHealth();
+  public int playerHealth();
+  public int displayHealth();
+  public int absorptionAmount();
+  public boolean renderHighlight();
+  public boolean hardcore();
+}
+=== net.labymod.api.event.client.render.overlay.HudWidgetDropzoneElementShiftEvent
+Compiled from "HudWidgetDropzoneElementShiftEvent.java"
+public class net.labymod.api.event.client.render.overlay.HudWidgetDropzoneElementShiftEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.overlay.HudWidgetDropzoneElementShiftEvent(boolean, net.labymod.api.client.world.item.ItemStack);
+  public boolean isOffHandSide();
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+}
+=== net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent
+Compiled from "IngameOverlayElementRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent extends net.labymod.api.event.client.render.CancellableScreenRenderEvent {
+  public net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent(net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent$OverlayElementType, net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase);
+  public net.labymod.api.event.client.render.overlay.IngameOverlayElementRenderEvent$OverlayElementType elementType();
+}
+=== net.labymod.api.event.client.render.overlay.IngameOverlayRenderEvent
+Compiled from "IngameOverlayRenderEvent.java"
+public class net.labymod.api.event.client.render.overlay.IngameOverlayRenderEvent extends net.labymod.api.event.client.render.RenderEvent {
+  public net.labymod.api.event.client.render.overlay.IngameOverlayRenderEvent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.event.Phase, boolean);
+  public net.labymod.api.client.gui.screen.ScreenContext context();
+  public boolean isGuiHidden();
+}
+=== net.labymod.api.event.client.render.overlay.SelectedItemNameRenderEvent
+Compiled from "SelectedItemNameRenderEvent.java"
+public final class net.labymod.api.event.client.render.overlay.SelectedItemNameRenderEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.overlay.SelectedItemNameRenderEvent();
+  public net.labymod.api.event.client.render.overlay.SelectedItemNameRenderEvent set(net.labymod.api.client.world.item.ItemStack, net.labymod.api.client.component.Component, float);
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public net.labymod.api.client.component.Component name();
+  public void setName(net.labymod.api.client.component.Component);
+  public boolean isNameReplaced();
+  public java.util.List<net.labymod.api.client.component.Component> extraLines();
+  public float opacity();
+}
+=== net.labymod.api.event.client.render.post.PostProcessingScreenEvent
+Compiled from "PostProcessingScreenEvent.java"
+public final class net.labymod.api.event.client.render.post.PostProcessingScreenEvent extends java.lang.Record implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.post.PostProcessingScreenEvent(net.labymod.api.event.client.render.post.PostProcessingScreenEvent$Phase, float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.labymod.api.event.client.render.post.PostProcessingScreenEvent$Phase phase();
+  public float partialTicks();
+}
+=== net.labymod.api.event.client.render.shader.ShaderPipelineContextEvent
+Compiled from "ShaderPipelineContextEvent.java"
+public class net.labymod.api.event.client.render.shader.ShaderPipelineContextEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.shader.ShaderPipelineContextEvent();
+  public net.labymod.api.client.gfx.pipeline.renderer.shadow.ShadowRenderPassContext getShadowRenderPassContext();
+  public void setShadowRenderPassContext(net.labymod.api.client.gfx.pipeline.renderer.shadow.ShadowRenderPassContext);
+  public java.util.function.BooleanSupplier getActiveShaderPackSupplier();
+  public void setActiveShaderPackSupplier(java.util.function.BooleanSupplier);
+}
+=== net.labymod.api.event.client.render.state.EntityRenderStateCreationEvent
+Compiled from "EntityRenderStateCreationEvent.java"
+public final class net.labymod.api.event.client.render.state.EntityRenderStateCreationEvent extends java.lang.Record implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.state.EntityRenderStateCreationEvent(net.labymod.api.client.entity.Entity, float, net.labymod.api.laby3d.renderer.snapshot.ExtrasWriter);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.labymod.api.client.entity.Entity entity();
+  public float partialTicks();
+  public net.labymod.api.laby3d.renderer.snapshot.ExtrasWriter extrasWriter();
+}
+=== net.labymod.api.event.client.render.texture.UpdateLightmapTextureEvent
+Compiled from "UpdateLightmapTextureEvent.java"
+public class net.labymod.api.event.client.render.texture.UpdateLightmapTextureEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.texture.UpdateLightmapTextureEvent();
+}
+=== net.labymod.api.event.client.render.world.RenderBlockSelectionBoxEvent
+Compiled from "RenderBlockSelectionBoxEvent.java"
+public class net.labymod.api.event.client.render.world.RenderBlockSelectionBoxEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.render.world.RenderBlockSelectionBoxEvent(net.labymod.api.util.Color, net.labymod.api.util.Color, int, int, int);
+  public net.labymod.api.event.client.render.world.RenderBlockSelectionBoxEvent(net.labymod.api.util.Color, int, int, int);
+  public net.labymod.api.event.client.render.world.RenderBlockSelectionBoxEvent(int, int, int);
+  public net.labymod.api.util.Color getLineColor();
+  public net.labymod.api.util.Color getOverlayColor();
+  public void setLineColor(net.labymod.api.util.Color);
+  public int getX();
+  public int getY();
+  public int getZ();
+  public void setLineColor(java.awt.Color);
+  public void setOverlayColor(net.labymod.api.util.Color);
+  public void setOverlayColor(java.awt.Color);
+}
+=== net.labymod.api.event.client.render.world.RenderWorldEvent
+Compiled from "RenderWorldEvent.java"
+public class net.labymod.api.event.client.render.world.RenderWorldEvent extends net.labymod.api.event.client.render.RenderEvent {
+  public net.labymod.api.event.client.render.world.RenderWorldEvent(net.labymod.api.client.render.matrix.Stack, net.labymod.api.event.Phase, net.labymod.api.client.world.MinecraftCamera, float);
+  public net.labymod.api.client.world.MinecraftCamera camera();
+  public float getPartialTicks();
+  public float delta();
+}
+=== net.labymod.api.event.client.world.DimensionChangeEvent
+Compiled from "DimensionChangeEvent.java"
+public class net.labymod.api.event.client.world.DimensionChangeEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.world.DimensionChangeEvent(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.ResourceLocation);
+  public net.labymod.api.client.resources.ResourceLocation fromDimension();
+  public net.labymod.api.client.resources.ResourceLocation toDimension();
+}
+=== net.labymod.api.event.client.world.EntityDestructEvent
+Compiled from "EntityDestructEvent.java"
+public class net.labymod.api.event.client.world.EntityDestructEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.world.EntityDestructEvent(net.labymod.api.client.entity.Entity);
+  public net.labymod.api.client.entity.Entity entity();
+}
+=== net.labymod.api.event.client.world.EntitySpawnEvent
+Compiled from "EntitySpawnEvent.java"
+public class net.labymod.api.event.client.world.EntitySpawnEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.world.EntitySpawnEvent(int, net.labymod.api.client.entity.Entity);
+  public int getEntityId();
+  public net.labymod.api.client.entity.Entity entity();
+}
+=== net.labymod.api.event.client.world.ItemComponentsBoundEvent
+Compiled from "ItemComponentsBoundEvent.java"
+public class net.labymod.api.event.client.world.ItemComponentsBoundEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.world.ItemComponentsBoundEvent();
+}
+=== net.labymod.api.event.client.world.ItemStackTooltipEvent
+Compiled from "ItemStackTooltipEvent.java"
+public class net.labymod.api.event.client.world.ItemStackTooltipEvent implements net.labymod.api.event.Event {
+  public net.labymod.api.event.client.world.ItemStackTooltipEvent(net.labymod.api.client.world.item.ItemStack, java.util.List<net.labymod.api.client.component.Component>, net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType, boolean);
+  public net.labymod.api.event.client.world.ItemStackTooltipEvent(net.labymod.api.client.world.item.ItemStack, java.util.function.Supplier<java.util.List<net.labymod.api.client.component.Component>>, net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType, boolean);
+  public net.labymod.api.client.world.item.ItemStack itemStack();
+  public java.util.List<net.labymod.api.client.component.Component> getTooltipLines();
+  public boolean isTooltipLinesRead();
+  public net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType type();
+  public boolean isCreative();
+}

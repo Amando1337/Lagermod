@@ -1,0 +1,9 @@
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod.gradle/mojang-api/0.11.0/cc05a07e7a93ff2405a2c40bd9de5e1a66a9a94d/mojang-api-0.11.0.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod.labymod4/api/51.2-internal-c1cf93eb/7648c85dd81ea848ce987c88609e2570a4baebb0/api-51.2-internal-c1cf93eb.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod.labymod4/util-legacy-serverapi/51.2-internal-c1cf93eb/2dcb2545bfe8f4c367b0c1de127a6853053b4760/util-legacy-serverapi-51.2-internal-c1cf93eb.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod.serverapi/api/1.0.14/d01c1f1af83f744c0465e407bff21149c8369418/api-1.0.14.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod.serverapi/core/1.0.14/a06c5af0fd48236e4f39aa5da4f85a4a61346854/core-1.0.14.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod/laby3d-api-opengl/0.9.27/4f5da71679bbf16a79a04b30b75670ec19fd1967/laby3d-api-opengl-0.9.27.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod/laby3d-api/0.9.27/59f7830ba9a9e7be6d3ea2471ba73529b781c3c6/laby3d-api-0.9.27.jar
+/home/runner/.gradle/caches/modules-2/files-2.1/net.labymod/laby3d-rhi-api/0.9.27/4344d732b64aeb929d490ccdedb9c2565ae02e9/laby3d-rhi-api-0.9.27.jar
+/home/runner/work/Lagermod/Lagermod/api/build/libs/api-2.0.0-beta.1.jar

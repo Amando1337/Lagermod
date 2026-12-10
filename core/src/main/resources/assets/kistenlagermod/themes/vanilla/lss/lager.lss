@@ -314,3 +314,20 @@
     font-size: 0.75;
     shadow: false;
 }
+
+/* ===== Rückmeldung nach Hinzufügen/Entfernen ===== */
+.lager-feedback-ok,
+.lager-feedback-error {
+    width: 100%;
+    height: 12;
+    font-size: 0.85;
+    shadow: false;
+}
+
+.lager-feedback-ok {
+    text-color: #22c55e;
+}
+
+.lager-feedback-error {
+    text-color: #e11d48;
+}

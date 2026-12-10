@@ -22,5 +22,16 @@
   "kistenlagermod.screen.position.middle": "Middle",
   "kistenlagermod.screen.position.bottom": "Bottom",
   "kistenlagermod.screen.position.label": "Position: %s ▼",
-  "kistenlagermod.screen.search.not_found": "No hits found for \"%s\""
+  "kistenlagermod.screen.search.not_found": "No hits found for \"%s\"",
+  "kistenlagermod.settings.enabled.name": "Addon enabled",
+  "kistenlagermod.settings.enabled.description": "Turns LagerMod on or off",
+  "lagermod.feedback.added": "Added: %s× %s",
+  "lagermod.feedback.removed": "Removed: %s× %s",
+  "lagermod.feedback.invalid_name": "Please enter an item name.",
+  "lagermod.feedback.invalid_amount": "Please enter an amount above 0 (digits only).",
+  "lagermod.feedback.not_enough": "This chest only holds %s× %s.",
+  "lagermod.feedback.chest_not_found": "This chest is not in the storage.",
+  "lagermod.feedback.chest_not_found_hint": "This chest does not exist. %s is here: %s",
+  "lagermod.feedback.item_not_in_chest": "%s is not in this chest.",
+  "lagermod.feedback.item_not_in_chest_hint": "%s is not here but in: %s"
 }

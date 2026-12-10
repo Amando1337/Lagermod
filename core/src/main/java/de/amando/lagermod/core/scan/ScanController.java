@@ -5,9 +5,11 @@ import de.amando.lagermod.core.data.ChestLocation;
 import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.data.StoredItem;
 import de.amando.lagermod.core.ui.LagerScreen;
+import de.amando.lagermod.core.ui.Labels;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.labymod.api.Laby;
 import net.labymod.api.client.Minecraft;
@@ -97,7 +99,7 @@ public class ScanController {
     ContainerScreenView current = this.view;
     StorageChest known = this.knownChest();
     Component label = known != null
-        ? Component.translatable("lagermod.scan.bar_update", LagerScreenLabels.chest(known))
+        ? Component.translatable("lagermod.scan.bar_update", Labels.chest(known))
         : Component.translatable("lagermod.scan.bar_new");
 
     ScreenCanvas canvas = event.screenContext().canvas();
@@ -240,7 +242,7 @@ public class ScanController {
     try {
       ServerData data = Laby.labyAPI().serverController().getCurrentServerData();
       return data == null || data.address() == null ? "local"
-          : data.address().getHost().toLowerCase(java.util.Locale.ROOT);
+          : data.address().getHost().toLowerCase(Locale.ROOT);
     } catch (RuntimeException e) {
       return "unknown";
     }

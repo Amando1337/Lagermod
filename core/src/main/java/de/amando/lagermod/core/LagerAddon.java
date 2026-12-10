@@ -7,6 +7,8 @@ import de.amando.lagermod.core.hud.LagerHudWidget;
 import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.listener.LagerChatListener;
 import de.amando.lagermod.core.listener.LagerEscapeListener;
+import de.amando.lagermod.core.marker.MarkerController;
+import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.LagerScreen;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +27,7 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
   private static final Path LEGACY_FILE = Paths.get("config", "labymod", "kistenlager.json");
 
   private LagerService lagerService;
+  private MarkerController markerController;
   private long suppressEscapeUntilMs;
 
   @Override
@@ -42,6 +45,9 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.registerCommand(new LagerCommand(this));
     this.registerListener(new LagerChatListener(this));
     this.registerListener(new LagerEscapeListener(this));
+    this.markerController = new MarkerController(this);
+    this.registerListener(this.markerController);
+    this.registerListener(new ScanController(this));
     this.labyAPI().hudWidgetRegistry().register(new LagerHudWidget(this));
 
     Laby.references().hotkeyService().register(
@@ -61,6 +67,10 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
 
   public LagerService lager() {
     return this.lagerService;
+  }
+
+  public MarkerController marker() {
+    return this.markerController;
   }
 
   public void openLagerScreen() {

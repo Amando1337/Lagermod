@@ -15,7 +15,6 @@ import de.amando.lagermod.core.scan.ScanSession;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.gui.screen.Parent;
@@ -1047,27 +1046,16 @@ public class LagerScreen extends SimpleActivity {
     }
   }
 
-  static Component locationLabel(StorageChest chest) {
-    ChestPosition position = chest.getPosition();
-    Component positionComponent = position == ChestPosition.NONE
-        ? Component.text("-")
-        : Component.translatable(position.translationKey());
-    return Component.translatable("lagermod.label.location",
-        Component.text(chest.getRow()), Component.text(chest.getNumber()), positionComponent);
+  private static Component locationLabel(StorageChest chest) {
+    return Labels.location(chest);
   }
 
-  static Component chestLabel(StorageChest chest) {
-    Component location = locationLabel(chest);
-    return chest.getName() == null ? location
-        : Component.translatable("lagermod.label.named_chest", Component.text(chest.getName()),
-            location);
+  private static Component chestLabel(StorageChest chest) {
+    return Labels.chest(chest);
   }
 
-  static String capitalize(String name) {
-    if (name == null || name.isEmpty()) {
-      return "";
-    }
-    return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+  private static String capitalize(String name) {
+    return Labels.capitalize(name);
   }
 
   // =====================================================================================

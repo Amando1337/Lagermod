@@ -1,4 +1,9 @@
-/* Fullscreen-Layout — Formular mit Item/Menge/Reihe/Kiste, Liste mit Lagerplatz */
+/*
+ * LagerMod 2 – Farben wie OPSUCHT Chat (HudEditorActivity)
+ * Panel #120E1C · Akzent #A855F7 · Abschnitt #221C30 · Rahmen weiß 30
+ * Untertitel #B4B4C4 · Wert #E0E0EA · Aktiv #22D3EE · Grün #22C55E
+ * Gelb #EAB308 · Warnung #E11D48 · Neutral #2A2835 / #6B6B7B
+ */
 
 .lager-root {
     left: 0;
@@ -6,67 +11,83 @@
     width: 100%;
     height: 100%;
     box-sizing: border-box;
-    background-color: rgba(12, 14, 18, 0.97);
-    padding: 14 18 10 18;
-    space-between-entries: 8;
+    background-color: rgba(18, 14, 28, 0.92);
+    padding: 12 18 8 18;
+    space-between-entries: 6;
 }
 
-/* ===== Header ===== */
+/* ===== Kopf ===== */
 .lager-header {
     width: 100%;
-    height: 34;
+    height: 30;
     layout: spread;
-    space-between-entries: 10;
+    space-between-entries: 8;
 }
 
 .lager-header-text {
     width: fit-content;
-    height: 34;
+    height: 30;
     space-between-entries: 1;
 }
 
 .lager-title {
     width: 100%;
     height: 16;
-    text-color: #f5f7fa;
+    text-color: #FFFFFF;
     font-size: 1.35;
     shadow: false;
 }
 
 .lager-subtitle {
     width: 100%;
-    height: 12;
-    text-color: #8b93a1;
-    font-size: 0.85;
+    height: 11;
+    text-color: #B4B4C4;
+    font-size: 0.8;
     shadow: false;
 }
 
 .lager-header-actions {
     width: fit-content;
-    height: 22;
+    height: 18;
     layout: stack;
-    space-between-entries: 8;
+    space-between-entries: 6;
+}
+
+.lager-search,
+.lager-field,
+.lager-field-amount {
+    height: 20;
+    box-sizing: border-box;
+    background-color: rgba(34, 28, 48, 0.55);
+    border-radius: 4;
+    padding: 0 7;
+    text-color: #FFFFFF;
+    place-holder-color: #8A8A9A;
+    cursor-color: #A855F7;
+    text-alignment-y: center;
+    font-size: 0.85;
 }
 
 .lager-search {
     width: 120;
     height: 18;
-    box-sizing: border-box;
-    background-color: rgba(8, 10, 14, 0.9);
-    border-radius: 4;
-    padding: 0 8;
-    text-color: #eef2f7;
-    place-holder-color: #6a7382;
-    cursor-color: #f0a04b;
-    text-alignment-y: center;
     font-size: 0.8;
+}
+
+.lager-field,
+.lager-field-amount {
+    width: 100%;
+}
+
+.lager-field-amount {
+    text-alignment-x: center;
 }
 
 .lager-badge {
     width: 58;
     height: 18;
-    background-color: rgba(240, 160, 75, 0.15);
-    border-radius: 3;
+    background-color: rgba(168, 85, 247, 0.2);
+    border-radius: 4;
 }
 
 .lager-badge-text {
@@ -76,172 +97,400 @@
     alignment-y: center;
     width: fit-content;
     height: fit-content;
-    text-color: #f0a04b;
+    text-color: #A855F7;
     font-size: 0.8;
     shadow: false;
 }
 
+.lager-btn-undo,
+.lager-btn-undo-off,
+.lager-btn-close {
+    width: fit-content;
+    height: 18;
+    box-sizing: border-box;
+    background-color: #2A2835;
+    border-radius: 4;
+    padding: 0 7;
+    text-color: #E0E0EA;
+    font-size: 0.8;
+}
+
+.lager-btn-undo-off {
+    text-color: #6B6B7B;
+}
+
+.lager-btn-close {
+    width: 18;
+    padding: 0;
+    font-size: 1;
+}
+
+.lager-btn-close:hover {
+    background-color: #E11D48;
+}
+
 .lager-header-line {
     width: 100%;
-    height: 2;
-    background-color: #00A6EF;
+    height: 1;
+    background-color: #A855F7;
+}
+
+/* ===== Reiter ===== */
+.lager-tabs {
+    width: 100%;
+    height: 18;
+    layout: stack;
+    space-between-entries: 4;
+}
+
+.lager-tab,
+.lager-tab-active {
+    width: fit-content;
+    height: 18;
+    box-sizing: border-box;
+    padding: 0 10;
+    border-radius: 4;
+    font-size: 0.85;
+    background-color: rgba(34, 28, 48, 0.55);
+    text-color: #B4B4C4;
+}
+
+.lager-tab-active {
+    background-color: #A855F7;
+    text-color: #FFFFFF;
 }
 
 /* ===== Formular ===== */
 .lager-form {
     width: 100%;
-    height: 146;
+    height: fit-content;
     box-sizing: border-box;
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: rgba(34, 28, 48, 0.55);
     border-radius: 6;
-    padding-top: 8;
-    padding-right: 14;
-    padding-bottom: 8;
-    padding-left: 14;
-    space-between-entries: 6;
+    padding: 6 10 7 10;
+    space-between-entries: 5;
 }
 
 .lager-form-title {
     width: fit-content;
-    height: 12;
-    left: 50%;
-    alignment-x: center;
-    text-color: #dce1ea;
-    font-size: 0.9;
+    height: 11;
+    text-color: #FFFFFF;
+    font-size: 0.85;
     shadow: false;
 }
 
 .lager-form-row {
     width: 100%;
-    height: 22;
+    height: 20;
     layout: fill;
-    space-between-entries: 10;
+    space-between-entries: 6;
 }
 
 .lager-form-col {
-    height: 22;
+    height: 20;
 }
 
-.lager-form-row-position {
-    width: 100%;
-    height: 22;
-    layout: stack;
-    alignment-x: center;
+.lager-btn-position,
+.lager-btn-small,
+.lager-btn-active,
+.lager-btn-danger,
+.lager-btn-add,
+.lager-btn-remove {
+    height: 20;
+    box-sizing: border-box;
+    border-radius: 4;
+    padding: 0 8;
+    text-color: #FFFFFF;
+    font-size: 0.8;
 }
 
 .lager-btn-position {
-    width: 180;
-    height: 22;
-    box-sizing: border-box;
-    background-color: rgba(8, 10, 14, 0.9);
-    border-radius: 4;
-    padding: 0 10;
-    text-color: #eef2f7;
-    text-alignment-x: center;
-    text-alignment-y: center;
-    font-size: 0.9;
-}
-
-.lager-btn-position:hover {
-    background-color: rgba(18, 20, 26, 0.95);
-}
-
-.lager-form-row-actions {
     width: 100%;
-    height: 22;
-    layout: fill;
-    space-between-entries: 10;
+    background-color: #2A2835;
+    text-color: #E0E0EA;
 }
 
-.lager-section-title {
-    width: 100%;
-    height: 12;
-    text-color: #dce1ea;
-    font-size: 0.9;
-    shadow: false;
+.lager-btn-small {
+    width: fit-content;
+    background-color: #2A2835;
+    text-color: #E0E0EA;
 }
 
-.lager-field-item,
-.lager-field-amount,
-.lager-field-row,
-.lager-field-chest {
-    width: 100%;
-    height: 22;
-    box-sizing: border-box;
-    background-color: rgba(8, 10, 14, 0.9);
-    border-radius: 4;
-    padding: 0 8;
-    text-color: #eef2f7;
-    place-holder-color: #6a7382;
-    cursor-color: #f0a04b;
-    text-alignment-y: center;
-    font-size: 0.9;
+.lager-btn-active {
+    width: fit-content;
+    background-color: rgba(34, 211, 238, 0.2);
+    text-color: #22D3EE;
 }
 
-.lager-field-amount {
-    text-alignment-x: center;
+.lager-btn-danger {
+    width: fit-content;
+    background-color: rgba(225, 29, 72, 0.2);
+    text-color: #FFFFFF;
 }
 
 .lager-btn-add {
     width: 100%;
-    height: 22;
-    box-sizing: border-box;
-    background-color: #1f9a66;
-    border-radius: 4;
-    text-color: #ffffff;
-    font-size: 0.85;
+    background-color: #A855F7;
 }
 
 .lager-btn-remove {
     width: 100%;
-    height: 22;
-    box-sizing: border-box;
-    background-color: #c9444c;
-    border-radius: 4;
-    text-color: #ffffff;
-    font-size: 0.85;
+    background-color: rgba(225, 29, 72, 0.2);
 }
 
-/* ===== Bestand ===== */
-.lager-scroll {
+.lager-btn-position:hover,
+.lager-btn-small:hover {
+    background-color: #3A3648;
+}
+
+/* ===== Auswahl (Item / Kiste) ===== */
+.lager-selection {
     width: 100%;
+    height: fit-content;
     box-sizing: border-box;
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(168, 85, 247, 0.12);
     border-radius: 6;
-    padding: 6;
+    padding: 5 8 6 8;
+    space-between-entries: 4;
+}
+
+.lager-selection-head {
+    width: 100%;
+    height: 18;
+    layout: spread;
+}
+
+.lager-selection-title {
+    width: fit-content;
+    height: 18;
+    text-color: #FFFFFF;
+    font-size: 0.85;
+    text-alignment-y: center;
+    shadow: false;
+}
+
+.lager-selection-buttons {
+    width: fit-content;
+    height: 18;
+    layout: stack;
+    space-between-entries: 4;
+}
+
+.lager-selection-buttons .lager-btn-small,
+.lager-selection-buttons .lager-btn-active,
+.lager-selection-buttons .lager-btn-danger {
+    height: 18;
+}
+
+.lager-place-scroll {
+    width: 100%;
+    height: 58;
     enable-scroll-content: true;
     child-align: top;
     stencil: true;
 }
 
-.lager-scroll-empty {
+.lager-place-list {
+    width: 100%;
+    height: fit-content;
+    space-between-entries: 2;
+    list-alignment: top;
+}
+
+.lager-place,
+.lager-place-selected {
+    width: 100%;
+    height: 18;
+    box-sizing: border-box;
+    border-radius: 4;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.lager-place:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.lager-place-selected {
+    background-color: rgba(168, 85, 247, 0.2);
+}
+
+.lager-place-icon {
+    left: 3;
+    top: 50%;
+    alignment-y: center;
+    width: 14;
+    height: 14;
+}
+
+.lager-place-label {
+    left: 22;
+    top: 50%;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #E0E0EA;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-list .lager-place-label {
+    left: 8;
+}
+
+.lager-place-amount {
+    right: 6;
+    top: 50%;
+    alignment-x: right;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #A855F7;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-place-actions {
+    width: 100%;
+    height: 18;
+    layout: stack;
+    space-between-entries: 4;
+}
+
+.lager-place-actions .lager-btn-small,
+.lager-place-actions .lager-btn-danger {
+    height: 18;
+}
+
+/* ===== Listen ===== */
+.lager-section-title {
+    width: 100%;
+    height: 11;
+    text-color: #B4B4C4;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-scroll {
     width: 100%;
     box-sizing: border-box;
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(34, 28, 48, 0.35);
     border-radius: 6;
-    padding: 6;
+    padding: 5;
     enable-scroll-content: true;
-    child-align: center;
+    child-align: top;
     stencil: true;
 }
 
 .lager-list {
     width: 100%;
     height: fit-content;
-    space-between-entries: 6;
+    space-between-entries: 4;
     list-alignment: top;
+}
+
+.lager-list .lager-place,
+.lager-list .lager-place-selected {
+    height: 20;
 }
 
 .lager-grid-row {
     width: 100%;
-    height: 36;
+    height: 34;
     layout: fill;
-    space-between-entries: 6;
+    space-between-entries: 4;
+}
+
+.lager-card,
+.lager-card-selected,
+.lager-low-row {
+    height: 34;
+    box-sizing: border-box;
+    background-color: rgba(34, 28, 48, 0.55);
+    border-radius: 4;
+}
+
+.lager-card:hover,
+.lager-low-row:hover {
+    background-color: rgba(48, 40, 66, 0.7);
+}
+
+.lager-card-selected {
+    background-color: rgba(168, 85, 247, 0.2);
+}
+
+.lager-low-row {
+    width: 100%;
+}
+
+.lager-card-spacer {
+    height: 34;
+}
+
+.lager-card-icon {
+    left: 6;
+    top: 50%;
+    alignment-y: center;
+    width: 22;
+    height: 22;
+}
+
+.lager-card-name {
+    left: 34;
+    top: 6;
+    width: fit-content;
+    height: fit-content;
+    text-color: #FFFFFF;
+    font-size: 0.85;
+    shadow: false;
+}
+
+.lager-card-detail {
+    left: 34;
+    bottom: 5;
+    width: fit-content;
+    height: fit-content;
+    text-color: #B4B4C4;
+    font-size: 0.7;
+    shadow: false;
+}
+
+.lager-card-amount,
+.lager-card-amount-low,
+.lager-card-amount-warn,
+.lager-card-age,
+.lager-card-age-old {
+    right: 8;
+    top: 50%;
+    alignment-x: right;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #E0E0EA;
+    font-size: 0.85;
+    shadow: false;
+}
+
+.lager-card-amount-low {
+    text-color: #E11D48;
+}
+
+.lager-card-amount-warn {
+    text-color: #EAB308;
+}
+
+.lager-card-age {
+    text-color: #B4B4C4;
+    font-size: 0.7;
+}
+
+.lager-card-age-old {
+    text-color: #EAB308;
+    font-size: 0.7;
 }
 
 .lager-empty-panel {
     width: 100%;
-    height: 80;
+    height: 70;
 }
 
 .lager-empty {
@@ -251,83 +500,32 @@
     alignment-y: center;
     width: fit-content;
     height: fit-content;
-    text-color: #6b7483;
-    font-size: 0.9;
-    shadow: false;
-}
-
-.lager-item-row {
-    height: 36;
-    box-sizing: border-box;
-    background-color: rgba(255, 255, 255, 0.04);
-    border-radius: 3;
-}
-
-.lager-item-spacer {
-    height: 36;
-}
-
-.lager-item-icon {
-    left: 6;
-    top: 50%;
-    alignment-y: center;
-    width: 24;
-    height: 24;
-}
-
-.lager-item-name {
-    left: 36;
-    top: 8;
-    width: fit-content;
-    height: fit-content;
-    text-color: #e8edf4;
-    font-size: 0.9;
-    shadow: false;
-}
-
-.lager-item-location {
-    left: 36;
-    bottom: 6;
-    width: fit-content;
-    height: fit-content;
-    text-color: #8b93a1;
-    font-size: 0.75;
-    shadow: false;
-}
-
-.lager-item-amount {
-    right: 8;
-    top: 50%;
-    alignment-x: right;
-    alignment-y: center;
-    width: fit-content;
-    height: fit-content;
-    text-color: #f0a04b;
-    font-size: 0.9;
-    shadow: false;
-}
-
-.lager-footer {
-    width: 100%;
-    height: 14;
-    text-color: #6b7483;
-    font-size: 0.75;
-    shadow: false;
-}
-
-/* ===== Rückmeldung nach Hinzufügen/Entfernen ===== */
-.lager-feedback-ok,
-.lager-feedback-error {
-    width: 100%;
-    height: 12;
+    text-color: #8A8A9A;
     font-size: 0.85;
     shadow: false;
 }
 
+/* ===== Fuß und Rückmeldung ===== */
+.lager-footer {
+    width: 100%;
+    height: 11;
+    text-color: #6B6B7B;
+    font-size: 0.75;
+    shadow: false;
+}
+
+.lager-feedback-ok,
+.lager-feedback-error {
+    width: 100%;
+    height: 11;
+    font-size: 0.8;
+    shadow: false;
+}
+
 .lager-feedback-ok {
-    text-color: #22c55e;
+    text-color: #22C55E;
 }
 
 .lager-feedback-error {
-    text-color: #e11d48;
+    text-color: #E11D48;
 }

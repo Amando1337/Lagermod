@@ -45,6 +45,12 @@ public class LagerStore {
     return null;
   }
 
+  public void setActiveStorage(String id) {
+    if (this.findStorage(id) != null) {
+      this.activeStorage = id;
+    }
+  }
+
   public Storage getActiveStorage() {
     Storage active = this.findStorage(this.activeStorage);
     return active != null ? active : this.storages.get(0);

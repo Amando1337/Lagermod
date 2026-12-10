@@ -1,7 +1,12 @@
 package de.amando.lagermod.core.data;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,8 +19,13 @@ import java.util.function.Function;
  */
 public final class LagerService {
 
+  private static final Gson GSON = new GsonBuilder().create();
+  private static final Gson PRETTY = new GsonBuilder().setPrettyPrinting().create();
+  private static final int MAX_UNDO = 20;
+
   private final LagerRepository repository;
   private final Function<String, String> itemIdResolver;
+  private final Deque<String> undoStack = new ArrayDeque<>();
   private LagerStore store;
   private long revision;
 
@@ -41,6 +51,47 @@ public final class LagerService {
     return this.store.getActiveStorage();
   }
 
+  // ===== Lager (mehrere) =====
+
+  public List<Storage> storages() {
+    return this.store.getStorages();
+  }
+
+  public void switchStorage(String id) {
+    this.store.setActiveStorage(id);
+    this.changed();
+  }
+
+  public Storage createStorage(String name) {
+    this.remember();
+    Storage storage = new Storage(name == null || name.isBlank() ? "Lager "
+        + (this.store.getStorages().size() + 1) : name.trim());
+    this.store.getStorages().add(storage);
+    this.store.setActiveStorage(storage.getId());
+    this.changed();
+    return storage;
+  }
+
+  public void renameStorage(String name) {
+    this.remember();
+    this.activeStorage().setName(name);
+    this.changed();
+  }
+
+  /** Löscht das aktive Lager. Das letzte Lager bleibt immer erhalten. */
+  public boolean deleteActiveStorage() {
+    if (this.store.getStorages().size() <= 1) {
+      return false;
+    }
+    this.remember();
+    this.store.getStorages().remove(this.activeStorage());
+    this.store.repair();
+    this.changed();
+    return true;
+  }
+
+  // ===== Items eintragen und austragen =====
+
   public ChangeResult add(String name, int amount, String row, String number,
       ChestPosition position) {
     String cleanName = StoredItem.normalizeName(name);
@@ -51,24 +102,14 @@ public final class LagerService {
       return ChangeResult.of(ChangeResult.Type.INVALID_AMOUNT);
     }
 
+    this.remember();
     Storage storage = this.activeStorage();
     StorageChest chest = storage.findChest(row, number, position);
     if (chest == null) {
       chest = new StorageChest(row, number, position);
       storage.getChests().add(chest);
     }
-
-    String itemId = this.resolveId(cleanName);
-    StoredItem item = chest.findItem(cleanName, itemId);
-    if (item == null) {
-      chest.getItems().add(new StoredItem(cleanName, itemId, amount));
-    } else {
-      // Schutz vor Überlauf bei absurden Eingaben
-      item.setAmount((int) Math.min(Integer.MAX_VALUE, (long) item.getAmount() + amount));
-      if (item.getItemId() == null) {
-        item.setItemId(itemId);
-      }
-    }
+    this.addTo(chest, cleanName, this.resolveId(cleanName), amount);
     chest.touch();
     this.changed();
     return new ChangeResult(ChangeResult.Type.ADDED, amount, chest);
@@ -92,7 +133,7 @@ public final class LagerService {
           this.findChestWith(storage, cleanName, itemId));
     }
 
-    StoredItem item = chest.findItem(cleanName, itemId);
+    StoredItem item = chest.findItem(cleanName, itemId, false);
     if (item == null) {
       return new ChangeResult(ChangeResult.Type.ITEM_NOT_IN_CHEST, 0,
           this.findChestWith(storage, cleanName, itemId));
@@ -101,21 +142,129 @@ public final class LagerService {
       return new ChangeResult(ChangeResult.Type.NOT_ENOUGH, item.getAmount(), chest);
     }
 
+    this.remember();
     item.setAmount(item.getAmount() - amount);
-    if (item.getAmount() <= 0) {
-      chest.getItems().remove(item);
-    }
-    if (chest.getItems().isEmpty() && chest.getName() == null && chest.getLocation() == null) {
-      storage.getChests().remove(chest);
-    }
+    this.cleanUp(storage, chest, item);
     chest.touch();
     this.changed();
     return new ChangeResult(ChangeResult.Type.REMOVED, amount, chest);
   }
 
+  // ===== Direkt am Eintrag (bearbeiten, verschieben, löschen) =====
+
+  public void setAmount(StockRow row, int amount) {
+    if (amount < 0) {
+      return;
+    }
+    this.remember();
+    row.item().setAmount(amount);
+    this.cleanUp(this.activeStorage(), row.chest(), row.item());
+    row.chest().touch();
+    this.changed();
+  }
+
+  public void deleteItem(StockRow row) {
+    this.setAmount(row, 0);
+  }
+
+  /** Verschiebt die ganze Menge in eine andere Kiste (wird bei Bedarf angelegt). */
+  public ChangeResult moveItem(StockRow row, String targetRow, String targetNumber,
+      ChestPosition targetPosition) {
+    Storage storage = this.activeStorage();
+    if (row.chest().isAt(targetRow, targetNumber, targetPosition)) {
+      return new ChangeResult(ChangeResult.Type.ADDED, 0, row.chest());
+    }
+    this.remember();
+    StorageChest target = storage.findChest(targetRow, targetNumber, targetPosition);
+    if (target == null) {
+      target = new StorageChest(targetRow, targetNumber, targetPosition);
+      storage.getChests().add(target);
+    }
+    int amount = row.item().getAmount();
+    this.addTo(target, row.item().getName(), row.item().getItemId(), amount);
+    row.item().setAmount(0);
+    this.cleanUp(storage, row.chest(), row.item());
+    target.touch();
+    this.changed();
+    return new ChangeResult(ChangeResult.Type.ADDED, amount, target);
+  }
+
+  public void deleteChest(StorageChest chest) {
+    this.remember();
+    this.activeStorage().getChests().remove(chest);
+    this.changed();
+  }
+
+  public void updateChest(StorageChest chest, String name, String category) {
+    this.remember();
+    chest.setName(name);
+    chest.setCategory(category);
+    this.changed();
+  }
+
+  // ===== Kisten-Scan =====
+
+  /**
+   * Übernimmt den gelesenen Inhalt einer geöffneten Kiste. Der bisherige Inhalt dieser Kiste wird
+   * ersetzt. Ist die Kiste unbekannt, wird sie mit den angegebenen Daten angelegt.
+   *
+   * @param existing bekannte Kiste, oder null für eine neue
+   * @param contents Inhalt: Minecraft-ID → (Anzeigename, Anzahl)
+   */
+  public StorageChest applyScan(StorageChest existing, ChestLocation location, String row,
+      String number, ChestPosition position, Map<String, ScannedItem> contents) {
+    this.remember();
+    Storage storage = this.activeStorage();
+    StorageChest chest = existing;
+    if (chest == null) {
+      chest = storage.findChest(row, number, position);
+      if (chest == null) {
+        chest = new StorageChest(row, number, position);
+        storage.getChests().add(chest);
+      }
+    }
+    if (location != null) {
+      chest.setLocation(location);
+    }
+    chest.getItems().clear();
+    for (Map.Entry<String, ScannedItem> entry : contents.entrySet()) {
+      ScannedItem scanned = entry.getValue();
+      if (scanned.amount() > 0) {
+        this.addTo(chest, scanned.name(), entry.getKey(), scanned.amount());
+      }
+    }
+    chest.touch();
+    this.changed();
+    return chest;
+  }
+
+  /** Ein Item aus einer gescannten Kiste. */
+  public record ScannedItem(String name, int amount) {
+  }
+
+  // ===== Rückgängig =====
+
+  public boolean canUndo() {
+    return !this.undoStack.isEmpty();
+  }
+
+  public boolean undo() {
+    String json = this.undoStack.pollFirst();
+    if (json == null) {
+      return false;
+    }
+    LagerStore previous = GSON.fromJson(json, LagerStore.class);
+    previous.repair();
+    this.store = previous;
+    this.changed();
+    return true;
+  }
+
+  // ===== Abfragen =====
+
   /** Alle Item-Zeilen des aktiven Lagers, gefiltert und sortiert. */
   public List<StockRow> rows(String query) {
-    String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+    String q = normalizeQuery(query);
     List<StockRow> rows = new ArrayList<>();
     for (StorageChest chest : this.activeStorage().getChests()) {
       boolean chestMatches = !q.isEmpty() && chest.matchesSearch(q);
@@ -123,7 +272,7 @@ public final class LagerService {
         if (item.getAmount() <= 0) {
           continue;
         }
-        if (q.isEmpty() || chestMatches || this.itemMatches(item, q)) {
+        if (q.isEmpty() || chestMatches || itemMatches(item, q)) {
           rows.add(new StockRow(chest, item));
         }
       }
@@ -136,25 +285,88 @@ public final class LagerService {
     return rows;
   }
 
-  /** Gesamtanzahl pro Item über alle Kisten des aktiven Lagers (Anzeigename → Anzahl). */
-  public Map<String, Integer> totals() {
-    Map<String, Integer> byKey = new LinkedHashMap<>();
-    Map<String, String> names = new LinkedHashMap<>();
+  /** Items mit Summe über alle Kisten, gefiltert, nach Name sortiert. */
+  public List<ItemSummary> summaries(String query) {
+    Storage storage = this.activeStorage();
+    Map<String, List<StockRow>> byKey = new LinkedHashMap<>();
+    for (StockRow row : this.rows(query)) {
+      byKey.computeIfAbsent(row.item().totalKey(), key -> new ArrayList<>()).add(row);
+    }
+    List<ItemSummary> summaries = new ArrayList<>();
+    for (Map.Entry<String, List<StockRow>> entry : byKey.entrySet()) {
+      List<StockRow> places = entry.getValue();
+      places.sort(Comparator.comparingInt((StockRow row) -> row.item().getAmount()).reversed());
+      long total = 0;
+      for (StockRow row : places) {
+        total += row.item().getAmount();
+      }
+      String key = entry.getKey();
+      summaries.add(new ItemSummary(key, places.get(0).item().getName(),
+          (int) Math.min(Integer.MAX_VALUE, total), storage.getMinimums().getOrDefault(key, 0),
+          storage.getPinned().contains(key), places));
+    }
+    summaries.sort(Comparator.comparing(ItemSummary::name));
+    return summaries;
+  }
+
+  /** Kisten des aktiven Lagers, gefiltert (Kiste oder Inhalt passt), sortiert. */
+  public List<StorageChest> chests(String query) {
+    String q = normalizeQuery(query);
+    List<StorageChest> chests = new ArrayList<>();
     for (StorageChest chest : this.activeStorage().getChests()) {
-      for (StoredItem item : chest.getItems()) {
-        if (item.getAmount() <= 0) {
-          continue;
-        }
-        byKey.merge(item.totalKey(), item.getAmount(),
-            (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
-        names.putIfAbsent(item.totalKey(), item.getName());
+      if (q.isEmpty() || chest.matchesSearch(q)
+          || chest.getItems().stream().anyMatch(item -> itemMatches(item, q))) {
+        chests.add(chest);
       }
     }
-    Map<String, Integer> totals = new LinkedHashMap<>();
-    names.entrySet().stream()
-        .sorted(Map.Entry.comparingByValue())
-        .forEach(entry -> totals.merge(entry.getValue(), byKey.get(entry.getKey()), Integer::sum));
-    return totals;
+    chests.sort(Comparator
+        .comparing(StorageChest::getRow, LagerService::naturalCompare)
+        .thenComparing(StorageChest::getNumber, LagerService::naturalCompare)
+        .thenComparing(StorageChest::getPosition));
+    return chests;
+  }
+
+  /** Alle Items, die unter oder knapp über ihrem Mindestbestand liegen. */
+  public List<ItemSummary> lowStock() {
+    Storage storage = this.activeStorage();
+    Map<String, ItemSummary> present = new LinkedHashMap<>();
+    for (ItemSummary summary : this.summaries("")) {
+      present.put(summary.key(), summary);
+    }
+    List<ItemSummary> result = new ArrayList<>();
+    for (Map.Entry<String, Integer> entry : storage.getMinimums().entrySet()) {
+      ItemSummary summary = present.get(entry.getKey());
+      if (summary == null) {
+        // Ganz aufgebraucht
+        result.add(new ItemSummary(entry.getKey(), displayName(entry.getKey()), 0,
+            entry.getValue(), storage.getPinned().contains(entry.getKey()), List.of()));
+      } else if (summary.isLow() || summary.isNearlyLow()) {
+        result.add(summary);
+      }
+    }
+    result.sort(Comparator.comparingDouble(
+        (ItemSummary summary) -> summary.total() / (double) summary.minimum()));
+    return result;
+  }
+
+  /** Für das HUD: angepinnte Items (oder alle, wenn keins angepinnt ist). */
+  public List<ItemSummary> hudItems(boolean onlyPinned) {
+    Storage storage = this.activeStorage();
+    List<ItemSummary> all = this.summaries("");
+    if (!onlyPinned || storage.getPinned().isEmpty()) {
+      return all;
+    }
+    Map<String, ItemSummary> byKey = new LinkedHashMap<>();
+    for (ItemSummary summary : all) {
+      byKey.put(summary.key(), summary);
+    }
+    List<ItemSummary> result = new ArrayList<>();
+    for (String key : storage.getPinned()) {
+      ItemSummary summary = byKey.get(key);
+      result.add(summary != null ? summary : new ItemSummary(key, displayName(key), 0,
+          storage.getMinimums().getOrDefault(key, 0), true, List.of()));
+    }
+    return result;
   }
 
   public int itemRowCount() {
@@ -165,18 +377,127 @@ public final class LagerService {
     return count;
   }
 
+  // ===== HUD-Auswahl und Mindestbestand =====
+
+  public void togglePinned(String key) {
+    List<String> pinned = this.activeStorage().getPinned();
+    if (!pinned.remove(key)) {
+      pinned.add(key);
+    }
+    this.changed();
+  }
+
+  public void setMinimum(String key, int minimum) {
+    if (minimum <= 0) {
+      this.activeStorage().getMinimums().remove(key);
+    } else {
+      this.activeStorage().getMinimums().put(key, minimum);
+    }
+    this.changed();
+  }
+
+  // ===== Export und Import =====
+
+  /** Das aktive Lager als JSON-Text, zum Teilen. */
+  public String exportActive() {
+    return PRETTY.toJson(this.activeStorage());
+  }
+
+  /**
+   * Fügt ein exportiertes Lager als neues Lager hinzu.
+   *
+   * @return das neue Lager, oder null bei ungültigem Text
+   */
+  public Storage importStorage(String json) {
+    Storage imported;
+    try {
+      imported = GSON.fromJson(json, Storage.class);
+    } catch (JsonParseException e) {
+      return null;
+    }
+    if (imported == null || imported.getChests() == null) {
+      return null;
+    }
+    this.remember();
+    Storage fresh = new Storage((imported.getName() == null ? "Import" : imported.getName())
+        + " (Import)");
+    fresh.getChests().addAll(imported.getChests());
+    if (imported.getPinned() != null) {
+      fresh.getPinned().addAll(imported.getPinned());
+    }
+    if (imported.getMinimums() != null) {
+      fresh.getMinimums().putAll(imported.getMinimums());
+    }
+    this.store.getStorages().add(fresh);
+    this.store.repair();
+    this.store.setActiveStorage(fresh.getId());
+    this.changed();
+    return fresh;
+  }
+
   public void flush() {
     this.repository.flush();
   }
 
-  private boolean itemMatches(StoredItem item, String query) {
+  // ===== Hilfen =====
+
+  private void addTo(StorageChest chest, String name, String itemId, int amount) {
+    boolean custom = this.isCustom(name, itemId);
+    StoredItem item = chest.findItem(name, itemId, custom);
+    if (item == null) {
+      chest.getItems().add(new StoredItem(name, itemId, amount, custom));
+    } else {
+      item.setAmount((int) Math.min(Integer.MAX_VALUE, (long) item.getAmount() + amount));
+      if (item.getItemId() == null) {
+        item.setItemId(itemId);
+      }
+    }
+  }
+
+  private void cleanUp(Storage storage, StorageChest chest, StoredItem item) {
+    if (item.getAmount() <= 0) {
+      chest.getItems().remove(item);
+    }
+    if (chest.getItems().isEmpty() && chest.getName() == null && chest.getLocation() == null) {
+      storage.getChests().remove(chest);
+    }
+  }
+
+  private static String normalizeQuery(String query) {
+    return query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+  }
+
+  private static boolean itemMatches(StoredItem item, String query) {
     return item.getName().contains(query)
         || (item.getItemId() != null && item.getItemId().contains(query));
   }
 
+  private static String displayName(String key) {
+    int colon = key.indexOf(':');
+    return (colon >= 0 ? key.substring(colon + 1) : key).replace('_', ' ');
+  }
+
+  /** "2" vor "10": Zahlen werden als Zahlen verglichen. */
+  private static int naturalCompare(String a, String b) {
+    try {
+      return Integer.compare(Integer.parseInt(a.trim()), Integer.parseInt(b.trim()));
+    } catch (NumberFormatException e) {
+      return a.compareToIgnoreCase(b);
+    }
+  }
+
+  /** Ein Item mit ID, dessen Name nicht der normale Name dieses Items ist, ist umbenannt. */
+  private boolean isCustom(String name, String itemId) {
+    if (itemId == null) {
+      return false;
+    }
+    String vanilla = this.resolveId(name);
+    return !itemId.equals(vanilla) && !itemId.equals("minecraft:" + name.replace(' ', '_'));
+  }
+
   private StorageChest findChestWith(Storage storage, String name, String itemId) {
     for (StorageChest chest : storage.getChests()) {
-      if (chest.findItem(name, itemId) != null) {
+      if (chest.findItem(name, itemId, false) != null) {
         return chest;
       }
     }
@@ -188,6 +509,14 @@ public final class LagerService {
       return this.itemIdResolver.apply(name);
     } catch (RuntimeException e) {
       return null;
+    }
+  }
+
+  /** Merkt sich den Stand vor einer Änderung für "Rückgängig". */
+  private void remember() {
+    this.undoStack.addFirst(GSON.toJson(this.store));
+    while (this.undoStack.size() > MAX_UNDO) {
+      this.undoStack.removeLast();
     }
   }
 

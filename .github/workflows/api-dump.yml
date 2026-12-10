@@ -19,6 +19,7 @@ jobs:
         run: |
           set +e +o pipefail
           mkdir -p dump
+          mv dump/wanted.txt /tmp/wanted.txt 2>/dev/null; rm -rf dump; mkdir -p dump; mv /tmp/wanted.txt dump/wanted.txt
           find ~/.gradle $GITHUB_WORKSPACE -name "*.jar" 2>/dev/null | sort > dump/jars.txt
           API=$(grep -iE "labymod.*api|/api-[0-9]" dump/jars.txt | grep -v sources | head -20)
           echo "$API" > dump/api-jars.txt
@@ -42,5 +43,7 @@ jobs:
           if [ -n "$MCJ" ]; then
             for cn in net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.ContainerScreen net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu net.minecraft.world.inventory.Slot net.minecraft.world.Container net.minecraft.client.Minecraft net.minecraft.world.phys.BlockHitResult net.minecraft.world.phys.HitResult net.minecraft.core.BlockPos net.minecraft.core.Vec3i net.minecraft.world.item.ItemStack net.minecraft.world.item.Item net.minecraft.core.registries.BuiltInRegistries net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.level.block.ChestBlock net.minecraft.world.level.block.entity.ChestBlockEntity net.minecraft.client.renderer.LevelRenderer net.minecraft.client.gui.screens.Screen; do echo "=== $cn" >> dump/javap-mc.txt; javap -public -cp "$MCJ" "$cn" >> dump/javap-mc.txt 2>&1 || true; done
           fi
+          CP=$(cat dump/api-jars.txt | tr '\n' ':')
+          while read cn; do [ -z "$cn" ] && continue; echo "=== $cn" >> dump/javap-wanted.txt; javap -public -cp "$CP" "$cn" >> dump/javap-wanted.txt 2>&1; done < dump/wanted.txt
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -f dump; git commit -qm "API dump"; git push origin HEAD:api-dump

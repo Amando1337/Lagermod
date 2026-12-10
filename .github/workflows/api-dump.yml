@@ -1,0 +1,45 @@
+name: API dump (temporary)
+on:
+  push:
+    branches: [ "api-dump" ]
+permissions:
+  contents: write
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: 'corretto'
+          java-version: '25'
+      - name: Build to resolve dependencies
+        run: ./gradlew build --no-daemon -q || true
+      - name: Dump API
+        run: |
+          mkdir -p dump
+          find ~/.gradle $GITHUB_WORKSPACE/.gradle $GITHUB_WORKSPACE/build -name "*.jar" 2>/dev/null | sort > dump/jars.txt
+          API=$(grep -iE "labymod.*api|/api-[0-9]" dump/jars.txt | grep -v sources | head -20)
+          echo "$API" > dump/api-jars.txt
+          for j in $API; do unzip -Z1 "$j" | grep '\.class$' | grep -v '\$' ; done | sort -u > dump/api-classes.txt
+          MAIN=""
+          for j in $API; do if unzip -Z1 "$j" | grep -q 'net/labymod/api/Laby.class'; then MAIN=$j; fi; done
+          echo "$MAIN" > dump/api-main.txt
+          for p in client/gui/screen/ScreenWrapper client/gui/screen/ScreenInstance client/gui/screen/LabyScreen client/world/ClientWorld client/entity/player/ClientPlayer client/world/item/ItemStack client/Minecraft client/network/server/ServerData event/client/gui/screen/ScreenDisplayEvent event/client/gui/screen/ScreenOpenEvent client/gui/screen/widget/Widget client/gui/screen/widget/widgets/input/TextFieldWidget client/gui/screen/widget/widgets/input/ButtonWidget client/gui/screen/widget/AbstractWidget client/gui/hud/hudwidget/text/TextHudWidget client/gui/hud/hudwidget/text/TextLine client/gui/hud/hudwidget/text/TextHudWidgetConfig client/gui/hud/hudwidget/HudWidget client/util/math/vector/FloatVector3 util/math/vector/DoubleVector3 client/world/block/BlockState client/world/MinecraftCameraEntity client/entity/Entity client/chat/ChatExecutor client/gui/screen/activity/Activity client/gui/screen/activity/types/SimpleActivity client/gui/screen/widget/widgets/layout/list/VerticalListWidget client/gui/screen/widget/widgets/input/dropdown/DropdownWidget client/gui/screen/widget/widgets/input/CheckBoxWidget configuration/settings/annotation/SettingSection client/gui/screen/widget/widgets/input/SliderWidget client/render/RenderPipeline client/gfx/GFXBridge client/render/draw/RectangleRenderer client/gui/screen/state/ScreenCanvas; do
+            for c in $(grep "net/labymod/api/$p.class" dump/api-classes.txt); do
+              cn=$(echo ${c%.class} | tr / .)
+              echo "=== $cn" >> dump/javap-api.txt
+              javap -public -cp "$(echo $API | tr ' ' ':')" "$cn" >> dump/javap-api.txt 2>&1 || true
+            done
+          done
+          grep -iE "event/client/(world|render|gui|entity|lifecycle|network)" dump/api-classes.txt > dump/events.txt || true
+          for c in $(grep -iE "event/client/(render/world|world/|gui/screen/|render/)" dump/api-classes.txt | head -80); do cn=$(echo ${c%.class} | tr / .); echo "=== $cn" >> dump/javap-events.txt; javap -public -cp "$(echo $API | tr ' ' ':')" "$cn" >> dump/javap-events.txt 2>&1 || true; done
+          MC=$(grep -iE "minecraft.*26\.3|26\.3.*minecraft|26_3" dump/jars.txt | head -20)
+          echo "$MC" > dump/mc-jars.txt
+          for j in $MC; do if unzip -Z1 "$j" | grep -q 'net/minecraft/client/Minecraft.class'; then echo "$j" > dump/mc-main.txt; fi; done
+          MCJ=$(cat dump/mc-main.txt 2>/dev/null)
+          if [ -n "$MCJ" ]; then
+            for cn in net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.ContainerScreen net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ChestMenu net.minecraft.world.inventory.Slot net.minecraft.world.Container net.minecraft.client.Minecraft net.minecraft.world.phys.BlockHitResult net.minecraft.world.phys.HitResult net.minecraft.core.BlockPos net.minecraft.core.Vec3i net.minecraft.world.item.ItemStack net.minecraft.world.item.Item net.minecraft.core.registries.BuiltInRegistries net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.level.block.ChestBlock net.minecraft.world.level.block.entity.ChestBlockEntity net.minecraft.client.renderer.LevelRenderer net.minecraft.client.gui.screens.Screen; do echo "=== $cn" >> dump/javap-mc.txt; javap -public -cp "$MCJ" "$cn" >> dump/javap-mc.txt 2>&1 || true; done
+          fi
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -f dump; git commit -qm "API dump"; git push origin HEAD:api-dump

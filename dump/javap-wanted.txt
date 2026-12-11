@@ -1,1196 +1,210 @@
-=== net.labymod.api.client.gui.screen.container.ContainerSlotView
-Compiled from "ContainerSlotView.java"
-public interface net.labymod.api.client.gui.screen.container.ContainerSlotView {
-  public abstract int index();
-  public abstract int x();
-  public abstract int y();
-  public abstract net.labymod.api.client.world.item.ItemStack itemStack();
-  public abstract boolean isActive();
-  public abstract net.labymod.api.client.gui.screen.container.ContainerSlotView$Section section();
-  public abstract int sectionIndex();
-  public default boolean isPlayerInventory();
+=== net.labymod.api.util.I18n
+Compiled from "I18n.java"
+public class net.labymod.api.util.I18n {
+  public static java.lang.String translate(java.lang.String, java.lang.Object...);
+  public static java.lang.String getTranslation(java.lang.String, java.lang.Object...);
+  public static boolean has(java.lang.String);
 }
-=== net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer
-Compiled from "ContainerScreenRenderEvent.java"
-public final class net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer extends java.lang.Enum<net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer> {
-  public static final net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer SLOTS;
-  public static final net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer FOREGROUND;
-  public static net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer[] values();
-  public static net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent$Layer valueOf(java.lang.String);
+=== net.labymod.api.client.component.TranslatableComponent
+Compiled from "TranslatableComponent.java"
+public interface net.labymod.api.client.component.TranslatableComponent extends net.labymod.api.client.component.BaseComponent<net.labymod.api.client.component.TranslatableComponent> {
+  public static net.labymod.api.client.component.TranslatableComponent$Builder builder();
+  public abstract java.lang.String getKey();
+  public default java.lang.String getFallback();
+  public abstract java.util.List<net.labymod.api.client.component.Component> getArguments();
+  public abstract net.labymod.api.client.component.TranslatableComponent argument(net.labymod.api.client.component.Component);
+  public abstract net.labymod.api.client.component.TranslatableComponent arguments(net.labymod.api.client.component.Component...);
+  public abstract net.labymod.api.client.component.TranslatableComponent arguments(java.util.Collection<net.labymod.api.client.component.Component>);
+  public abstract net.labymod.api.client.component.TranslatableComponent plainCopy();
+  public default java.lang.String key();
+  public default java.util.List<net.labymod.api.client.component.Component> args();
+  public default net.labymod.api.client.component.TranslatableComponent args(net.labymod.api.client.component.Component...);
+  public default net.labymod.api.client.component.TranslatableComponent args(java.util.List<net.labymod.api.client.component.Component>);
+  public default net.labymod.api.client.component.TranslatableComponent$Builder toBuilder();
+  public default net.labymod.api.client.component.Component plainCopy();
+  public default java.lang.Object toBuilder();
 }
-=== net.labymod.api.util.math.vector.IntVector3
-Compiled from "IntVector3.java"
-public class net.labymod.api.util.math.vector.IntVector3 {
-  public static final net.labymod.api.util.math.vector.IntVector3 ZERO;
-  public net.labymod.api.util.math.vector.IntVector3();
-  public net.labymod.api.util.math.vector.IntVector3(net.labymod.api.util.math.vector.FloatVector3);
-  public net.labymod.api.util.math.vector.IntVector3(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.IntVector3(net.labymod.api.util.math.vector.IntVector3);
-  public net.labymod.api.util.math.vector.IntVector3(float, float, float);
-  public net.labymod.api.util.math.vector.IntVector3(double, double, double);
-  public net.labymod.api.util.math.vector.IntVector3(int, int, int);
-  public int getX();
-  public void setX(int);
-  public int getY();
-  public void setY(int);
-  public int getZ();
-  public void setZ(int);
-  public void set(int, int, int);
-  public void add(int, int, int);
-  public void sub(int, int, int);
-  public void mul(int);
-  public void mul(int, int, int);
-  public void div(int);
-  public void div(int, int, int);
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public java.lang.String toString();
+=== net.labymod.api.client.component.ComponentService
+Compiled from "ComponentService.java"
+public abstract class net.labymod.api.client.component.ComponentService {
+  public static java.lang.Class<?> getActualClass(net.labymod.api.client.component.Component);
+  public static net.labymod.api.client.component.TextComponent textComponent(java.lang.String);
+  public static net.labymod.api.client.component.TextComponent textComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public static net.labymod.api.client.component.ScoreComponent scoreComponent(java.lang.String, java.lang.String);
+  public static net.labymod.api.client.component.ScoreComponent scoreComponent(java.lang.String, java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public static net.labymod.api.client.component.KeybindComponent keybindComponent(java.lang.String);
+  public static net.labymod.api.client.component.KeybindComponent keybindComponent(net.labymod.api.client.options.MinecraftInputMapping);
+  public static net.labymod.api.client.component.KeybindComponent keybindComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public static net.labymod.api.client.component.IconComponent iconComponent(net.labymod.api.client.gui.icon.Icon);
+  public static net.labymod.api.client.component.IconComponent iconComponent(net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public static net.labymod.api.client.component.ObjectComponent objectComponent(net.labymod.api.client.component.object.ObjectSprite, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public static net.labymod.api.client.component.TextComponent empty();
+  public static net.labymod.api.client.component.TranslatableComponent translatableComponent(java.lang.String, net.labymod.api.client.component.Component...);
+  public static net.labymod.api.client.component.TranslatableComponent translatableComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>, java.util.List<net.labymod.api.client.component.Component>);
+  public static <T> net.labymod.api.client.component.event.HoverEvent<T> hoverEvent(net.labymod.api.client.component.event.HoverEvent$Action<T>, T);
+  public static net.labymod.api.client.component.event.ClickEvent clickEvent(net.labymod.api.client.component.event.ClickEvent$Action, java.lang.String);
+  public static net.labymod.api.client.component.format.TextColor textColor(int);
+  public static net.labymod.api.client.component.format.TextColor parseTextColor(java.lang.String);
+  public static net.labymod.api.client.component.format.Style emptyStyle();
+  public static net.labymod.api.client.component.serializer.Serializer getComponentSerializer();
+  public static net.labymod.api.client.component.serializer.Serializer getStyleSerializer();
+  public static void applyTypeAdapters(com.google.gson.GsonBuilder);
+  public static net.labymod.api.client.component.format.Style buildStyle(net.labymod.api.client.component.format.TextColor, java.lang.Integer, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, net.labymod.api.client.component.event.ClickEvent, net.labymod.api.client.component.event.HoverEvent<?>, java.lang.String, net.labymod.api.client.component.GlyphSourceDescription);
+  public abstract net.labymod.api.client.component.TextComponent createTextComponent(java.lang.String);
+  public abstract net.labymod.api.client.component.TextComponent createTextComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public abstract net.labymod.api.client.component.ScoreComponent createScoreComponent(java.lang.String, java.lang.String);
+  public abstract net.labymod.api.client.component.ScoreComponent createScoreComponent(java.lang.String, java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public abstract net.labymod.api.client.component.KeybindComponent createKeybindComponent(java.lang.String);
+  public abstract net.labymod.api.client.component.KeybindComponent createKeybindComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>);
+  public abstract net.labymod.api.client.component.TextComponent createEmptyComponent();
+  public abstract <T> net.labymod.api.client.component.event.HoverEvent<T> createHoverEvent(net.labymod.api.client.component.event.HoverEvent$Action<T>, T);
+  public abstract net.labymod.api.client.component.event.ClickEvent createClickEvent(net.labymod.api.client.component.event.ClickEvent$Action, java.lang.String);
+  public abstract net.labymod.api.client.component.format.TextColor createTextColor(int);
+  public abstract net.labymod.api.client.component.format.TextColor getParsedTextColor(java.lang.String);
+  public abstract net.labymod.api.client.component.TranslatableComponent createTranslatableComponent(java.lang.String, net.labymod.api.client.component.Component...);
+  public abstract net.labymod.api.client.component.TranslatableComponent createTranslatableComponent(java.lang.String, net.labymod.api.client.component.format.Style, java.util.List<net.labymod.api.client.component.Component>, java.util.List<net.labymod.api.client.component.Component>);
+  public abstract net.labymod.api.client.component.format.Style getEmptyStyle();
+  public abstract java.lang.Class<?> getActualVersionedClass(net.labymod.api.client.component.Component, java.lang.Class<?>);
+  public abstract net.labymod.api.client.component.format.Style createStyleFromBuilder(net.labymod.api.client.component.format.TextColor, java.lang.Integer, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, java.lang.Boolean, net.labymod.api.client.component.event.ClickEvent, net.labymod.api.client.component.event.HoverEvent<?>, java.lang.String, net.labymod.api.client.component.GlyphSourceDescription);
+  public abstract net.labymod.api.client.component.serializer.Serializer createComponentSerializer();
+  public abstract net.labymod.api.client.component.serializer.Serializer createStyleSerializer();
+  public abstract void applyGsonTypeAdapters(com.google.gson.GsonBuilder);
 }
-=== net.labymod.api.util.math.vector.DoubleVector3
-Compiled from "DoubleVector3.java"
-public class net.labymod.api.util.math.vector.DoubleVector3 {
-  public net.labymod.api.util.math.vector.DoubleVector3();
-  public net.labymod.api.util.math.vector.DoubleVector3(net.labymod.api.util.math.vector.FloatVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3(double, double, double);
-  public double getX();
-  public void setX(double);
-  public double getY();
-  public void setY(double);
-  public double getZ();
-  public void setZ(double);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(net.labymod.api.util.math.vector.FloatVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(net.labymod.api.util.math.vector.FloatVector3, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(net.labymod.api.util.math.vector.DoubleVector3, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(double, double, double);
-  public net.labymod.api.util.math.vector.DoubleVector3 add(double, double, double, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 sub(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 sub(net.labymod.api.util.math.vector.DoubleVector3, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 sub(double, double, double);
-  public net.labymod.api.util.math.vector.DoubleVector3 sub(double, double, double, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 multiply(double, double, double);
-  public net.labymod.api.util.math.vector.DoubleVector3 multiply(double, double, double, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 multiply(double);
-  public net.labymod.api.util.math.vector.DoubleVector3 multiply(double, net.labymod.api.util.math.vector.DoubleVector3);
-  public void set(net.labymod.api.util.math.position.Position);
-  public void set(double, double, double);
-  public void set(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 normalize();
-  public net.labymod.api.util.math.vector.DoubleVector3 normalize(net.labymod.api.util.math.vector.DoubleVector3);
-  public double lerpX(net.labymod.api.util.math.vector.DoubleVector3, float);
-  public double lerpY(net.labymod.api.util.math.vector.DoubleVector3, float);
-  public double lerpZ(net.labymod.api.util.math.vector.DoubleVector3, float);
-  public double distanceSquared(net.labymod.api.util.math.vector.DoubleVector3);
-  public double length();
-  public double lengthSquared();
-  public double horizontalDistanceSquared();
-  public float distance(net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 copy();
-  public net.labymod.api.util.math.vector.DoubleVector3 transform(net.labymod.api.util.math.Quaternion);
-  public net.labymod.api.util.math.vector.DoubleVector3 transform(org.joml.Quaternionf);
-  public net.labymod.api.util.math.vector.DoubleVector3 transform(org.joml.Quaternionf, net.labymod.api.util.math.vector.DoubleVector3);
-  public net.labymod.api.util.math.vector.DoubleVector3 transform(net.labymod.api.util.math.Quaternion, net.labymod.api.util.math.vector.DoubleVector3);
-  public java.lang.String toString();
+=== net.labymod.api.client.component.flattener.ComponentFlattener
+Compiled from "ComponentFlattener.java"
+public interface net.labymod.api.client.component.flattener.ComponentFlattener extends net.labymod.api.client.component.builder.Buildable<net.labymod.api.client.component.flattener.ComponentFlattener$Builder> {
+  public static final java.lang.String BASIC_FLATTENER_IDENTIFIER;
+  public static final java.lang.String BASIC_COMPLEX_FLATTENER_IDENTIFIER;
+  public static final java.lang.String BASIC_UNKNOWN_FLATTENER_IDENTIFIER;
+  public static final java.lang.String ONLY_TEXT_FLATTENER_IDENTIFIER;
+  public static final net.labymod.api.client.component.flattener.ComponentFlattener BASIC;
+  public static final net.labymod.api.client.component.flattener.ComponentFlattener TEXT_ONLY;
+  public static net.labymod.api.client.component.flattener.ComponentFlattener$Builder builder();
+  public abstract void flatten(net.labymod.api.client.component.Component, net.labymod.api.client.component.flattener.FlattenerListener);
+  public abstract java.lang.String getIdentifier();
+  public default void flatten(net.labymod.api.client.component.Component, java.util.function.Consumer<net.labymod.api.client.component.Component>, java.util.function.Consumer<java.lang.String>);
 }
-=== net.labymod.api.util.math.position.Position
-Compiled from "Position.java"
-public interface net.labymod.api.util.math.position.Position {
-  public abstract double getX();
-  public abstract void setX(double);
-  public abstract double getY();
-  public abstract void setY(double);
-  public abstract double getZ();
-  public abstract void setZ(double);
-  public default double distanceSquared(net.labymod.api.util.math.position.Position);
-  public default double distanceSquared(double, double, double);
-  public default net.labymod.api.util.math.vector.FloatVector3 toFloatVector3();
-  public default net.labymod.api.util.math.vector.DoubleVector3 toDoubleVector3();
-  public default double lerpX(net.labymod.api.util.math.position.Position, float);
-  public default double lerpY(net.labymod.api.util.math.position.Position, float);
-  public default double lerpZ(net.labymod.api.util.math.position.Position, float);
+=== net.labymod.api.client.component.flattener.DefaultComponentFlattener
+Compiled from "DefaultComponentFlattener.java"
+public class net.labymod.api.client.component.flattener.DefaultComponentFlattener implements net.labymod.api.client.component.flattener.ComponentFlattener {
+  public void flatten(net.labymod.api.client.component.Component, net.labymod.api.client.component.flattener.FlattenerListener);
+  public java.lang.String getIdentifier();
+  public net.labymod.api.client.component.flattener.ComponentFlattener$Builder toBuilder();
+  public java.lang.Object toBuilder();
 }
-=== net.labymod.api.client.world.item.Item
-Compiled from "Item.java"
-public interface net.labymod.api.client.world.item.Item {
-  public abstract net.labymod.api.client.resources.ResourceLocation getIdentifier();
-  public abstract int getMaximumStackSize();
-  public abstract int getMaximumDamage();
-  public abstract boolean isAir();
+=== net.labymod.api.client.render.font.ComponentRenderer
+Compiled from "ComponentRenderer.java"
+public interface net.labymod.api.client.render.font.ComponentRenderer {
+  public abstract net.labymod.api.client.render.font.ComponentRendererBuilder builder();
+  public abstract net.labymod.api.client.component.flattener.ComponentFlattener getFlattener();
+  public abstract net.labymod.api.client.component.flattener.ComponentFlattener getColorStrippingFlattener();
+  public abstract void setFlattener(net.labymod.api.client.component.flattener.ComponentFlattener);
+  public abstract net.labymod.api.client.component.serializer.plain.PlainTextComponentSerializer plainSerializer();
+  public abstract net.labymod.api.client.component.serializer.legacy.LegacyComponentSerializer legacySectionSerializer();
+  public abstract float width(net.labymod.api.client.component.Component);
+  public abstract float height();
+  public abstract net.labymod.api.client.render.font.RenderableComponent realignedMerge(java.util.List<net.labymod.api.client.render.font.RenderableComponent>);
+  public abstract net.labymod.api.client.render.font.ComponentFormatter formatter();
+  public abstract net.labymod.api.client.render.font.RenderableComponent formatComponent(net.labymod.api.client.component.Component, float, net.labymod.api.client.gui.HorizontalAlignment, float, net.labymod.api.client.render.font.TextOverflowStrategy, boolean, int, boolean, boolean, boolean);
+  public default void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.render.font.RenderableComponent);
+  public default void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.render.font.RenderableComponent, int, boolean);
+  public abstract void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext, net.labymod.api.client.render.font.RenderableComponent, int, boolean, net.labymod.api.util.bounds.Rectangle);
+  public abstract void invalidate();
+  public default int textRevision();
+  public default float unmaskedWidth(net.labymod.api.client.component.Component);
+  public abstract java.util.List<net.labymod.api.client.component.Component> split(net.labymod.api.client.component.Component, float);
+  public abstract void split(net.labymod.api.client.component.Component, float, java.util.function.BiConsumer<net.labymod.api.client.component.Component, java.lang.Boolean>);
 }
-=== net.labymod.api.event.client.input.MouseButtonEvent
-Compiled from "MouseButtonEvent.java"
-public class net.labymod.api.event.client.input.MouseButtonEvent extends net.labymod.api.event.client.input.MouseEvent {
-  public net.labymod.api.event.client.input.MouseButtonEvent(net.labymod.api.event.client.input.MouseButtonEvent$Action, net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public net.labymod.api.event.client.input.MouseButtonEvent$Action action();
-  public net.labymod.api.client.gui.screen.key.MouseButton button();
-}
-=== net.labymod.api.client.gui.screen.state.ScreenCanvas
-Compiled from "ScreenCanvas.java"
-public class net.labymod.api.client.gui.screen.state.ScreenCanvas implements net.labymod.api.client.gui.screen.state.LayeredComponent {
-  public net.labymod.api.client.gui.screen.state.ScreenCanvas(net.labymod.api.client.gui.screen.ScreenContext);
-  public void nextLayer();
-  public void up();
-  public void down();
-  public void selectLayer(int);
-  public void insertLayer(int);
-  public void deselectLayer();
-  public int layerCount();
-  public void setPose(org.joml.Matrix4f);
-  public void submitState(java.util.function.BiFunction<org.joml.Matrix4f, net.labymod.api.client.gui.screen.util.scissor.ScissorArea, net.labymod.api.client.gui.screen.state.GuiComponent>);
-  public void submitState(net.labymod.api.client.gui.screen.state.GuiComponent);
-  public long composedCount();
-  public boolean hasComposedSince(long, net.labymod.api.util.bounds.Rectangle);
-  public void submitComponent(net.labymod.api.client.gui.screen.state.GuiComponent);
-  public void submitClearColor(float, float, float, float);
-  public void submitClearDepth(float);
-  public void pushClipShape(net.labymod.api.client.gui.screen.state.ClipShape);
-  public void popClipShape();
-  public void submitClear(float, float, float, float, float, int);
-  public void submitPushDebugGroup(java.lang.String);
-  public void submitPopDebugGroup();
-  public void submitDynamicOffscreen(float, float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
-  public void submitDynamicOffscreen(net.labymod.api.util.bounds.Rectangle, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
-  public void submitModelRender(net.labymod.api.client.gui.screen.state.offscreen.OffscreenStrategy, net.labymod.api.util.bounds.Rectangle, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
-  public void submitRect(net.labymod.api.util.bounds.Rectangle, int);
-  public void submitAbsoluteRect(float, float, float, float, int);
-  public void submitRelativeRect(float, float, float, float, int);
-  public void submitOutlineRect(net.labymod.api.util.bounds.Rectangle, float, int, int);
-  public void submitAbsoluteOutlineRect(float, float, float, float, float, int, int);
-  public void submitRelativeOutlineRect(float, float, float, float, float, int, int);
-  public void submitGradientRect(net.labymod.api.util.color.GradientDirection, net.labymod.api.util.bounds.Rectangle, int, int);
-  public void submitAbsoluteGradientRect(net.labymod.api.util.color.GradientDirection, float, float, float, float, int, int);
-  public void submitRelativeGradientRect(net.labymod.api.util.color.GradientDirection, float, float, float, float, int, int);
-  public void submitGuiRect(net.labymod.api.util.bounds.Rectangle, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
-  public void submitGuiRect(float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
-  public void submitGuiRect(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
-  public void submitRoundedRect(net.labymod.api.util.bounds.Rectangle, int, net.labymod.api.client.gui.screen.state.RoundedData);
-  public void submitAbsoluteRoundedRect(float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
-  public void submitRelativeRoundedRect(float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
-  public void submitRelativeInsetShadowRect(float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, int, float, float, float, float, float);
-  public void submitRelativeOuterShadowRect(float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, int, float, float, float, float);
-  public void submitCircle(float, float, float, int);
-  public void submitCircle(float, float, float, float, int);
-  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, int);
-  public void submitCircle(float, float, float, float, float, float, int);
-  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, float, float, int);
-  public void submitCircle(float, float, float, float, float, float, float, int);
-  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, float, float, float, int);
-  public void submitIcon(net.labymod.api.client.gui.icon.Icon, net.labymod.api.util.bounds.Rectangle);
-  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float);
-  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float, boolean, int);
-  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
-  public void beginSpriteBatch();
-  public void endSpriteBatch();
-  public void submitGuiSprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.resources.ResourceLocation, float, float, float, float, int);
-  public void submitGuiSprite(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite, float, float, float, float, int);
-  public void submitGuiSprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.resources.ResourceLocation, int, int, int, int, int, int, int, int, int);
-  public void submitPlayerFace(net.labymod.api.mojang.GameProfile, float, float, float, float, int, boolean);
-  public void submitPlayerFace(java.util.UUID, float, float, float, float, int, boolean);
-  public void submitPlayerFace(net.labymod.api.client.resources.ResourceLocation, float, float, float, float, int, boolean);
-  public void submitItem(net.labymod.api.client.world.item.ItemStack, int, int);
-  public void submitItem(net.labymod.api.client.world.item.ItemStack, int, int, boolean);
-  public void submitGuiBlit(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.gui.screen.state.states.GuiTextureSet, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, net.labymod.api.util.bounds.Rectangle, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int, net.labymod.api.client.gui.screen.state.RoundedData);
-  public void submitGuiBlit(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.gui.screen.state.states.GuiTextureSet, float, float, float, float, float, float, float, float, int);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.util.scissor.ScissorArea);
-  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, org.joml.Matrix4f, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.util.scissor.ScissorArea);
-  public net.labymod.api.client.gui.screen.state.TextSubmitter textSubmitter();
-  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
-  public void submitText(java.lang.String, float, float, int, int, float, int);
-  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, float, int);
-  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, int);
-  public void submitText(java.lang.String, float, float, int, int);
-  public void submitText(java.lang.String, float, float, int, float, int);
-  public void submitText(java.lang.String, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
-  public void submitText(java.lang.String, float, float, int, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
-  public void submitText(java.lang.String, float, float, int, int, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, float, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, float, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
-  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, int);
-  public void submitTriangle(float, float, float, float, float, float, int);
-  public void submitTrapezoid(float, float, float, float, float, float, float, float, int);
-  public void submitLine(float, float, float, float, int);
-  public void submitLine(float, float, float, float, float, int);
-  public void submitLineGradient(float, float, float, float, int, int);
-  public void submitLineGradient(float, float, float, float, float, int, int);
-  public void submitBlitRenderTarget(float, float, float, float, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget...);
-  public void submitPostProcessing(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
-  public void submitPostProcessing(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget, float, float, float, float, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
-  public void submitCustomGeometry(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
-  public void submitCustomGeometry(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer);
-  public void submitCustomGeometry(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
-  public void submitTask(java.lang.Runnable);
-  public void submitDeferred(java.util.function.Consumer<net.labymod.api.client.gui.screen.state.ScreenCanvas>);
-  public void flushDeferred();
-  public float getLineHeight();
-  public float getTextWidth(java.lang.String);
-  public float getTextWidth(net.labymod.api.client.component.Component);
-  public float getTextWidth(net.labymod.api.client.gfx.pipeline.renderer.text.FormattedTextLayout);
-  public void forEachItem(net.labymod.api.client.gui.screen.state.LayeredElementConsumer);
-  public boolean hasPendingComponents();
-  public java.util.List<net.labymod.api.client.gui.screen.state.CanvasSnapshot> captureSnapshot();
-  public void reset();
-  public net.labymod.api.client.gui.screen.util.scissor.Scissor scissor();
-  public void enableScissor();
-  public void disableScissor();
-  public net.labymod.api.client.gui.screen.util.scissor.ScissorArea getScissorArea();
-  public org.joml.Matrix4f currentPose();
-  public final void markPreparation();
-  public final void finishPreparation();
-}
-=== net.labymod.api.client.gui.mouse.MutableMouse
-Compiled from "MutableMouse.java"
-public class net.labymod.api.client.gui.mouse.MutableMouse extends net.labymod.api.client.gui.mouse.Mouse {
-  public net.labymod.api.client.gui.mouse.MutableMouse();
-  public net.labymod.api.client.gui.mouse.MutableMouse(net.labymod.api.client.gui.mouse.Mouse);
-  public net.labymod.api.client.gui.mouse.MutableMouse(double, double);
-  public void transform(net.labymod.api.util.bounds.Rectangle, java.lang.Runnable);
-  public void set(double, double, java.lang.Runnable);
-  public boolean set(double, double, java.util.function.BooleanSupplier);
-  public void set(double, double);
-  public java.lang.String toString();
-}
-=== net.labymod.api.client.gui.mouse.Mouse
-Compiled from "Mouse.java"
-public class net.labymod.api.client.gui.mouse.Mouse implements net.labymod.api.util.bounds.Point {
-  public static final net.labymod.api.client.gui.mouse.Mouse OUT_OF_BOUNDS;
-  public net.labymod.api.client.gui.mouse.Mouse();
-  public net.labymod.api.client.gui.mouse.Mouse(double, double);
-  public int getX();
-  public int getY();
-  public double getXDouble();
-  public double getYDouble();
-  public net.labymod.api.client.gui.mouse.MutableMouse mutable();
-  public net.labymod.api.client.gui.mouse.Mouse copy();
-  public boolean isInside(double, double, double, double);
-  public boolean isInside(net.labymod.api.util.bounds.Rectangle);
-  public boolean isOutOfBounds();
-  public boolean isGrabbed();
-  public void setGrabbed(boolean);
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public java.lang.String toString();
-}
-=== net.labymod.api.util.Color
-Compiled from "Color.java"
-public class net.labymod.api.util.Color {
-  public static final net.labymod.api.util.Color WHITE;
-  public static final net.labymod.api.util.Color LIGHT_GRAY;
-  public static final net.labymod.api.util.Color GRAY;
-  public static final net.labymod.api.util.Color DARK_GRAY;
-  public static final net.labymod.api.util.Color BLACK;
-  public static final net.labymod.api.util.Color RED;
-  public static final net.labymod.api.util.Color PINK;
-  public static final net.labymod.api.util.Color ORANGE;
-  public static final net.labymod.api.util.Color YELLOW;
-  public static final net.labymod.api.util.Color GREEN;
-  public static final net.labymod.api.util.Color MAGENTA;
-  public static final net.labymod.api.util.Color CYAN;
-  public static final net.labymod.api.util.Color BLUE;
-  public static net.labymod.api.util.Color of(int);
-  public static net.labymod.api.util.Color of(int, int);
-  public static net.labymod.api.util.Color of(java.lang.String);
-  public static net.labymod.api.util.Color of(java.awt.Color);
-  public static net.labymod.api.util.Color ofHSB(float, float, float);
-  public static net.labymod.api.util.Color ofHSB(float, float, float, int);
-  public static net.labymod.api.util.Color ofHSB(int, int, int);
-  public static net.labymod.api.util.Color ofHSB(int, int, int, int);
-  public static net.labymod.api.util.Color ofRGB(int, int, int);
-  public static net.labymod.api.util.Color ofRGB(int, int, int, int);
-  public static net.labymod.api.util.Color ofRGB(float, float, float);
-  public static net.labymod.api.util.Color ofRGB(float, float, float, int);
-  public int getRed();
-  public int getGreen();
-  public int getBlue();
-  public int getAlpha();
-  public int get();
-  public int getHue();
-  public int getSaturation();
-  public int getBrightness();
-  public boolean isChroma();
-  public float getChromaSpeed();
-  public boolean isDefaultChromaSpeed();
-  public net.labymod.api.util.Color withAlpha(int);
-  public net.labymod.api.util.Color withAlpha(float);
-  public net.labymod.api.util.Color withHue(int);
-  public net.labymod.api.util.Color withSaturation(int);
-  public net.labymod.api.util.Color withBrightness(int);
-  public net.labymod.api.util.Color withoutAlpha();
-  public net.labymod.api.util.Color withChroma();
-  public net.labymod.api.util.Color withChroma(float);
-  public net.labymod.api.util.Color withoutChroma();
-  public net.labymod.api.util.Color withoutChroma(float);
-  public net.labymod.api.util.Color resetChromaSpeed();
-  public int getValue();
-  public java.lang.String toString();
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public static int[] RGBtoHSB(int, int, int);
-  public static int[] RGBtoHSB(int);
-  public static int HSBtoRGB(float, float, float);
-  public static int HSBtoRGB(int, int, int);
-  public static int withAlpha(int, int);
-}
-=== net.labymod.api.client.chat.ActionBar
-Compiled from "ActionBar.java"
-public class net.labymod.api.client.chat.ActionBar {
-  public net.labymod.api.client.chat.ActionBar(java.lang.Runnable, net.labymod.api.client.component.Component);
-  public void remove();
-  public net.labymod.api.client.component.Component message();
-  public void setMessage(net.labymod.api.client.component.Component);
-  public int getTick();
-  public void setTick(int);
-}
-=== net.labymod.api.client.entity.player.ClientPlayer
-Compiled from "ClientPlayer.java"
-public interface net.labymod.api.client.entity.player.ClientPlayer extends net.labymod.api.client.entity.player.Player {
-  public abstract boolean isAbilitiesFlying();
-  public abstract float getAbilitiesWalkingSpeed();
-  public abstract boolean isHandActive();
-  public abstract boolean isUsingBow();
-  public abstract void swingArm(net.labymod.api.client.entity.LivingEntity$Hand);
-  public abstract void swingArm(net.labymod.api.client.entity.LivingEntity$Hand, boolean);
-  public abstract net.labymod.api.client.entity.player.Inventory inventory();
-  public abstract void dropSelectedItem(boolean);
-  public abstract void setDistanceWalked(float);
-  public abstract float getForwardMovingSpeed();
-  public abstract float getStrafeMovingSpeed();
-}
-=== net.labymod.api.client.gui.screen.ScreenInstance
-Compiled from "ScreenInstance.java"
-public interface net.labymod.api.client.gui.screen.ScreenInstance extends net.labymod.api.client.gui.Interactable {
-  public abstract void resize(int, int);
-  public abstract void render(net.labymod.api.client.gui.screen.ScreenContext);
-  public abstract boolean renderBackground(net.labymod.api.client.gui.screen.ScreenContext);
-  public abstract void renderOverlay(net.labymod.api.client.gui.screen.ScreenContext);
-  public abstract void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext);
-  public default void onOpenScreen();
-  public default void onCloseScreen();
-  public default void onVisibilityChanged(boolean);
-  public abstract java.lang.Object mostInnerScreen();
-  public abstract net.labymod.api.client.gui.screen.ScreenInstance mostInnerScreenInstance();
-  public default net.labymod.api.client.gui.screen.ScreenWrapper wrap();
-  public default net.labymod.api.client.gui.screen.ScreenInstance unwrap();
-}
-=== net.labymod.api.client.gui.screen.ScreenWrapper
-Compiled from "ScreenWrapper.java"
-public interface net.labymod.api.client.gui.screen.ScreenWrapper extends net.labymod.api.client.gui.screen.ScreenInstance,net.labymod.api.metadata.MetadataExtension {
-  public abstract void onCloseScreen();
-  public abstract boolean isPauseScreen();
-  public default void handleClickEvent(net.labymod.api.client.component.event.ClickEvent);
-  public abstract java.lang.Object getVersionedScreen();
-  public abstract boolean isActivity();
-  public abstract net.labymod.api.client.gui.screen.activity.Activity asActivity();
-}
-=== net.labymod.api.client.gui.window.Window
-Compiled from "Window.java"
-public interface net.labymod.api.client.gui.window.Window extends net.labymod.api.client.gui.screen.ParentScreen,net.labymod.api.client.gui.lss.variable.LssVariableHolder {
-  public abstract net.labymod.api.client.gui.screen.widget.attributes.bounds.Bounds absoluteBounds();
-  public abstract int getRawWidth();
-  public abstract int getRawHeight();
-  public default org.joml.Vector2f getRawSize();
-  public abstract int getScaledWidth();
-  public abstract int getAbsoluteScaledWidth();
-  public abstract int getScaledHeight();
-  public abstract int getAbsoluteScaledHeight();
-  public abstract boolean isFocused();
-  public abstract boolean isIconified();
-  public abstract boolean isHovered();
-  public default float getPercentageScaledWidth();
-  public default float getPercentageScaledHeight();
-  public abstract void transform(net.labymod.api.client.gui.screen.Parent, net.labymod.api.client.render.matrix.Stack, net.labymod.api.util.bounds.Rectangle, java.lang.Runnable);
-  public abstract float getScale();
-  public default int toPixels(float);
-  public default org.joml.Vector4i toScissorArea(float, float, float, float);
-  public abstract long getPointer();
-  public default boolean allowCursorChange();
-  public abstract java.lang.Object getMostInnerScreen(java.lang.Object) throws net.labymod.api.client.gui.window.TooManyIterationsException;
-  public default void getActivityTree(java.util.function.Consumer<net.labymod.api.client.gui.screen.activity.Activity>);
-  public default java.util.Collection<net.labymod.api.client.gui.screen.activity.Activity> getOpenActivities();
-  public default net.labymod.api.client.gui.screen.activity.Activity findOpenActivity(java.util.function.Predicate<net.labymod.api.client.gui.screen.activity.Activity>);
-}
-=== net.labymod.api.client.gui.screen.state.states.GuiRectangleOutlineRenderState
-Compiled from "GuiRectangleOutlineRenderState.java"
-public class net.labymod.api.client.gui.screen.state.states.GuiRectangleOutlineRenderState extends net.labymod.api.client.gui.screen.state.states.AbstractGuiRenderState {
-  public net.labymod.api.client.gui.screen.state.states.GuiRectangleOutlineRenderState(net.labymod.api.laby3d.pipeline.material.Material, org.joml.Matrix4f, float, float, float, float, int, int, float, net.labymod.api.client.gui.screen.util.scissor.ScissorArea);
-  public void buildVertices(net.labymod.laby3d.api.vertex.VertexConsumer);
-}
-=== net.labymod.api.client.gui.screen.state.RoundedData
-Compiled from "RoundedData.java"
-public final class net.labymod.api.client.gui.screen.state.RoundedData {
-  public static net.labymod.api.client.gui.screen.state.RoundedData$Builder builder();
-  public net.labymod.api.util.bounds.Rectangle getBounds();
-  public float getLeftTopRadius();
-  public float getRightTopRadius();
-  public float getLeftBottomRadius();
-  public float getRightBottomRadius();
-  public float getLowerEdgeSoftness();
-  public float getUpperEdgeSoftness();
-  public float getBorderThickness();
-  public float getBorderSoftness();
-  public int getBorderColor();
-}
-=== net.labymod.api.client.gui.screen.state.RoundedData$Builder
-Compiled from "RoundedData.java"
-public class net.labymod.api.client.gui.screen.state.RoundedData$Builder {
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder();
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setBounds(float, float, float, float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setBounds(net.labymod.api.util.bounds.Rectangle);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setLeftTopRadius(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setRightTopRadius(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setLeftBottomRadius(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setRightBottomRadius(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setRadius(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setLowerEdgeSoftness(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setUpperEdgeSoftness(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setBorderThickness(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setBorderSoftness(float);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder setBorderColor(int);
-  public net.labymod.api.client.gui.screen.state.RoundedData$Builder applyBorderRadius(net.labymod.api.client.gui.screen.widget.attributes.BorderRadius);
-  public net.labymod.api.client.gui.screen.state.RoundedData build();
-}
-=== net.labymod.api.client.gfx.pipeline.renderer.text.TextRenderingOptions
-Compiled from "TextRenderingOptions.java"
-public final class net.labymod.api.client.gfx.pipeline.renderer.text.TextRenderingOptions {
-  public static final int NONE;
-  public static final int SHADOW;
-  public static final int CENTERED;
-  public static final int USE_FLOATING_POINT_VALUES;
-  public net.labymod.api.client.gfx.pipeline.renderer.text.TextRenderingOptions();
-  public static boolean hasFlag(int, int);
-  public static boolean isCentered(int);
-  public static boolean isFloatingPointValues(int);
-  public static boolean hasShadow(int);
-}
-=== net.labymod.api.event.client.input.KeyEvent
-Compiled from "KeyEvent.java"
-public class net.labymod.api.event.client.input.KeyEvent extends net.labymod.api.event.DefaultCancellable implements net.labymod.api.event.Event {
-  public net.labymod.api.event.client.input.KeyEvent(net.labymod.api.event.client.input.KeyEvent$State, net.labymod.api.client.gui.screen.key.Key);
-  public net.labymod.api.event.client.input.KeyEvent$State state();
-  public net.labymod.api.client.gui.screen.key.Key key();
-  public net.labymod.api.client.gui.screen.key.InputType inputType();
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget
-Compiled from "ComponentWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget extends net.labymod.api.client.gui.screen.widget.SimpleWidget {
-  public void onBoundsChanged(net.labymod.api.util.bounds.Rectangle, net.labymod.api.util.bounds.Rectangle);
-  public void setText(java.lang.String);
-  public void setComponent(net.labymod.api.client.component.Component);
-  public void updateComponent();
-  public net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget sensitive(net.labymod.api.client.streamer.StreamerModeCategory);
-  public net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget sensitive(net.labymod.api.client.streamer.StreamerModeCategory, java.util.function.BooleanSupplier, java.lang.Runnable);
-  public void handleAttributes();
-  public void renderWidget(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean isUsingFloatingPointPosition();
-  public void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public net.labymod.api.client.component.Component component();
-  public net.labymod.api.client.render.font.RenderableComponent renderable();
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> forceVanillaFont();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.render.font.TextOverflowStrategy> overflowStrategy();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> renderHover();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> textColor();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> iconColor();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> allowColors();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> shadow();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> lineSpacing();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.render.font.FontSize> fontSize();
-  public float getDrawnFontSize();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> scaleToFit();
-  public float getNaturalWidth();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> cache();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> maxLines();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> leadingSpaces();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> useChatOptions();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> clippingTextTooltip();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> maxLinesClipText();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> visualShift();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> textColorTransitionDuration();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> scrollText();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget$ScrollMode> scrollMode();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> scrollSpeed();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> scrollGap();
-  public static float pingPongScrollOffset(float, float);
-  public static float loopScrollOffset(float, float);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget text(java.lang.String);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget text(java.lang.String, net.labymod.api.client.component.format.TextColor);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget text(java.lang.String, net.labymod.api.client.component.format.Style);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget empty();
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget i18n(java.lang.String);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget i18n(java.lang.String, java.lang.Object...);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget i18n(java.lang.String, net.labymod.api.client.component.format.TextColor, java.lang.Object...);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget i18n(java.lang.String, net.labymod.api.client.component.format.Style, java.lang.Object...);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget i18n(java.lang.String, net.labymod.api.client.component.format.TextColor);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget component(net.labymod.api.client.component.Component);
-  public static net.labymod.api.client.gui.screen.widget.widgets.ComponentWidget component(net.labymod.api.client.component.Component, float);
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.DivWidget
-Compiled from "DivWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.DivWidget extends net.labymod.api.client.gui.screen.widget.SimpleWidget {
-  public net.labymod.api.client.gui.screen.widget.widgets.DivWidget();
-}
-=== net.labymod.api.client.gui.screen.widget.AbstractWidget
-Compiled from "AbstractWidget.java"
-public abstract class net.labymod.api.client.gui.screen.widget.AbstractWidget<T extends net.labymod.api.client.gui.screen.widget.Widget> extends net.labymod.api.client.gui.screen.widget.StyledWidget implements net.labymod.api.client.gui.screen.widget.attributes.bounds.WidgetStyleSheetUpdater {
-  public boolean handleStyleSheet;
-  public net.labymod.api.client.gui.screen.widget.attributes.Shadow shadow;
-  public net.labymod.api.client.gui.screen.widget.attributes.Shadow[] shadows;
-  public net.labymod.api.client.gui.screen.widget.attributes.Border border;
-  public net.labymod.api.client.gui.icon.Icon backgroundImage;
-  public void reset();
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public final void initializeLazy(net.labymod.api.client.gui.screen.Parent);
-  public void postInitialize();
-  public void postStyleSheetLoad();
-  public void applyStyleSheet(net.labymod.api.client.gui.lss.style.StyleSheet);
-  public java.lang.String getDefaultRendererName();
-  public void rebuild();
-  public void reInitialize(net.labymod.api.client.gui.screen.Parent);
-  public void onBoundsChanged(net.labymod.api.util.bounds.Rectangle, net.labymod.api.util.bounds.Rectangle);
-  public boolean isUsingFloatingPointPosition();
-  public void unfocus();
-  public void render(net.labymod.api.client.gui.screen.ScreenContext);
-  public void setCursorTransparent(boolean);
-  public boolean isCursorTransparent();
-  public net.labymod.api.util.math.vector.FloatVector2 getPivot();
-  public boolean transformMouse(net.labymod.api.client.gui.mouse.MutableMouse, java.util.function.BooleanSupplier);
-  public boolean hasTabFocus();
-  public void renderWidget(net.labymod.api.client.gui.screen.ScreenContext);
-  public void tick();
-  public void renderOverlay(net.labymod.api.client.gui.screen.ScreenContext);
-  public void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean mouseReleased(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean onPress();
-  public boolean playInteractionSoundInternal();
-  public void setInteractionSound(net.labymod.api.client.sound.SoundType);
-  public net.labymod.api.client.gui.screen.widget.action.Pressable getPressable();
-  public boolean hasPressListener();
-  public void setPressable(net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public void setPressListener(java.util.function.BooleanSupplier);
-  public boolean isDragging();
-  public void setDragging(boolean);
-  public boolean isDraggable();
-  public boolean isInteractable();
-  public boolean isHovered();
-  public boolean isInteractableOutside();
-  public net.labymod.api.client.gui.screen.widget.Widget getHighestParentWidget();
-  public T getChild(java.lang.String);
-  public net.labymod.api.client.gui.screen.widget.Widget getChildRecursive(java.lang.String);
-  public net.labymod.api.client.gui.screen.widget.Widget getUnwrappedChildRecursive(java.lang.String);
-  public T addChild(T);
-  public T addChild(T, boolean);
-  public T addChild(int, T);
-  public T addChild(int, T, boolean);
-  public T addChildBeforeId(java.lang.String, T);
-  public T addChildInitializedBeforeId(java.lang.String, T);
-  public T addChildAfterId(java.lang.String, T);
-  public T addChildInitializedAfterId(java.lang.String, T);
-  public void addChildAsync(T);
-  public T addChildInitialized(T);
-  public T addChildInitialized(T, boolean);
-  public T addChildInitialized(int, T);
-  public T addChildInitialized(int, T, boolean);
-  public void addChildren(java.util.Collection<T>, boolean);
-  public void addChildrenInitialized(java.util.Collection<T>, boolean);
-  public boolean removeChild(java.lang.String);
-  public void removeChild(T);
-  public void removeChildImmediately(T);
-  public void replaceChild(T, T);
-  public boolean removeChildIf(java.util.function.Predicate<T>);
-  public <K> boolean removeChildIf(java.lang.Class<K>, java.util.function.Predicate<K>);
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> java.util.List<K> findChildrenIf(java.util.function.Predicate<T>);
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> java.util.List<K> findChildrenIf(java.lang.Class<K>, java.util.function.Predicate<K>);
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> K findFirstChildIf(java.util.function.Predicate<T>);
-  public void reInitializeChildrenIf(java.util.function.Predicate<T>);
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> void reInitializeChildrenIf(java.lang.Class<K>, java.util.function.Predicate<K>);
-  public void updateBounds();
-  public void handleAttributes();
-  public java.lang.Float getMargin(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public java.lang.Float getPadding(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public float marginWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public float paddingWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public java.lang.Float getBorder(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public float borderWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.OffsetSide);
-  public void setActionListener(java.lang.Runnable);
-  public void setActionListener(java.lang.String, java.lang.Runnable);
-  public void removeActionListener(java.lang.String);
-  public boolean isFocused();
-  public void setFocused(boolean);
+=== net.labymod.api.client.gui.hud.hudwidget.text.TextLine
+Compiled from "TextLine.java"
+public class net.labymod.api.client.gui.hud.hudwidget.text.TextLine {
+  public net.labymod.api.client.gui.hud.hudwidget.text.TextLine(net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidget<?>, java.lang.String, java.lang.Object);
+  public net.labymod.api.client.gui.hud.hudwidget.text.TextLine(net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidget<?>, net.labymod.api.client.component.Component, java.lang.Object);
+  public boolean update(java.lang.Object);
+  public boolean updateAndFlush(java.lang.Object);
+  public void renderLine(net.labymod.api.client.gui.screen.ScreenContext, float, float, float, net.labymod.api.client.gui.hud.position.HudSize);
+  public void setFloatingPointPosition(boolean);
+  public void setState(net.labymod.api.client.gui.hud.hudwidget.text.TextLine$State);
+  public net.labymod.api.client.gui.hud.hudwidget.text.TextLine$State state();
+  public net.labymod.api.client.component.Component key();
+  public net.labymod.api.client.component.Component value();
+  public float getWidth();
+  public float getHeight();
+  public <T extends net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidgetConfig> T config();
+  public net.labymod.api.client.render.font.RenderableComponent getRenderableComponent();
   public boolean isVisible();
   public void setVisible(boolean);
-  public <W extends net.labymod.api.client.gui.screen.widget.Widget> W addId(java.lang.String...);
-  public <W extends net.labymod.api.client.gui.screen.widget.Widget> W addId(java.lang.String);
-  public boolean hasId(java.lang.CharSequence);
-  public void removeId(java.lang.String);
-  public <W extends net.labymod.api.client.gui.screen.widget.Widget> W replaceId(java.lang.String, java.lang.String);
-  public java.lang.String getUniqueId();
-  public java.util.List<java.lang.CharSequence> getIds();
-  public java.lang.String getTypeName();
-  public java.lang.String getQualifiedName();
-  public net.labymod.api.client.gui.screen.Parent getParent();
-  public net.labymod.api.client.gui.screen.widget.attributes.bounds.Bounds bounds();
-  public net.labymod.api.client.gui.screen.widget.attributes.animation.Animation animation();
-  public net.labymod.api.client.gui.screen.widget.attributes.animation.AnimationBuilder animate(java.lang.String);
-  public net.labymod.api.client.gui.screen.widget.attributes.animation.AnimationBuilder animate();
-  public void playAnimation(java.lang.String, java.lang.Runnable);
-  public void playAnimation(java.lang.String);
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.theme.renderer.ThemeRenderer> renderer();
-  public java.util.List<T> getChildren();
-  public java.util.List<T> getGenericChildren();
-  public final float getContentSize(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType, net.labymod.api.client.gui.screen.widget.size.WidgetSide);
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public net.labymod.api.client.gui.screen.widget.size.WidgetSizeList sizes();
-  public void setSize(net.labymod.api.client.gui.screen.widget.size.SizeType, net.labymod.api.client.gui.screen.widget.size.WidgetSide, net.labymod.api.client.gui.screen.widget.size.WidgetSize);
-  public java.lang.Float getSize(net.labymod.api.client.gui.screen.widget.size.SizeType, net.labymod.api.client.gui.screen.widget.size.WidgetSide);
-  public float getSizeOr(net.labymod.api.client.gui.screen.widget.size.SizeType, net.labymod.api.client.gui.screen.widget.size.WidgetSide, float);
-  public boolean hasSize(net.labymod.api.client.gui.screen.widget.size.SizeType, net.labymod.api.client.gui.screen.widget.size.WidgetSide, net.labymod.api.client.gui.screen.widget.size.WidgetSize$Type);
-  public boolean hasAnySize(net.labymod.api.client.gui.screen.widget.size.WidgetSide);
-  public boolean isPercentageSize(net.labymod.api.client.gui.screen.widget.size.SizeType, net.labymod.api.client.gui.screen.widget.size.WidgetSide);
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.BoxSizing> boxSizing();
-  public java.lang.String toString();
-  public net.labymod.api.client.gui.screen.Parent getRoot();
-  public boolean isActive();
-  public void setActive(boolean);
-  public boolean isTicking();
-  public void setTicking(boolean);
-  public net.labymod.api.client.gui.tooltip.Tooltip tooltip();
-  public void tooltip(net.labymod.api.client.gui.tooltip.Tooltip);
-  public boolean hasHoverComponent();
-  public void setHoverComponent(net.labymod.api.client.component.Component);
-  public void setHoverComponent(net.labymod.api.client.component.Component, float);
-  public void setHoverRenderableComponent(net.labymod.api.client.render.font.RenderableComponent);
-  public void openContextMenu();
-  public void closeContextMenu();
-  public void sortChildren();
-  public void setComparator(java.util.Comparator<? super net.labymod.api.client.gui.screen.widget.Widget>);
-  public float getTranslateX();
-  public void setTranslateX(float);
-  public float getTranslateY();
-  public void setTranslateY(float);
-  public long getLastActionTime();
-  public float getScaleX();
-  public void setScaleX(float);
-  public float getScaleY();
-  public void setScaleY(float);
-  public void setScale(float);
-  public void resetScale();
-  public float getEffectiveWidth();
-  public float getEffectiveHeight();
-  public boolean isSelected();
-  public void setSelected(boolean);
-  public boolean isCancelParentHoverComponent();
-  public net.labymod.api.util.bounds.Rectangle childrenRegion();
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> void traverse(java.util.Collection<K>, net.labymod.api.client.gui.screen.widget.action.FilterAction);
-  public java.util.List<T> getChildrenAt(int, int);
-  public void dispose();
-  public void metadata(net.labymod.api.metadata.Metadata);
-  public net.labymod.api.metadata.Metadata metadata();
-  public void refreshActionTime();
-  public boolean hasBorder();
-  public boolean hasBorderRadius();
-  public net.labymod.api.client.gui.screen.widget.attributes.BorderRadius getBorderRadius();
-  public void setBorderRadius(net.labymod.api.client.gui.screen.widget.attributes.BorderRadius);
-  public void setLazy(boolean);
-  public boolean isLazy();
-  public long getLastInitialTime();
-  public long getLastDestroyTime();
-  public long getLastActiveChangedTime();
-  public void destroy();
-  public boolean isDisposed();
-  public boolean isDestroyed();
-  public <K extends net.labymod.api.client.gui.screen.widget.Widget> void onAttachedTo(net.labymod.api.client.gui.screen.widget.AbstractWidget<K>);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> animationDuration();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> draggable();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> interactable();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> pressable();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> visible();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> left();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> top();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> right();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> bottom();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> marginLeft();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> marginTop();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> marginRight();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> marginBottom();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> paddingLeft();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> paddingTop();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> paddingRight();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> paddingBottom();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> widthPrecision();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> heightPrecision();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.PriorityLayer> priorityLayer();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.WidgetAlignment> alignmentX();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.WidgetAlignment> alignmentY();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> translateX();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> translateY();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> zIndex();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> scaleX();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> scaleY();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> opacity();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> mouseRenderDistance();
-  public void setPressOnRelease(boolean);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> stencilX();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> stencilY();
-  public void setStencil(boolean);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> stencilTranslation();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> writeToStencilBuffer();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> useFloatingPointPosition();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> alwaysFocused();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> interactableOutside();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> destroyDelay();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> fitOuter();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> distinct();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> cancelParentHoverComponent();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> renderChildren();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> backgroundColor();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.util.color.LinearGradient> backgroundGradient();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> backgroundColorTransitionDuration();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> borderColorTransitionDuration();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> outlineColor();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> outlineColorTransitionDuration();
-  public int lerpedOutlineColor(int, float);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> backgroundAlwaysDirt();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> backgroundDirtShift();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.DirtBackgroundType> backgroundDirtType();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> fontWeight();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gfx.pipeline.renderer.text.Font> font();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.animation.CubicBezier> animationTimingFunction();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> animationIterationCount();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> animationDirectionAlternate();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.Filter[]> filter();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> hoverBoxDelay();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> clearDepth();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> keepClear();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> forceVanillaFont();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.LayerSplit> layerSplit();
-  public float getFontWeight();
-  public net.labymod.api.client.gfx.pipeline.renderer.text.Font getFont();
-  public boolean isHoverComponentRendered();
-  public boolean isOutOfBounds();
-  public void setOutOfBounds(boolean);
-  public java.util.Collection<net.labymod.api.client.gui.lss.style.modifier.attribute.AttributeState> getAttributeStates();
-  public long getAttributeStateToggleTimestamp(net.labymod.api.client.gui.lss.style.modifier.attribute.AttributeState);
-  public boolean isAttributeStateEnabled(net.labymod.api.client.gui.lss.style.modifier.attribute.AttributeState);
-  public void setAttributeState(net.labymod.api.client.gui.lss.style.modifier.attribute.AttributeState, boolean);
-  public net.labymod.api.client.gui.screen.widget.overlay.WidgetReference displayInOverlay(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.overlay.WidgetReference displayInOverlay(java.util.List<net.labymod.api.client.gui.lss.style.StyleSheet>);
-  public net.labymod.api.client.gui.screen.widget.overlay.WidgetReference displayInOverlay(java.util.List<net.labymod.api.client.gui.lss.style.StyleSheet>, net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.theme.Theme getTheme();
-  public net.labymod.api.client.gui.lss.variable.LssVariableHolder getParentVariableHolder();
-  public java.util.Map<java.lang.String, net.labymod.api.client.gui.lss.variable.LssVariable> getLssVariables();
-  public net.labymod.api.client.gui.lss.variable.LssVariable getOwnVariable(java.lang.String);
-  public void updateLssVariable(net.labymod.api.client.gui.lss.variable.LssVariable);
-  public void forceUpdateLssVariable(net.labymod.api.client.gui.lss.variable.LssVariable);
-  public boolean shouldHandleEscape();
-  public net.labymod.api.client.gui.lss.property.DirectPropertyValueAccessor getDirectPropertyValueAccessor();
-  public net.labymod.api.client.gui.screen.widget.context.ContextMenu getContextMenu();
-  public void setContextMenu(net.labymod.api.client.gui.screen.widget.context.ContextMenu);
-  public net.labymod.api.client.gui.screen.widget.context.ContextMenu createContextMenu();
-  public void createContextMenuLazy(java.util.function.Consumer<net.labymod.api.client.gui.screen.widget.context.ContextMenu>);
-  public boolean isInitialized();
-  public boolean isPendingInitialize();
-  public net.labymod.api.client.gui.screen.widget.renderer.WidgetRendererContext widgetRendererContext();
-  public net.labymod.api.client.gui.screen.widget.util.WidgetTransformer widgetTransformer();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> backgroundDirtBrightness();
-  public net.labymod.api.client.gui.screen.widget.context.ContextMenu contextMenu();
-  public void setHoverCursor(net.labymod.api.client.gui.screen.widget.cursor.CursorType);
-  public void setHoverCursor(net.labymod.api.client.gui.screen.widget.cursor.CursorType, boolean);
-  public void resetHoverCursor();
-  public void setBlocksClicks(boolean);
-  public final net.labymod.api.client.gui.screen.widget.cursor.CursorType getHoverCursor();
+  public net.labymod.api.client.gui.hud.hudwidget.text.TextLine flush();
 }
-=== net.labymod.api.client.gui.screen.widget.widgets.layout.list.VerticalListWidget
-Compiled from "VerticalListWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.layout.list.VerticalListWidget<T extends net.labymod.api.client.gui.screen.widget.Widget> extends net.labymod.api.client.gui.screen.widget.widgets.layout.list.SessionedListWidget<T> {
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.list.VerticalListWidget();
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.list.VerticalListWidget(net.labymod.api.client.gui.screen.widget.action.ListSession<T>);
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public void postInitialize();
-  public void renderWidget(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean keyPressed(net.labymod.api.client.gui.screen.key.Key, net.labymod.api.client.gui.screen.key.InputType);
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public boolean hasEntries();
-  public void setSelectCallback(net.labymod.api.client.gui.screen.widget.action.Selectable<T>);
-  public void setDoubleClickCallback(net.labymod.api.client.gui.screen.widget.action.Selectable<T>);
-  public net.labymod.api.client.gui.screen.widget.action.ListSession<T> session();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> overwriteWidth();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> squeezeHeight();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> selectable();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> spaceBetweenEntries();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> renderOutOfBounds();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.VerticalAlignment> listAlignment();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.util.ListOrder> listOrder();
-  public boolean hasAutoBounds(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.AutoAlignType);
+=== net.labymod.api.Laby
+Compiled from "Laby.java"
+public final class net.labymod.api.Laby {
+  public net.labymod.api.Laby();
+  public static void setInitialized();
+  public static net.labymod.api.LabyAPI labyAPI();
+  public static <T extends net.labymod.api.event.Event> void fireEventNextTick(T);
+  public static <T extends net.labymod.api.event.Event> void fireEventNextTick(T, java.util.function.Consumer<T>);
+  public static <T extends net.labymod.api.event.Event> T fireEvent(T);
+  public static net.labymod.api.client.gfx.GFXBridge gfx();
+  public static net.labymod.api.generated.ReferenceStorage references();
+  public static boolean isInitialized();
 }
-=== net.labymod.api.client.gui.screen.widget.widgets.layout.list.HorizontalListWidget
-Compiled from "HorizontalListWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.layout.list.HorizontalListWidget extends net.labymod.api.client.gui.screen.widget.widgets.layout.list.ListWidget<net.labymod.api.client.gui.screen.widget.widgets.layout.entry.HorizontalListEntry> {
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.list.HorizontalListWidget();
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.HorizontalListEntry addEntry(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.HorizontalListEntry addEntry(int, net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.HorizontalListEntry addEntryInitialized(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.HorizontalListEntry addEntryInitialized(int, net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> spaceLeft();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> spaceRight();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> spaceBetweenEntries();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.widgets.layout.list.HorizontalListWidget$HorizontalListLayout> layout();
-  public boolean hasAutoBounds(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.AutoAlignType);
+=== net.labymod.api.LabyAPI
+Compiled from "LabyAPI.java"
+public interface net.labymod.api.LabyAPI {
+  public static final java.lang.String DEFAULT_NAMESPACE;
+  public static final java.lang.String FLUX_NAMESPACE;
+  public abstract net.labymod.api.modloader.ModLoaderRegistry modLoaderRegistry();
+  public abstract net.labymod.api.addon.AddonService addonService();
+  public abstract net.labymod.api.client.chat.ChatProvider chatProvider();
+  public abstract net.labymod.api.event.EventBus eventBus();
+  public abstract net.labymod.api.client.Minecraft minecraft();
+  public abstract net.labymod.accountmanager.AsyncAccountManager getAccountManager();
+  public abstract net.labymod.api.loader.LabyModLoader labyModLoader();
+  public abstract net.labymod.api.client.gui.screen.ScreenService screenService();
+  public abstract net.labymod.api.client.gui.screen.activity.overlay.IngameActivityOverlay ingameOverlay();
+  public abstract net.labymod.api.client.gui.navigation.NavigationRegistry navigationService();
+  public abstract net.labymod.api.client.gui.screen.theme.ThemeService themeService();
+  public abstract net.labymod.api.configuration.settings.widget.WidgetRegistry widgetRegistry();
+  public default net.labymod.api.client.gui.screen.widget.window.ScreenWindowManagement screenWindowManagement();
+  public abstract net.labymod.api.client.gui.screen.widget.overlay.ScreenOverlayHandler screenOverlayHandler();
+  public abstract net.labymod.api.configuration.labymod.WidgetConfigAccessor widgetConfig();
+  public abstract boolean saveWidgetConfig();
+  public abstract net.labymod.api.util.concurrent.task.TaskExecutor taskExecutor();
+  public abstract net.labymod.api.localization.Internationalization internationalization();
+  public abstract net.labymod.api.client.entity.player.tag.TagRegistry tagRegistry();
+  public abstract net.labymod.api.client.network.server.ServerController serverController();
+  public abstract net.labymod.api.user.permission.PermissionRegistry permissionRegistry();
+  public abstract net.labymod.api.configuration.labymod.main.LabyConfig config();
+  public abstract net.labymod.api.labyconnect.LabyConnect labyConnect();
+  public abstract net.labymod.api.client.gui.screen.activity.overlay.OverlayRegistry activityOverlayRegistry();
+  public abstract net.labymod.api.client.gui.hud.HudWidgetRegistry hudWidgetRegistry();
+  public abstract net.labymod.api.feature.FeatureRegistry featureRegistry();
+  public abstract java.lang.String getNamespace(java.lang.Object);
+  public abstract java.lang.String getNamespace(java.lang.Class<?>);
+  public default java.lang.String getDisplayName(java.lang.Object);
+  public abstract java.lang.String getDisplayName(java.lang.Class<?>);
+  public abstract net.labymod.api.configuration.settings.type.AbstractSettingRegistry coreSettingRegistry();
+  public abstract java.util.UUID getUniqueId();
+  public abstract java.lang.String getName();
+  public abstract net.labymod.api.client.render.RenderPipeline renderPipeline();
+  public abstract net.labymod.api.client.gfx.pipeline.GFXRenderPipeline gfxRenderPipeline();
+  public abstract net.labymod.api.client.gui.lss.style.StyleHelper styleHelper();
+  public abstract java.lang.String getVersion();
+  public abstract java.lang.String getBranchName();
+  public abstract net.labymod.api.client.chat.command.CommandService commandService();
+  public abstract net.labymod.api.client.entity.player.interaction.InteractionMenuRegistry interactionMenuRegistry();
+  public abstract boolean isFullyInitialized();
+  public abstract net.labymod.api.labynet.LabyNetController labyNetController();
+  public abstract net.labymod.api.client.gui.lss.injector.LssInjector lssInjector();
+  public abstract net.labymod.api.notification.NotificationController notificationController();
+  public abstract net.labymod.api.client.os.OperatingSystemAccessor operatingSystemAccessor();
+  public abstract net.labymod.api.thirdparty.ThirdPartyService thirdPartyService();
+  public abstract void showSetting(net.labymod.api.configuration.settings.Setting);
+  public abstract long startupTime();
+  public abstract void refresh();
+  public default java.lang.String getNiceNamespace(java.lang.String);
+  public default net.labymod.api.user.GameUserService gameUserService();
 }
-=== net.labymod.api.client.gui.screen.widget.widgets.layout.list.ListWidget
-Compiled from "ListWidget.java"
-public abstract class net.labymod.api.client.gui.screen.widget.widgets.layout.list.ListWidget<T extends net.labymod.api.client.gui.screen.widget.Widget> extends net.labymod.api.client.gui.screen.widget.AbstractWidget<T> {
-  public void updateVisibility(net.labymod.api.client.gui.screen.widget.widgets.layout.list.ListWidget<?>, net.labymod.api.client.gui.screen.Parent);
-  public boolean hasEntries();
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.layout.FlexibleContentWidget
-Compiled from "FlexibleContentWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.layout.FlexibleContentWidget extends net.labymod.api.client.gui.screen.widget.AbstractWidget<net.labymod.api.client.gui.screen.widget.widgets.layout.entry.FlexibleContentEntry> {
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.FlexibleContentWidget();
-  public void applyStyleSheet(net.labymod.api.client.gui.lss.style.StyleSheet);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.FlexibleContentEntry addFlexibleContent(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.FlexibleContentEntry addContent(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.FlexibleContentEntry addFlexibleContentInitialized(net.labymod.api.client.gui.screen.widget.Widget);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.entry.FlexibleContentEntry addContentInitialized(net.labymod.api.client.gui.screen.widget.Widget);
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> spaceBetweenEntries();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.widgets.layout.FlexibleContentWidget$FlexibleContentOrientation> orientation();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.util.ListOrder> listOrder();
-  public boolean hasAutoBounds(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.AutoAlignType);
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollWidget
-Compiled from "ScrollWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollWidget extends net.labymod.api.client.gui.screen.widget.SimpleWidget {
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollWidget(net.labymod.api.client.gui.screen.widget.widgets.layout.list.SessionedListWidget<?>);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollWidget(net.labymod.api.client.gui.screen.widget.widgets.layout.list.VerticalListWidget<?>);
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollWidget(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.widget.action.ListSession<?>);
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public void renderWidget(net.labymod.api.client.gui.screen.ScreenContext);
-  public void updateScrollContentOffset();
-  public void emptyState(java.util.function.Supplier<net.labymod.api.client.gui.screen.widget.widgets.EmptyState>);
-  public void refreshEmptyState();
-  public void status(net.labymod.api.client.gui.screen.widget.widgets.EmptyState);
-  public void onBoundsChanged(net.labymod.api.util.bounds.Rectangle, net.labymod.api.util.bounds.Rectangle);
-  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean mouseDragged(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton, double, double);
-  public boolean mouseScrolled(net.labymod.api.client.gui.mouse.MutableMouse, double);
-  public boolean mouseReleased(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public void updateScrollbarBounds();
-  public void scrolled(float, float);
-  public float getOverflowHeight();
-  public boolean isScrollbarRequired();
-  public float getTopLeftSpace();
-  public void scrollToBottom();
-  public void scrollToTop();
-  public void scrollToSelectedChild();
-  public void scrollTo(float);
-  public float getBottomLeftSpace();
-  public net.labymod.api.client.gui.screen.widget.action.ListSession<?> session();
-  public void detachSession();
-  public net.labymod.api.client.gui.screen.widget.Widget contentWidget();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.VerticalAlignment> childAlign();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> enableScrollContent();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> scrollSpeed();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> scrollAlwaysVisible();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> moveDirtBackground();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.VerticalAlignment> fixedPosition();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> autoScroll();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> modifyContentWidth();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> scrollbarAutoHide();
-  public net.labymod.api.client.gui.screen.widget.widgets.layout.ScrollbarWidget scrollbar();
-  public boolean hasAutoBounds(net.labymod.api.client.gui.screen.widget.Widget, net.labymod.api.client.gui.screen.AutoAlignType);
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget
-Compiled from "ButtonWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget extends net.labymod.api.client.gui.screen.widget.widgets.layout.list.HorizontalListWidget {
-  public static final boolean SUPPORTS_SCROLLING;
-  public net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget();
-  public java.lang.String getDefaultRendererName();
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget icon(net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean onPress();
-  public void bindToBranch(java.lang.String);
-  public boolean hasTabFocus();
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget withMenuArrow();
-  public void render(net.labymod.api.client.gui.screen.ScreenContext);
-  public void postStyleSheetLoad();
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget advancedSettings();
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget deleteButton();
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget icon(net.labymod.api.client.gui.icon.Icon);
-  public net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget updateComponent(net.labymod.api.client.component.Component);
-  public void setEnabled(boolean);
-  public void updateIcon(net.labymod.api.client.gui.icon.Icon);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> scaleToFit();
-  public void setTextScrolling(boolean);
-  public void setIconOnly(boolean);
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> disabledColor();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.icon.Icon> icon();
-  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> iconAfterText();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.component.Component> text();
-  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.HorizontalAlignment> alignment();
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18n(java.lang.String);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18n(java.lang.String, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18n(java.lang.String, net.labymod.api.client.gui.icon.Icon);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18n(java.lang.String, net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18nMinecraft(java.lang.String);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18nMinecraft(java.lang.String, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18nMinecraft(java.lang.String, net.labymod.api.client.gui.icon.Icon);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget i18nMinecraft(java.lang.String, net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget text(java.lang.String);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget text(java.lang.String, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget text(java.lang.String, net.labymod.api.client.gui.icon.Icon);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget text(java.lang.String, net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget component(net.labymod.api.client.component.Component);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget component(net.labymod.api.client.component.Component, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget component(net.labymod.api.client.component.Component, net.labymod.api.client.gui.icon.Icon);
-  public static net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget component(net.labymod.api.client.component.Component, net.labymod.api.client.gui.icon.Icon, net.labymod.api.client.gui.screen.widget.action.Pressable);
-  public static float getTextScrollingOffset(float, float);
-}
-=== net.labymod.api.client.gui.screen.activity.types.SimpleActivity
-Compiled from "SimpleActivity.java"
-public abstract class net.labymod.api.client.gui.screen.activity.types.SimpleActivity extends net.labymod.api.client.gui.screen.activity.Activity {
-  public net.labymod.api.client.gui.screen.activity.types.SimpleActivity();
-  public boolean renderBackground(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean shouldRenderBackground();
-}
-=== net.labymod.api.client.gui.screen.activity.Activity
-Compiled from "Activity.java"
-public abstract class net.labymod.api.client.gui.screen.activity.Activity extends net.labymod.api.client.gui.screen.activity.ElementActivity<net.labymod.api.client.gui.screen.widget.widgets.activity.Document> implements net.labymod.api.client.gui.lss.variable.LssVariableHolder {
-  public net.labymod.api.client.gui.screen.activity.Activity();
-  public net.labymod.api.client.gui.screen.activity.Activity(boolean);
-  public void loadMeta();
-  public void reload();
-  public void load(net.labymod.api.client.gui.screen.Parent);
-  public void update(java.lang.Runnable);
-  public void preload();
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public void render(net.labymod.api.client.gui.screen.ScreenContext);
-  public boolean renderBackground(net.labymod.api.client.gui.screen.ScreenContext);
-  public void renderOverlay(net.labymod.api.client.gui.screen.ScreenContext);
-  public void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext);
-  public void resize(int, int);
-  public void onOpenScreen();
-  public void onCloseScreen();
-  public void suspendOnClose();
-  public void discardSuspension();
-  public boolean trySuspend();
-  public boolean isSuspended();
-  public void tick();
-  public boolean keyPressed(net.labymod.api.client.gui.screen.key.Key, net.labymod.api.client.gui.screen.key.InputType);
-  public boolean displayPreviousScreen();
-  public void doScreenAction(java.lang.String, java.util.Map<java.lang.String, java.lang.Object>);
-  public void addInitializeRunnable(java.lang.Runnable);
-  public void addCloseRunnable(java.lang.Runnable);
-  public void setTransformer(net.labymod.api.client.gui.screen.theme.controller.ActivityAnimationController$ActivityTransformer);
-  public void addStyle(java.lang.String);
-  public void addStyle(java.lang.String, java.lang.String);
-  public void addStyle(net.labymod.api.client.gui.lss.style.StyleSheet);
-  public void reloadMarkup();
-  public void reloadStyles();
-  public boolean mouseReleased(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean mouseClicked(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton);
-  public boolean mouseScrolled(net.labymod.api.client.gui.mouse.MutableMouse, double);
-  public boolean mouseDragged(net.labymod.api.client.gui.mouse.MutableMouse, net.labymod.api.client.gui.screen.key.MouseButton, double, double);
-  public java.util.List<net.labymod.api.client.gui.lss.style.StyleSheet> getStylesheets();
-  public boolean isOpen();
-  public void redirectScreen(net.labymod.api.client.gui.screen.ScreenInstance);
-  public void overlayClosed(net.labymod.api.client.gui.screen.activity.activities.OldOverlayWidgetActivity);
-  public java.util.Collection<net.labymod.api.client.gui.screen.activity.activities.OldOverlayWidgetActivity> getOverlays();
-  public boolean hasOverlay(net.labymod.api.client.gui.screen.activity.activities.OldOverlayWidgetActivity);
-  public boolean hasOverlay(java.lang.Class<? extends net.labymod.api.client.gui.screen.activity.activities.OldOverlayWidgetActivity>);
-  public void overlayUpdated(net.labymod.api.client.gui.screen.activity.activities.OldOverlayWidgetActivity);
-  public net.labymod.api.event.method.ListenerRegistry listenerRegistry();
-  public net.labymod.api.client.gui.screen.widget.overlay.WidgetReference displayInOverlay(java.util.List<net.labymod.api.client.gui.lss.style.StyleSheet>, net.labymod.api.client.gui.screen.widget.Widget);
-  public boolean listenForEvents();
-  public net.labymod.api.client.gui.lss.variable.LssVariableHolder getParentVariableHolder();
-  public java.util.Map<java.lang.String, net.labymod.api.client.gui.lss.variable.LssVariable> getLssVariables();
-  public void updateLssVariable(net.labymod.api.client.gui.lss.variable.LssVariable);
-  public void forceUpdateLssVariable(net.labymod.api.client.gui.lss.variable.LssVariable);
-  public boolean shouldDocumentHandleKey(net.labymod.api.client.gui.screen.key.Key, net.labymod.api.client.gui.screen.key.InputType);
-  public boolean shouldHandleEscape();
-}
-=== net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidgetConfig
-Compiled from "TextHudWidgetConfig.java"
-public class net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidgetConfig extends net.labymod.api.client.gui.hud.hudwidget.background.BackgroundHudWidget$BackgroundHudWidgetConfig {
-  public net.labymod.api.client.gui.hud.hudwidget.text.TextHudWidgetConfig();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<java.lang.String> customLabel();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> valueColor();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> bracketColor();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> labelColor();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<java.lang.Integer> lineHeight();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.client.gui.hud.hudwidget.text.Formatting> formatting();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<java.lang.Boolean> mirrorFormatting();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> primaryColor();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> secondaryColor();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.util.Color> accentColor();
-}
-=== net.labymod.api.client.gui.hud.hudwidget.HudWidgetConfig
-Compiled from "HudWidgetConfig.java"
-public class net.labymod.api.client.gui.hud.hudwidget.HudWidgetConfig extends net.labymod.api.configuration.loader.Config {
-  public static final int GLOBAL_ORDER;
-  public net.labymod.api.client.gui.hud.hudwidget.HudWidgetConfig();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<java.lang.Boolean> useGlobal();
-  public boolean isEnabled();
-  public void setEnabled(boolean);
-  public java.lang.String getParentId();
-  public void setParentId(java.lang.String);
-  public net.labymod.api.util.bounds.area.RectangleAreaPosition areaIdentifier();
-  public void setAreaIdentifier(net.labymod.api.util.bounds.area.RectangleAreaPosition);
-  public net.labymod.api.configuration.loader.property.ConfigProperty<java.lang.Float> scale();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.client.gui.hud.position.HorizontalHudWidgetAlignment> horizontalAlignment();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.client.gui.hud.position.VerticalHudWidgetAlignment> verticalOrientation();
-  public net.labymod.api.configuration.loader.property.ConfigProperty<net.labymod.api.client.gui.hud.position.HorizontalHudWidgetAlignment> horizontalOrientation();
-  public float getX();
-  public void setX(float);
-  public float getY();
-  public void setY(float);
-  public java.lang.String getDropzoneId();
-  public void setDropzoneId(java.lang.String);
-  public void setDropzone(net.labymod.api.client.gui.hud.binding.dropzone.HudWidgetDropzone);
-  public boolean setParentToTailOfChainIn(net.labymod.api.util.bounds.area.RectangleAreaPosition);
-}
-=== net.labymod.api.client.gui.hud.hudwidget.SimpleHudWidget
-Compiled from "SimpleHudWidget.java"
-public abstract class net.labymod.api.client.gui.hud.hudwidget.SimpleHudWidget<T extends net.labymod.api.client.gui.hud.hudwidget.HudWidgetConfig> extends net.labymod.api.client.gui.hud.hudwidget.HudWidget<T> {
-  public final void render(net.labymod.api.client.gui.screen.ScreenContext, boolean, net.labymod.api.client.gui.hud.position.HudSize);
-  public abstract void render(net.labymod.api.client.gui.hud.hudwidget.SimpleHudWidget$RenderPhase, net.labymod.api.client.gui.screen.ScreenContext, boolean, net.labymod.api.client.gui.hud.position.HudSize);
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.input.SwitchWidget$SwitchSetting
-Compiled from "SwitchWidget.java"
-public interface net.labymod.api.client.gui.screen.widget.widgets.input.SwitchWidget$SwitchSetting extends java.lang.annotation.Annotation {
-  public abstract boolean hotkey();
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.input.SliderWidget$SliderSetting
-Compiled from "SliderWidget.java"
-public interface net.labymod.api.client.gui.screen.widget.widgets.input.SliderWidget$SliderSetting extends java.lang.annotation.Annotation {
-  public abstract float steps();
-  public abstract float min();
-  public abstract float max();
-}
-=== net.labymod.api.client.gui.screen.LabyScreen
-Compiled from "LabyScreen.java"
-public abstract class net.labymod.api.client.gui.screen.LabyScreen implements net.labymod.api.client.gui.screen.ScreenInstance,net.labymod.api.client.gui.screen.ParentScreen {
-  public void updatePreviousScreen();
-  public abstract void tick();
-  public void load(net.labymod.api.client.gui.screen.Parent);
-  public abstract void updateKeyRepeatingMode(boolean);
-  public boolean isPauseScreen();
-  public void displayScreen(net.labymod.api.client.gui.screen.ScreenInstance);
-  public void displayScreenRaw(java.lang.Object);
-  public net.labymod.api.client.gui.screen.LabyScreen currentLabyScreen();
-  public net.labymod.api.client.gui.screen.ScreenWrapper currentScreen();
-  public java.lang.String getCurrentScreenName();
-  public java.lang.Object getPreviousScreen();
-  public void setPreviousScreen(java.lang.Object);
-  public boolean allowCustomFont();
-}
-=== net.labymod.api.client.gui.icon.Icon
-Compiled from "Icon.java"
-public class net.labymod.api.client.gui.icon.Icon {
-  public int getSpriteWidth();
-  public int getSpriteHeight();
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float);
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, boolean);
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, boolean, int);
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float);
-  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float);
-  public void render(net.labymod.api.client.render.matrix.Stack, net.labymod.api.util.bounds.Rectangle);
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int);
-  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int);
-  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String);
-  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>);
-  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, net.labymod.api.client.resources.ResourceLocation, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>);
-  public static net.labymod.api.client.gui.icon.Icon animatedUrl(java.lang.String);
-  public static net.labymod.api.client.gui.icon.Icon svg(net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon svg(net.labymod.api.client.resources.ResourceLocation, int);
-  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float);
-  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, boolean);
-  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, boolean, int);
-  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, float);
-  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, float, boolean, int);
-  public net.labymod.api.client.gui.icon.Icon setHoverOffset(int, int);
-  public net.labymod.api.client.gui.icon.Icon setHoverSprite(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
-  public static net.labymod.api.client.gui.icon.Icon completable(net.labymod.api.client.resources.CompletableResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon completable(java.util.function.Supplier<net.labymod.api.client.resources.CompletableResourceLocation>);
-  public static net.labymod.api.client.gui.icon.Icon head(java.lang.String);
-  public void setResourceLocationSupplier(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
-  public static net.labymod.api.client.gui.icon.Icon head(java.util.UUID);
-  public static net.labymod.api.client.gui.icon.Icon head(java.util.UUID, boolean);
-  public net.labymod.api.client.gui.icon.Icon hatConsumer(net.labymod.api.client.gui.icon.Icon$HatConsumer);
-  public net.labymod.api.client.gui.icon.Icon enableHat();
-  public net.labymod.api.client.gui.icon.Icon resourceLocation(net.labymod.api.client.resources.ResourceLocation);
-  public net.labymod.api.client.gui.icon.Icon aspectRatio(float);
-  public net.labymod.api.client.gui.icon.Icon spritePosition(int, int);
-  public net.labymod.api.client.gfx.pipeline.texture.data.Sprite sprite();
-  public net.labymod.api.client.gui.icon.Icon spriteSize(int, int);
-  public net.labymod.api.client.gui.icon.Icon aspectRatio(int, int);
-  public boolean isLoading();
-  public java.lang.String getUrl();
-  public float getAspectRatio();
-  public int getResolutionWidth();
-  public int getResolutionHeight();
-  public net.labymod.api.client.resources.ResourceLocation resourceLocation();
-  public net.labymod.api.client.resources.ResourceLocation getResourceLocation();
-  public boolean isPixelSizeDependent();
-  public void prepareRender(float, float, float);
-  public float getDrawWidth();
-  public float getDrawHeight();
-  public float getDrawPixelsPerUnit();
-  public static float pixelsPerUnit(org.joml.Matrix4f);
-  public net.labymod.api.client.gui.icon.Icon resolution(int, int);
-  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.mojang.GameProfile);
-  public static net.labymod.api.client.gui.icon.Icon texture(net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon texture(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
-  public static net.labymod.api.client.gui.icon.Icon currentServer();
-  public static net.labymod.api.client.gui.icon.Icon defaultServer();
-  public static net.labymod.api.client.gui.icon.Icon server(java.lang.String);
-  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.client.resources.CompletableResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon head(java.util.function.Supplier<net.labymod.api.client.resources.CompletableResourceLocation>);
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public net.labymod.api.client.gui.icon.Icon ignoreResolutionExtraction();
-  public net.labymod.api.client.gui.icon.Icon makeBlurry();
-  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
-  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
-  public static net.labymod.api.client.gui.icon.Icon spriteCoordinates(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.ResourceLocation, int, int, int, int, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite);
-  public static net.labymod.api.client.gui.icon.Icon themeGuiSprite(net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon lazyThemeGuiSprite(net.labymod.api.client.resources.ResourceLocation);
-  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite, float, float);
-  public static net.labymod.api.client.gui.icon.Icon sprite(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>, int, int, int, int, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite8(net.labymod.api.client.resources.ResourceLocation, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite16(net.labymod.api.client.resources.ResourceLocation, int, int);
-  public static net.labymod.api.client.gui.icon.Icon sprite32(net.labymod.api.client.resources.ResourceLocation, int, int);
-  public void setBorderRadius(net.labymod.api.client.gui.screen.widget.attributes.BorderRadius);
-  public net.labymod.api.client.gui.screen.widget.attributes.BorderRadius getBorderRadius();
-  public void setUpdateListener(java.lang.String, java.lang.Runnable);
-  public net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite getTextureSprite(boolean);
-  public int getSpriteHoverOffsetX();
-  public int getSpriteHoverOffsetY();
-  public boolean isPlayerHead();
-  public boolean isWearingHat();
-}
+=== net.labymod.api.models.Implements
+Error: class not found: net.labymod.api.models.Implements

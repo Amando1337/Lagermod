@@ -301,7 +301,8 @@ public class HudEditorActivity extends Activity {
     for (Row row : this.rows) {
       this.contentHeight += row.height();
     }
-    this.contentHeight += SECTION_BOTTOM;
+    // Etwas Luft unter dem letzten Abschnitt, damit die letzte Zeile ganz lesbar ist
+    this.contentHeight += SECTION_BOTTOM + 10.0F;
     this.clampScroll();
 
     float y = this.contentTop - this.scroll;

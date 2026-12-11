@@ -23,6 +23,9 @@ import net.labymod.api.client.gui.navigation.NavigationRegistry;
 import net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement;
 import net.labymod.api.client.gui.screen.LabyScreen;
 import net.labymod.api.client.gui.screen.ScreenInstance;
+import net.labymod.api.client.gui.screen.ScreenWrapper;
+import net.labymod.api.client.gui.screen.activity.types.TabbedActivity;
+import net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab;
 import net.labymod.api.client.gui.screen.key.HotkeyService;
 import net.labymod.api.util.KeyValue;
 import net.labymod.api.models.addon.annotation.AddonMain;
@@ -35,8 +38,6 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
   /** Speicherort von Version 1.0.0, wird beim ersten Start übernommen. */
   private static final Path LEGACY_FILE = Paths.get("config", "labymod", "kistenlager.json");
 
-  /** Mögliche IDs des HUD-Editors im LabyMod-Menü. */
-  private static final String[] HUD_EDITOR_IDS = {"widgets", "hudwidgets", "hud_widgets", "hud"};
 
   private LagerService lagerService;
   private MarkerController markerController;
@@ -89,37 +90,69 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.logger().info("LagerMod geladen");
   }
 
-  /** Öffnet den HUD-Editor ("Widgets") aus dem LabyMod-Menü. */
+  /**
+   * Öffnet den HUD-Editor ("Widgets") von LabyMod. Er ist ein Reiter im LabyMod-Menü: erst das
+   * Menü öffnen, dann auf den Widgets-Reiter wechseln.
+   */
   public void openHudEditor() {
     this.labyAPI().minecraft().executeOnRenderThread(() -> {
       NavigationRegistry navigation = this.labyAPI().navigationService();
-      ScreenBaseNavigationElement<?> target = null;
-      for (String id : HUD_EDITOR_IDS) {
-        if (navigation.getById(id) instanceof ScreenBaseNavigationElement<?> element) {
-          target = element;
-          break;
+      List<String> menuIds = new ArrayList<>();
+      ScreenBaseNavigationElement<?> widgets = null;
+      ScreenBaseNavigationElement<?> labyMenu = null;
+      for (KeyValue<NavigationElement<?>> entry : navigation.getElements()) {
+        String id = entry.getKey().toLowerCase(Locale.ROOT);
+        menuIds.add(id);
+        if (!(entry.getValue() instanceof ScreenBaseNavigationElement<?> element)) {
+          continue;
+        }
+        if (widgets == null && (id.contains("widget") || id.contains("hud"))) {
+          widgets = element;
+        }
+        if (labyMenu == null && id.contains("labymod")) {
+          labyMenu = element;
         }
       }
+      ScreenBaseNavigationElement<?> target = widgets != null ? widgets : labyMenu;
       if (target == null) {
-        for (KeyValue<NavigationElement<?>> entry : navigation.getElements()) {
-          String id = entry.getKey().toLowerCase(Locale.ROOT);
-          if ((id.contains("widget") || id.contains("hud"))
-              && entry.getValue() instanceof ScreenBaseNavigationElement<?> element) {
-            target = element;
-            break;
-          }
-        }
-      }
-      if (target == null) {
-        List<String> ids = new ArrayList<>();
-        navigation.getElements().forEach(entry -> ids.add(entry.getKey()));
-        this.logger().warn("HUD-Editor nicht gefunden, Menüpunkte: " + ids);
+        this.logger().warn("HUD-Editor nicht gefunden, Menüpunkte: " + menuIds);
         this.displayMessage(Component.translatable("lagermod.hud_editor.not_found"));
         return;
       }
       ScreenInstance screen = navigation.createNavigation(target);
       this.labyAPI().minecraft().minecraftWindow().displayScreen(screen);
+      if (widgets == null && !this.switchToWidgetTab(screen)) {
+        this.displayMessage(Component.translatable("lagermod.hud_editor.not_found"));
+      }
     });
+  }
+
+  /** Sucht im geöffneten LabyMod-Menü den Reiter für Widgets und wechselt dorthin. */
+  private boolean switchToWidgetTab(ScreenInstance screen) {
+    TabbedActivity tabbed = null;
+    if (screen instanceof TabbedActivity activity) {
+      tabbed = activity;
+    } else if (screen instanceof ScreenWrapper wrapper && wrapper.isActivity()
+        && wrapper.asActivity() instanceof TabbedActivity activity) {
+      tabbed = activity;
+    }
+    if (tabbed == null) {
+      this.logger().warn("HUD-Editor: LabyMod-Menü hat keine Reiter ("
+          + (screen == null ? "null" : screen.getClass().getName()) + ")");
+      return false;
+    }
+    List<String> tabIds = new ArrayList<>();
+    for (KeyValue<Tab> entry : tabbed.getElements()) {
+      String id = entry.getKey();
+      tabIds.add(id);
+      String lower = id.toLowerCase(Locale.ROOT);
+      if (lower.contains("widget") || lower.contains("hud")) {
+        tabbed.switchTab(id);
+        return true;
+      }
+    }
+    this.logger().warn("HUD-Editor: kein Widgets-Reiter gefunden, Reiter: " + tabIds);
+    return false;
   }
 
   public LagerService lager() {

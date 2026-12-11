@@ -149,7 +149,7 @@
   "lagermod.editor.markerActionBar": "Show direction & distance",
   "lagermod.editor.markerFrame": "Purple frame on target chest",
   "lagermod.editor.keys": "Keys: storage %s · editor %s",
-  "lagermod.editor.keysHint": "Change: LagerMod addon settings.",
+  "lagermod.editor.keysHint": "Change keys in the LagerMod settings.",
   "lagermod.editor.showLow": "Always show low items",
   "lagermod.editor.lowColors": "Red/yellow when low",
   "lagermod.editor.showStorageName": "Storage name in title"

@@ -149,7 +149,7 @@
   "lagermod.editor.markerActionBar": "Richtung & Abstand anzeigen",
   "lagermod.editor.markerFrame": "Zielkiste lila einrahmen",
   "lagermod.editor.keys": "Tasten: Lager %s · Editor %s",
-  "lagermod.editor.keysHint": "Ändern: Addon-Einstellungen von LagerMod.",
+  "lagermod.editor.keysHint": "Tasten änderst du in den LagerMod-Einstellungen.",
   "lagermod.editor.showLow": "Knappe Items immer zeigen",
   "lagermod.editor.lowColors": "Rot/Gelb bei wenig Bestand",
   "lagermod.editor.showStorageName": "Lager-Name im Titel"

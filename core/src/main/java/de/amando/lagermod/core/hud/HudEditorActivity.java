@@ -229,6 +229,7 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerFrame"),
         config.markerFrame()));
     this.rows.add(new KeysRow(config));
+    this.rows.add(new HintRow("keysHint"));
   }
 
   private boolean fullyVisible(Row row) {
@@ -688,7 +689,7 @@ public class HudEditorActivity extends Activity {
 
     @Override
     float height() {
-      return SWITCH_ROW_HEIGHT * 2.0F;
+      return SWITCH_ROW_HEIGHT;
     }
 
     @Override
@@ -696,8 +697,6 @@ public class HudEditorActivity extends Activity {
       String keys = I18n.translate("lagermod.editor.keys",
           keyName(this.config.openKey().get()), keyName(this.config.hudEditorKey().get()));
       canvas.submitText(keys, x, y + 2.0F, VALUE_COLOR, TextRenderingOptions.SHADOW);
-      canvas.submitText(I18n.translate("lagermod.editor.keysHint"), x,
-          y + 2.0F + SWITCH_ROW_HEIGHT, SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
     }
 
     private static String keyName(Key key) {

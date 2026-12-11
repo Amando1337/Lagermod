@@ -184,7 +184,6 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new ButtonPairRow("cornerBottomLeft", "cornerBottomRight",
         () -> hud.moveToCorner(false, true), () -> hud.moveToCorner(true, true)));
     this.rows.add(new HintRow("dragHint"));
-    this.rows.add(new HintRow("subtitle_move"));
 
     this.rows.add(new SectionRow("appearance", IconsCommon.EYE, COLOR_APPEARANCE));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.visible"),
@@ -345,6 +344,19 @@ public class HudEditorActivity extends Activity {
       }
     }
     canvas.popClipShape();
+
+    // Bildlaufleiste, wenn nicht alles auf einmal passt (Mausrad scrollt)
+    float visible = this.contentBottom - this.contentTop;
+    if (this.contentHeight > visible + 0.5F) {
+      float trackX = this.panelX + PANEL_WIDTH - 4.0F;
+      canvas.submitRelativeRoundedRect(trackX, this.contentTop, 2.0F, visible, TRACK_COLOR,
+          TRACK_SHAPE);
+      float thumbHeight = Math.max(16.0F, visible * visible / this.contentHeight);
+      float maxScroll = this.contentHeight - visible;
+      float thumbY = this.contentTop + (visible - thumbHeight) * (this.scroll / maxScroll);
+      canvas.submitRelativeRoundedRect(trackX, thumbY, 2.0F, thumbHeight, SLIDER_COLOR,
+          TRACK_SHAPE);
+    }
 
     // Footer buttons.
     float buttonY = this.buttonY();

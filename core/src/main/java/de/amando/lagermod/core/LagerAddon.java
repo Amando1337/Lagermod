@@ -3,7 +3,8 @@ package de.amando.lagermod.core;
 import de.amando.lagermod.core.command.LagerCommand;
 import de.amando.lagermod.core.data.LagerRepository;
 import de.amando.lagermod.core.data.LagerService;
-import de.amando.lagermod.core.hud.LagerHudWidget;
+import de.amando.lagermod.core.hud.HudEditorActivity;
+import de.amando.lagermod.core.hud.LagerHud;
 import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.listener.LagerChatListener;
 import de.amando.lagermod.core.listener.LagerEscapeListener;
@@ -12,22 +13,10 @@ import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.LagerScreen;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import net.labymod.api.Laby;
 import net.labymod.api.addon.LabyAddon;
-import net.labymod.api.client.component.Component;
-import net.labymod.api.client.gui.navigation.NavigationElement;
-import net.labymod.api.client.gui.navigation.NavigationRegistry;
-import net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement;
 import net.labymod.api.client.gui.screen.LabyScreen;
-import net.labymod.api.client.gui.screen.ScreenInstance;
-import net.labymod.api.client.gui.screen.ScreenWrapper;
-import net.labymod.api.client.gui.screen.activity.types.TabbedActivity;
-import net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab;
 import net.labymod.api.client.gui.screen.key.HotkeyService;
-import net.labymod.api.util.KeyValue;
 import net.labymod.api.models.addon.annotation.AddonMain;
 
 @AddonMain
@@ -41,6 +30,8 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
 
   private LagerService lagerService;
   private MarkerController markerController;
+  private LagerHud hud;
+  private boolean hudEditorOpen;
   private long suppressEscapeUntilMs;
 
   @Override
@@ -61,7 +52,8 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.markerController = new MarkerController(this);
     this.registerListener(this.markerController);
     this.registerListener(new ScanController(this));
-    this.labyAPI().hudWidgetRegistry().register(new LagerHudWidget(this));
+    this.hud = new LagerHud(this);
+    this.registerListener(this.hud);
 
     Laby.references().hotkeyService().register(
         "lagermod-open",
@@ -90,69 +82,27 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.logger().info("LagerMod geladen");
   }
 
-  /**
-   * Öffnet den HUD-Editor ("Widgets") von LabyMod. Er ist ein Reiter im LabyMod-Menü: erst das
-   * Menü öffnen, dann auf den Widgets-Reiter wechseln.
-   */
+  /** Öffnet den eigenen HUD-Editor (oder schließt ihn, wenn er schon offen ist). */
   public void openHudEditor() {
     this.labyAPI().minecraft().executeOnRenderThread(() -> {
-      NavigationRegistry navigation = this.labyAPI().navigationService();
-      List<String> menuIds = new ArrayList<>();
-      ScreenBaseNavigationElement<?> widgets = null;
-      ScreenBaseNavigationElement<?> labyMenu = null;
-      for (KeyValue<NavigationElement<?>> entry : navigation.getElements()) {
-        String id = entry.getKey().toLowerCase(Locale.ROOT);
-        menuIds.add(id);
-        if (!(entry.getValue() instanceof ScreenBaseNavigationElement<?> element)) {
-          continue;
-        }
-        if (widgets == null && (id.contains("widget") || id.contains("hud"))) {
-          widgets = element;
-        }
-        if (labyMenu == null && id.contains("labymod")) {
-          labyMenu = element;
-        }
-      }
-      ScreenBaseNavigationElement<?> target = widgets != null ? widgets : labyMenu;
-      if (target == null) {
-        this.logger().warn("HUD-Editor nicht gefunden, Menüpunkte: " + menuIds);
-        this.displayMessage(Component.translatable("lagermod.hud_editor.not_found"));
+      if (this.hudEditorOpen) {
+        this.labyAPI().minecraft().minecraftWindow().displayScreenRaw(null);
         return;
       }
-      ScreenInstance screen = navigation.createNavigation(target);
-      this.labyAPI().minecraft().minecraftWindow().displayScreen(screen);
-      if (widgets == null && !this.switchToWidgetTab(screen)) {
-        this.displayMessage(Component.translatable("lagermod.hud_editor.not_found"));
-      }
+      this.labyAPI().minecraft().minecraftWindow().displayScreen(new HudEditorActivity(this));
     });
   }
 
-  /** Sucht im geöffneten LabyMod-Menü den Reiter für Widgets und wechselt dorthin. */
-  private boolean switchToWidgetTab(ScreenInstance screen) {
-    TabbedActivity tabbed = null;
-    if (screen instanceof TabbedActivity activity) {
-      tabbed = activity;
-    } else if (screen instanceof ScreenWrapper wrapper && wrapper.isActivity()
-        && wrapper.asActivity() instanceof TabbedActivity activity) {
-      tabbed = activity;
-    }
-    if (tabbed == null) {
-      this.logger().warn("HUD-Editor: LabyMod-Menü hat keine Reiter ("
-          + (screen == null ? "null" : screen.getClass().getName()) + ")");
-      return false;
-    }
-    List<String> tabIds = new ArrayList<>();
-    for (KeyValue<Tab> entry : tabbed.getElements()) {
-      String id = entry.getKey();
-      tabIds.add(id);
-      String lower = id.toLowerCase(Locale.ROOT);
-      if (lower.contains("widget") || lower.contains("hud")) {
-        tabbed.switchTab(id);
-        return true;
-      }
-    }
-    this.logger().warn("HUD-Editor: kein Widgets-Reiter gefunden, Reiter: " + tabIds);
-    return false;
+  public LagerHud hud() {
+    return this.hud;
+  }
+
+  public boolean isHudEditorOpen() {
+    return this.hudEditorOpen;
+  }
+
+  public void setHudEditorOpen(boolean open) {
+    this.hudEditorOpen = open;
   }
 
   public LagerService lager() {

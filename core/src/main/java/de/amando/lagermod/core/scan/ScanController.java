@@ -82,7 +82,7 @@ public class ScanController {
     }
     try {
       ContainerScreenView candidate = ContainerScreenView.of(screen);
-      if (candidate != null && this.containerSlotCount(candidate) > 0) {
+      if (candidate != null && isStorageContainer(this.containerSlotCount(candidate))) {
         this.view = candidate;
         this.openedAt = this.lookedAtBlock();
       }
@@ -204,6 +204,15 @@ public class ScanController {
     this.addon.labyAPI().minecraft().executeOnRenderThread(() ->
         this.addon.labyAPI().minecraft().minecraftWindow()
             .displayScreen(new LagerScreen(this.addon, session)));
+  }
+
+  /**
+   * Nur echte Lager-Behälter: Kisten, Fässer, Shulkerboxen und Endertruhen haben 27 oder 54
+   * eigene Slots (immer ganze Reihen zu 9). Das eigene Inventar (Handwerk, Rüstung), Werkbank,
+   * Öfen und ähnliche Fenster fallen damit raus.
+   */
+  private static boolean isStorageContainer(int slots) {
+    return slots >= 27 && slots <= 54 && slots % 9 == 0;
   }
 
   private int containerSlotCount(ContainerScreenView candidate) {

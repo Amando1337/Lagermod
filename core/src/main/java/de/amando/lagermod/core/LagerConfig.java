@@ -16,7 +16,7 @@ public class LagerConfig extends AddonConfig {
   @KeyBindSetting
   private final ConfigProperty<Key> openKey = new ConfigProperty<>(Key.F8);
 
-  /** Öffnet den HUD-Editor von LabyMod (dort liegt das Kistenlager-HUD). */
+  /** Öffnet den eigenen HUD-Editor des Kistenlagers. */
   @KeyBindSetting
   private final ConfigProperty<Key> hudEditorKey = new ConfigProperty<>(Key.F9);
 
@@ -27,6 +27,22 @@ public class LagerConfig extends AddonConfig {
   /** Wegweiser zur gesuchten Kiste (Aktionsleiste + farbiger Rahmen beim Anschauen). */
   @SwitchSetting
   private final ConfigProperty<Boolean> marker = new ConfigProperty<>(true);
+
+  // ----- Kistenlager-HUD (wird im eigenen HUD-Editor eingestellt, nicht in der Liste) -----
+
+  private final ConfigProperty<Boolean> hudVisible = new ConfigProperty<>(true);
+  /** Position als Anteil des freien Platzes: 0 = links/oben, 1 = rechts/unten. */
+  private final ConfigProperty<Float> hudX = new ConfigProperty<>(0.99F);
+  private final ConfigProperty<Float> hudY = new ConfigProperty<>(0.3F);
+  private final ConfigProperty<Integer> hudScale = new ConfigProperty<>(100);
+  private final ConfigProperty<Integer> hudOpacity = new ConfigProperty<>(70);
+  private final ConfigProperty<Boolean> hudRounded = new ConfigProperty<>(true);
+  private final ConfigProperty<Integer> hudRadius = new ConfigProperty<>(4);
+  private final ConfigProperty<Boolean> hudShowTitle = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudIcons = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudOnlyPinned = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudShowStacks = new ConfigProperty<>(false);
+  private final ConfigProperty<Integer> hudMaxLines = new ConfigProperty<>(10);
 
   @Override
   public ConfigProperty<Boolean> enabled() {
@@ -47,5 +63,53 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> marker() {
     return this.marker;
+  }
+
+  public ConfigProperty<Boolean> hudVisible() {
+    return this.hudVisible;
+  }
+
+  public ConfigProperty<Float> hudX() {
+    return this.hudX;
+  }
+
+  public ConfigProperty<Float> hudY() {
+    return this.hudY;
+  }
+
+  public ConfigProperty<Integer> hudScale() {
+    return this.hudScale;
+  }
+
+  public ConfigProperty<Integer> hudOpacity() {
+    return this.hudOpacity;
+  }
+
+  public ConfigProperty<Boolean> hudRounded() {
+    return this.hudRounded;
+  }
+
+  public ConfigProperty<Integer> hudRadius() {
+    return this.hudRadius;
+  }
+
+  public ConfigProperty<Boolean> hudShowTitle() {
+    return this.hudShowTitle;
+  }
+
+  public ConfigProperty<Boolean> hudIcons() {
+    return this.hudIcons;
+  }
+
+  public ConfigProperty<Boolean> hudOnlyPinned() {
+    return this.hudOnlyPinned;
+  }
+
+  public ConfigProperty<Boolean> hudShowStacks() {
+    return this.hudShowStacks;
+  }
+
+  public ConfigProperty<Integer> hudMaxLines() {
+    return this.hudMaxLines;
   }
 }

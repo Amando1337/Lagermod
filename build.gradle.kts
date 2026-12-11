@@ -44,8 +44,11 @@ subprojects {
     }
 }
 
-// Das Hauptprojekt hat keinen eigenen Code. Seine leere JAR (lagermod-<version>.jar, 1 KB)
-// würde sich bei jeder Version in build/libs ansammeln, gebraucht wird nur lagermod-release.jar.
-tasks.matching { it.name == "jar" }.configureEach {
-    enabled = false
+// Die Release-JAR wird aus der kleinen Versions-JAR (lagermod-<version>.jar, 1 KB) gebaut.
+// Danach wird diese gelöscht, damit sich in build/libs nicht bei jeder Version eine ansammelt.
+val versionJar = layout.buildDirectory.file("libs/${project.name}-${project.version}.jar")
+tasks.matching { it.name == "createReleaseJar" }.configureEach {
+    doLast {
+        versionJar.get().asFile.delete()
+    }
 }

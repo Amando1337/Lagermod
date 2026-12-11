@@ -354,8 +354,12 @@ public final class LagerService {
   public List<ItemSummary> hudItems(boolean onlyPinned) {
     Storage storage = this.activeStorage();
     List<ItemSummary> all = this.summaries("");
-    if (!onlyPinned || storage.getPinned().isEmpty()) {
+    if (!onlyPinned) {
       return all;
+    }
+    if (storage.getPinned().isEmpty()) {
+      // Nichts markiert: HUD bleibt leer, statt alles zu zeigen
+      return new ArrayList<>();
     }
     Map<String, ItemSummary> byKey = new LinkedHashMap<>();
     for (ItemSummary summary : all) {

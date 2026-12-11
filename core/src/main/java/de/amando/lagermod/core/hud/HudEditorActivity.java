@@ -120,6 +120,8 @@ public class HudEditorActivity extends Activity {
   private SliderRow draggedSlider;
   private boolean draggingHud;
   private boolean panelLeft;
+  private boolean draggingPanel;
+  private float panelDragOffset;
   private float dragOffsetX;
   private float dragOffsetY;
   private long resetArmedMillis;
@@ -181,6 +183,7 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new ButtonPairRow("cornerBottomLeft", "cornerBottomRight",
         () -> hud.moveToCorner(false, true), () -> hud.moveToCorner(true, true)));
     this.rows.add(new HintRow("dragHint"));
+    this.rows.add(new HintRow("subtitle_move"));
 
     this.rows.add(new SectionRow("appearance", IconsCommon.EYE, COLOR_APPEARANCE));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.visible"),
@@ -242,7 +245,13 @@ public class HudEditorActivity extends Activity {
     if (!this.draggingHud && hud.wasRenderedRecently()) {
       this.panelLeft = hud.screenX() + hud.screenWidth() / 2.0F > screenWidth / 2.0F;
     }
-    this.panelX = this.panelLeft ? PANEL_MARGIN : screenWidth - PANEL_WIDTH - PANEL_MARGIN;
+    float savedX = this.addon.configuration().hudEditorPanelX().get();
+    if (savedX >= 0.0F) {
+      // Selbst verschoben: dort lassen (bleibt im Bild)
+      this.panelX = Math.max(0.0F, Math.min(screenWidth - PANEL_WIDTH, savedX));
+    } else {
+      this.panelX = this.panelLeft ? PANEL_MARGIN : screenWidth - PANEL_WIDTH - PANEL_MARGIN;
+    }
     this.panelY = PANEL_MARGIN;
     this.panelHeight = screenHeight - PANEL_MARGIN * 2.0F;
     this.contentTop = this.panelY + HEADER_HEIGHT;
@@ -416,6 +425,13 @@ public class HudEditorActivity extends Activity {
       return true;
     }
 
+    // Am Kopf der Tafel greifen und verschieben
+    if (y < this.contentTop) {
+      this.draggingPanel = true;
+      this.panelDragOffset = x - this.panelX;
+      return true;
+    }
+
     float buttonY = this.buttonY();
     if (y >= buttonY && y < buttonY + BUTTON_HEIGHT) {
       float saveX = this.panelX + PADDING;
@@ -461,6 +477,12 @@ public class HudEditorActivity extends Activity {
       this.draggedSlider.setFromMouse(x, this.rowX(), this.rowWidth());
       return true;
     }
+    if (this.draggingPanel) {
+      float maxX = Math.max(0.0F, window().getScaledWidth() - PANEL_WIDTH);
+      this.addon.configuration().hudEditorPanelX()
+          .set(Math.max(0.0F, Math.min(maxX, x - this.panelDragOffset)));
+      return true;
+    }
     if (this.draggingHud) {
       this.addon.hud().moveTo(x - this.dragOffsetX, y - this.dragOffsetY);
       return true;
@@ -472,6 +494,7 @@ public class HudEditorActivity extends Activity {
   public boolean mouseReleased(MutableMouse mouse, MouseButton mouseButton) {
     this.draggedSlider = null;
     this.draggingHud = false;
+    this.draggingPanel = false;
     return true;
   }
 
@@ -531,6 +554,7 @@ public class HudEditorActivity extends Activity {
     config.hudOnlyPinned().reset();
     config.hudShowStacks().reset();
     config.hudMaxLines().reset();
+    config.hudEditorPanelX().reset();
   }
 
   // ---------------------------------------------------------------------------------------------

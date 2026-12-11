@@ -139,5 +139,7 @@
   "lagermod.editor.onlyPinned": "Nur markierte Items",
   "lagermod.editor.pinHint": "Markieren: F8, Item anklicken, „☆ Ins HUD“.",
   "lagermod.editor.showStacks": "Stacks anzeigen",
-  "lagermod.editor.maxLines": "Max. Zeilen"
+  "lagermod.editor.maxLines": "Max. Zeilen",
+  "lagermod.hud.none_pinned": "Noch keine Items markiert (F8 → Item → ☆ Ins HUD)",
+  "lagermod.editor.subtitle_move": "Zum Verschieben die Tafel oben am Titel greifen."
 }

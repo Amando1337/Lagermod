@@ -43,6 +43,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> hudOnlyPinned = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudShowStacks = new ConfigProperty<>(false);
   private final ConfigProperty<Integer> hudMaxLines = new ConfigProperty<>(10);
+  /** Links-Position der Editor-Tafel, -1 = automatisch (weicht dem HUD aus). */
+  private final ConfigProperty<Float> hudEditorPanelX = new ConfigProperty<>(-1.0F);
 
   @Override
   public ConfigProperty<Boolean> enabled() {
@@ -107,6 +109,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> hudShowStacks() {
     return this.hudShowStacks;
+  }
+
+  public ConfigProperty<Float> hudEditorPanelX() {
+    return this.hudEditorPanelX;
   }
 
   public ConfigProperty<Integer> hudMaxLines() {

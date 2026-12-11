@@ -139,5 +139,7 @@
   "lagermod.editor.onlyPinned": "Only pinned items",
   "lagermod.editor.pinHint": "Pin: F8, click an item, „☆ Pin to HUD“.",
   "lagermod.editor.showStacks": "Show stacks",
-  "lagermod.editor.maxLines": "Max. lines"
+  "lagermod.editor.maxLines": "Max. lines",
+  "lagermod.hud.none_pinned": "No items pinned yet (F8 → item → ☆ Pin to HUD)",
+  "lagermod.editor.subtitle_move": "Grab the panel at its title to move it."
 }

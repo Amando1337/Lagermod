@@ -179,7 +179,8 @@ public class LagerHud {
       lines.add(new Line(summary.label(), value, color, icon(summary)));
     }
     if (lines.isEmpty() && preview) {
-      lines.add(new Line(I18n.translate("lagermod.hud.empty"), "", HINT, null));
+      lines.add(new Line(I18n.translate(config.hudOnlyPinned().get()
+          ? "lagermod.hud.none_pinned" : "lagermod.hud.empty"), "", HINT, null));
     }
     return lines;
   }

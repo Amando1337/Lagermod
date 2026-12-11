@@ -46,9 +46,17 @@ subprojects {
 
 // Die Release-JAR wird aus der kleinen Versions-JAR (lagermod-<version>.jar, 1 KB) gebaut.
 // Danach wird diese gelöscht, damit sich in build/libs nicht bei jeder Version eine ansammelt.
+// Die fertige Datei heißt einfach lagermod.jar (statt lagermod-release.jar).
 val versionJar = layout.buildDirectory.file("libs/${project.name}-${project.version}.jar")
+val releaseJar = layout.buildDirectory.file("libs/${project.name}-release.jar")
+val finalJar = layout.buildDirectory.file("libs/${project.name}.jar")
 tasks.matching { it.name == "createReleaseJar" }.configureEach {
     doLast {
         versionJar.get().asFile.delete()
+        val release = releaseJar.get().asFile
+        if (release.exists()) {
+            java.nio.file.Files.move(release.toPath(), finalJar.get().asFile.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 }

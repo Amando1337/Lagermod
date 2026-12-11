@@ -12,6 +12,8 @@ public class StoredItem {
   /** Echte Minecraft-ID wie "minecraft:diamond", falls bekannt. */
   private String itemId;
   private int amount;
+  /** Anzeigename mit Groß- und Kleinschreibung, z. B. "Glas" oder "OPSUCHT Miner Spitzhacke". */
+  private String label;
   /** Umbenanntes Server-Item (z. B. "Geldsack" auf Papier): zählt getrennt vom Vanilla-Item. */
   private boolean custom;
 
@@ -20,6 +22,7 @@ public class StoredItem {
 
   public StoredItem(String name, String itemId, int amount, boolean custom) {
     this.name = normalizeName(name);
+    this.label = name == null ? null : name.trim();
     this.itemId = itemId;
     this.amount = amount;
     this.custom = custom;
@@ -31,6 +34,20 @@ public class StoredItem {
 
   public String getName() {
     return this.name == null ? "" : this.name;
+  }
+
+  /** Name für die Anzeige. Ältere Einträge ohne Label bekommen einen großen Anfangsbuchstaben. */
+  public String getLabel() {
+    if (this.label != null && !this.label.isBlank()
+        && !this.label.equals(this.label.toLowerCase(Locale.ROOT))) {
+      return this.label;
+    }
+    String plain = this.getName();
+    return plain.isEmpty() ? "" : plain.substring(0, 1).toUpperCase(Locale.ROOT) + plain.substring(1);
+  }
+
+  public void setLabel(String label) {
+    this.label = label == null ? null : label.trim();
   }
 
   public String getItemId() {

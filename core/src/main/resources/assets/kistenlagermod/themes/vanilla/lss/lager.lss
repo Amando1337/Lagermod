@@ -105,6 +105,8 @@
 .lager-btn-undo,
 .lager-btn-undo-off,
 .lager-btn-close {
+    text-alignment-x: center;
+    text-alignment-y: center;
     width: fit-content;
     height: 18;
     box-sizing: border-box;
@@ -145,10 +147,12 @@
 
 .lager-tab,
 .lager-tab-active {
-    width: fit-content;
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: 64;
     height: 18;
     box-sizing: border-box;
-    padding: 0 10;
+    padding: 0;
     border-radius: 4;
     font-size: 0.85;
     background-color: rgba(34, 28, 48, 0.55);
@@ -196,6 +200,8 @@
 .lager-btn-danger,
 .lager-btn-add,
 .lager-btn-remove {
+    text-alignment-x: center;
+    text-alignment-y: center;
     height: 20;
     box-sizing: border-box;
     border-radius: 4;
@@ -315,7 +321,7 @@
 }
 
 .lager-place-icon {
-    left: 3;
+    left: 4;
     top: 50%;
     alignment-y: center;
     width: 14;
@@ -323,7 +329,7 @@
 }
 
 .lager-place-label {
-    left: 22;
+    left: 26;
     top: 50%;
     alignment-y: center;
     width: fit-content;
@@ -333,8 +339,15 @@
     shadow: false;
 }
 
-.lager-list .lager-place-label {
+.lager-storage-label {
     left: 8;
+    top: 50%;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #E0E0EA;
+    font-size: 0.8;
+    shadow: false;
 }
 
 .lager-place-amount {

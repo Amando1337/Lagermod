@@ -4,6 +4,7 @@ import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.data.ChestLocation;
 import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.data.StoredItem;
+import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.ui.LagerScreen;
 import de.amando.lagermod.core.ui.Labels;
 import java.util.ArrayList;
@@ -14,7 +15,6 @@ import java.util.Map;
 import net.labymod.api.Laby;
 import net.labymod.api.client.Minecraft;
 import net.labymod.api.client.component.Component;
-import net.labymod.api.client.component.serializer.plain.PlainTextComponentSerializer;
 import net.labymod.api.client.gfx.pipeline.renderer.text.TextRenderingOptions;
 import net.labymod.api.client.gui.mouse.MutableMouse;
 import net.labymod.api.client.gui.screen.ScreenInstance;
@@ -188,13 +188,13 @@ public class ScanController {
         continue;
       }
       String itemId = itemId(stack);
-      String name = StoredItem.normalizeName(
-          PlainTextComponentSerializer.plainText().serialize(stack.getDisplayName()));
-      String key = itemId + "|" + name;
+      String name = ItemNames.readableName(stack);
+      boolean custom = ItemNames.hasCustomName(stack);
+      String key = itemId + "|" + StoredItem.normalizeName(name);
       ScanSession.ScannedStack existing = merged.get(key);
       merged.put(key, new ScanSession.ScannedStack(itemId, name,
           (existing == null ? 0 : existing.amount()) + stack.getSize(),
-          existing == null ? stack : existing.icon()));
+          existing == null ? stack : existing.icon(), custom));
     }
 
     List<ScanSession.ScannedStack> items = new ArrayList<>(merged.values());

@@ -230,7 +230,8 @@ public final class LagerService {
     for (Map.Entry<String, ScannedItem> entry : contents.entrySet()) {
       ScannedItem scanned = entry.getValue();
       if (scanned.amount() > 0) {
-        this.addTo(chest, scanned.name(), entry.getKey(), scanned.amount());
+        this.addTo(chest, scanned.name(), scanned.itemId(), scanned.amount(), scanned.custom(),
+            true);
       }
     }
     chest.touch();
@@ -239,7 +240,7 @@ public final class LagerService {
   }
 
   /** Ein Item aus einer gescannten Kiste. */
-  public record ScannedItem(String name, int amount) {
+  public record ScannedItem(String itemId, String name, int amount, boolean custom) {
   }
 
   // ===== Rückgängig =====
@@ -442,7 +443,11 @@ public final class LagerService {
   // ===== Hilfen =====
 
   private void addTo(StorageChest chest, String name, String itemId, int amount) {
-    boolean custom = this.isCustom(name, itemId);
+    this.addTo(chest, name, itemId, amount, this.isCustom(name, itemId), false);
+  }
+
+  private void addTo(StorageChest chest, String name, String itemId, int amount, boolean custom,
+      boolean takeLabel) {
     StoredItem item = chest.findItem(name, itemId, custom);
     if (item == null) {
       chest.getItems().add(new StoredItem(name, itemId, amount, custom));
@@ -450,6 +455,9 @@ public final class LagerService {
       item.setAmount((int) Math.min(Integer.MAX_VALUE, (long) item.getAmount() + amount));
       if (item.getItemId() == null) {
         item.setItemId(itemId);
+      }
+      if (takeLabel) {
+        item.setLabel(name);
       }
     }
   }

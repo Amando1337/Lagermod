@@ -88,7 +88,7 @@ public class MarkerController {
     Component message;
     if (distance <= ARRIVED_DISTANCE) {
       message = Component.translatable("lagermod.marker.arrived",
-          Component.text(Labels.capitalize(this.targetItem)), Labels.chest(this.target))
+          Component.text(this.targetItem), Labels.chest(this.target))
           .color(ACCENT);
       if (this.ticks > 60) {
         // Angekommen: noch kurz anzeigen, dann ausblenden
@@ -105,7 +105,7 @@ public class MarkerController {
       String height = dy > 2.5 ? " ▲" : dy < -2.5 ? " ▼" : "";
       message = Component.translatable("lagermod.marker.way",
           Component.text(ARROWS[sector] + height).color(ACCENT),
-          Component.text(Labels.capitalize(this.targetItem)), Labels.chest(this.target),
+          Component.text(this.targetItem), Labels.chest(this.target),
           Component.text(Math.round(distance))).color(TEXT);
     }
 

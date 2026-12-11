@@ -10,6 +10,7 @@ import de.amando.lagermod.core.data.StockRow;
 import de.amando.lagermod.core.data.Storage;
 import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.data.StoredItem;
+import net.labymod.api.client.world.item.ItemStack;
 import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.scan.ScanSession;
 import java.util.ArrayList;
@@ -309,7 +310,7 @@ public class LagerScreen extends SimpleActivity {
       }
       places = summary.places();
       headline = Component.translatable("lagermod.selection.item",
-          Component.text(capitalize(summary.name())),
+          Component.text(summary.label()),
           Component.text(StackFormat.number(summary.total())),
           Component.text(StackFormat.stacks(summary.total())),
           Component.text(StackFormat.chests(summary.total())));
@@ -406,11 +407,11 @@ public class LagerScreen extends SimpleActivity {
     DivWidget row = new DivWidget();
     row.addId(selected ? "lager-place-selected" : "lager-place");
 
-    ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(place.item().getName()));
+    ItemStackWidget icon = new ItemStackWidget(iconFor(place.item()));
     icon.addId("lager-place-icon");
     ComponentWidget label = ComponentWidget.component(this.tab == Tab.ITEMS
         ? locationLabel(place.chest())
-        : Component.text(capitalize(place.item().getName())));
+        : Component.text(place.item().getLabel()));
     label.addId("lager-place-label");
     ComponentWidget amount = ComponentWidget.text(StackFormat.number(place.item().getAmount())
         + "×  (" + StackFormat.stacks(place.item().getAmount()) + ")");
@@ -444,7 +445,7 @@ public class LagerScreen extends SimpleActivity {
           } else {
             this.lager().setAmount(place, value);
             this.say(Component.translatable("lagermod.feedback.amount_set",
-                Component.text(capitalize(place.item().getName())),
+                Component.text(place.item().getLabel()),
                 Component.text(StackFormat.number(value))), false);
           }
           this.reload();
@@ -458,7 +459,7 @@ public class LagerScreen extends SimpleActivity {
               POSITIONS[this.positionIndex]);
           this.selectedChestId = result.chest() == null ? null : result.chest().getId();
           this.say(Component.translatable("lagermod.feedback.moved",
-              Component.text(capitalize(place.item().getName())),
+              Component.text(place.item().getLabel()),
               result.chest() == null ? Component.text("-") : locationLabel(result.chest())),
               false);
           this.reload();
@@ -474,7 +475,7 @@ public class LagerScreen extends SimpleActivity {
             this.selectedPlaceItem = null;
             this.confirmToken = null;
             this.say(Component.translatable("lagermod.feedback.deleted",
-                Component.text(capitalize(place.item().getName()))), false);
+                Component.text(place.item().getLabel())), false);
           } else {
             this.confirmToken = token;
           }
@@ -543,10 +544,10 @@ public class LagerScreen extends SimpleActivity {
     DivWidget card = new DivWidget();
     card.addId(selected ? "lager-card-selected" : "lager-card");
 
-    ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(summary.name()));
+    ItemStackWidget icon = new ItemStackWidget(iconFor(summary));
     icon.addId("lager-card-icon");
 
-    ComponentWidget name = ComponentWidget.text(capitalize(summary.name())
+    ComponentWidget name = ComponentWidget.text(summary.label()
         + (summary.pinned() ? "  ★" : ""));
     name.addId("lager-card-name");
 
@@ -584,7 +585,7 @@ public class LagerScreen extends SimpleActivity {
 
     StoredItem first = chest.getItems().isEmpty() ? null : chest.getItems().get(0);
     ItemStackWidget icon = new ItemStackWidget(first == null ? ItemNames.placeholder()
-        : ItemNames.resolve(first.getName()));
+        : iconFor(first));
     icon.addId("lager-card-icon");
 
     ComponentWidget name = ComponentWidget.component(chestLabel(chest));
@@ -599,7 +600,7 @@ public class LagerScreen extends SimpleActivity {
       if (contents.length() > 0) {
         contents.append(", ");
       }
-      contents.append(capitalize(item.getName())).append(' ').append(item.getAmount());
+      contents.append(item.getLabel()).append(' ').append(item.getAmount());
     }
     ComponentWidget detail = ComponentWidget.text(contents.length() == 0 ? "-"
         : contents.toString());
@@ -655,9 +656,9 @@ public class LagerScreen extends SimpleActivity {
     for (ItemSummary summary : low) {
       DivWidget row = new DivWidget();
       row.addId("lager-low-row");
-      ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(summary.name()));
+      ItemStackWidget icon = new ItemStackWidget(iconFor(summary));
       icon.addId("lager-card-icon");
-      ComponentWidget name = ComponentWidget.text(capitalize(summary.name()));
+      ComponentWidget name = ComponentWidget.text(summary.label());
       name.addId("lager-card-name");
       ComponentWidget detail = ComponentWidget.component(Component.translatable(
           "lagermod.low.detail", Component.text(StackFormat.number(summary.total())),
@@ -787,7 +788,7 @@ public class LagerScreen extends SimpleActivity {
           active ? "lagermod.storage.row_active" : "lagermod.storage.row",
           Component.text(storage.getName()), Component.text(storage.getChests().size()),
           Component.text(items)));
-      label.addId("lager-place-label");
+      label.addId("lager-storage-label");
       row.addChild(label);
       row.setPressable(() -> {
         this.keepForm();
@@ -848,7 +849,7 @@ public class LagerScreen extends SimpleActivity {
       row.addId("lager-place");
       ItemStackWidget icon = new ItemStackWidget(stack.icon());
       icon.addId("lager-place-icon");
-      ComponentWidget label = ComponentWidget.text(capitalize(stack.name()));
+      ComponentWidget label = ComponentWidget.text(stack.name());
       label.addId("lager-place-label");
       ComponentWidget amount = ComponentWidget.text(StackFormat.number(stack.amount()) + "×  ("
           + StackFormat.stacks(stack.amount()) + ")");
@@ -882,7 +883,10 @@ public class LagerScreen extends SimpleActivity {
     }
     Map<String, LagerService.ScannedItem> contents = new LinkedHashMap<>();
     for (ScanSession.ScannedStack stack : session.items()) {
-      contents.put(stack.itemId(), new LagerService.ScannedItem(stack.name(), stack.amount()));
+      contents.merge(stack.itemId() + "|" + StoredItem.normalizeName(stack.name()),
+          new LagerService.ScannedItem(stack.itemId(), stack.name(), stack.amount(), stack.custom()),
+          (a, b) -> new LagerService.ScannedItem(a.itemId(), a.name(), a.amount() + b.amount(),
+              a.custom()));
     }
     StorageChest chest = session.known();
     if (chest != null) {
@@ -1052,6 +1056,17 @@ public class LagerScreen extends SimpleActivity {
 
   private static Component chestLabel(StorageChest chest) {
     return Labels.chest(chest);
+  }
+
+  /** Icon über die Minecraft-ID, damit auch umbenannte Server-Items das richtige Bild haben. */
+  private static ItemStack iconFor(StoredItem item) {
+    String id = item.getItemId();
+    return ItemNames.resolve(id != null && !id.isBlank() ? id : item.getName());
+  }
+
+  private static ItemStack iconFor(ItemSummary summary) {
+    return summary.places().isEmpty() ? ItemNames.resolve(summary.name())
+        : iconFor(summary.places().get(0).item());
   }
 
   private static String capitalize(String name) {

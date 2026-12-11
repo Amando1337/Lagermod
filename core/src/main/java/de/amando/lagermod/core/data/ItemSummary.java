@@ -15,6 +15,15 @@ import java.util.List;
 public record ItemSummary(String key, String name, int total, int minimum, boolean pinned,
     List<StockRow> places) {
 
+  /** Anzeigename wie im Spiel (vom größten Eintrag). */
+  public String label() {
+    if (this.places != null && !this.places.isEmpty()) {
+      return this.places.get(0).item().getLabel();
+    }
+    return this.name == null || this.name.isEmpty() ? ""
+        : this.name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + this.name.substring(1);
+  }
+
   public boolean isLow() {
     return this.minimum > 0 && this.total < this.minimum;
   }

@@ -65,7 +65,7 @@ public class LagerHudWidget extends TextHudWidget<LagerHudWidget.LagerHudConfig>
       TextLine line = this.lines.get(summary.key());
       if (line == null) {
         this.lines.put(summary.key(),
-            super.createLine(Labels.capitalize(summary.name()), value));
+            super.createLine(summary.label(), value));
       } else {
         line.updateAndFlush(value);
         line.setState(TextLine.State.VISIBLE);

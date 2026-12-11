@@ -69,7 +69,7 @@ public class LagerCommand extends Command {
         break;
       }
       this.print(Component.translatable("lagermod.chat.item",
-          Component.text(Labels.capitalize(summary.name())).color(ACCENT),
+          Component.text(summary.label()).color(ACCENT),
           Component.text(StackFormat.number(summary.total())),
           Component.text(StackFormat.stacks(summary.total()))).color(TEXT));
       for (StockRow place : summary.places()) {
@@ -83,7 +83,7 @@ public class LagerCommand extends Command {
       }
     }
 
-    if (nearest != null && this.addon.marker().start(nearest.chest(), nearest.item().getName())) {
+    if (nearest != null && this.addon.marker().start(nearest.chest(), nearest.item().getLabel())) {
       this.print(Component.translatable("lagermod.chat.marker_started",
           Labels.chest(nearest.chest())).color(ACCENT));
     }

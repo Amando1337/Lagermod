@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.labymod.api.Laby;
 import net.labymod.api.client.component.Component;
+import net.labymod.api.client.component.TranslatableComponent;
 import net.labymod.api.client.component.serializer.plain.PlainTextComponentSerializer;
 import net.labymod.api.client.resources.ResourceLocation;
 import net.labymod.api.client.world.item.ItemStack;
@@ -159,8 +160,7 @@ public final class ItemNames {
           if (isValid(stack)) {
             Component component = stack.getDisplayName();
             if (component != null) {
-              String plain = PlainTextComponentSerializer.plainText().serialize(component);
-              plain = stripFormatting(plain);
+              String plain = readableName(stack);
               if (indexNormalizedName(plain, path, 175)) {
                 added++;
               }
@@ -509,6 +509,58 @@ public final class ItemNames {
 
   private static boolean isValid(ItemStack stack) {
     return stack != null && !stack.isAir();
+  }
+
+  /** Übersetzungsschlüssel wie "block.minecraft.glass" statt eines lesbaren Namens. */
+  private static final java.util.regex.Pattern KEY_PATTERN =
+      java.util.regex.Pattern.compile("^[a-z0-9_]+\\.[a-z0-9_]+\\.[a-z0-9_./]+$");
+
+  /**
+   * Der Name, den Minecraft für das Item anzeigt, also z. B. "Glas" statt
+   * "block.minecraft.glass". Groß- und Kleinschreibung bleiben erhalten.
+   */
+  public static String readableName(ItemStack stack) {
+    if (stack == null) {
+      return "";
+    }
+    Component component = stack.getDisplayName();
+    String text = "";
+    if (component != null) {
+      try {
+        text = Laby.labyAPI().renderPipeline().componentRenderer().plainSerializer()
+            .serialize(component);
+      } catch (Exception ignored) {
+        text = PlainTextComponentSerializer.plainText().serialize(component);
+      }
+    }
+    text = stripFormatting(text == null ? "" : text).trim();
+    if (!text.isEmpty() && !KEY_PATTERN.matcher(text).matches()) {
+      return text;
+    }
+    String key = component instanceof TranslatableComponent translatable
+        ? translatable.getKey() : text;
+    try {
+      if (key != null && !key.isEmpty() && I18n.has(key)) {
+        String translation = I18n.getTranslation(key);
+        if (translation != null && !translation.isBlank() && !translation.equals(key)) {
+          return translation;
+        }
+      }
+    } catch (Exception ignored) {
+    }
+    try {
+      return pathToEnglishDisplay(stack.getAsItem().getIdentifier().getPath());
+    } catch (Exception ignored) {
+      return text;
+    }
+  }
+
+  /** Hat das Item einen eigenen Namen (z. B. vom Server), statt des normalen Minecraft-Namens? */
+  public static boolean hasCustomName(ItemStack stack) {
+    if (stack == null || stack.getDisplayName() == null) {
+      return false;
+    }
+    return !(stack.getDisplayName() instanceof TranslatableComponent);
   }
 
   public static ItemStack placeholder() {

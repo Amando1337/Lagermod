@@ -12,10 +12,19 @@ import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.LagerScreen;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.labymod.api.Laby;
 import net.labymod.api.addon.LabyAddon;
+import net.labymod.api.client.component.Component;
+import net.labymod.api.client.gui.navigation.NavigationElement;
+import net.labymod.api.client.gui.navigation.NavigationRegistry;
+import net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement;
 import net.labymod.api.client.gui.screen.LabyScreen;
+import net.labymod.api.client.gui.screen.ScreenInstance;
 import net.labymod.api.client.gui.screen.key.HotkeyService;
+import net.labymod.api.util.KeyValue;
 import net.labymod.api.models.addon.annotation.AddonMain;
 
 @AddonMain
@@ -25,6 +34,9 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
   private static final Path DATA_DIRECTORY = Paths.get("labymod-neo", "configs", "kistenlagermod");
   /** Speicherort von Version 1.0.0, wird beim ersten Start übernommen. */
   private static final Path LEGACY_FILE = Paths.get("config", "labymod", "kistenlager.json");
+
+  /** Mögliche IDs des HUD-Editors im LabyMod-Menü. */
+  private static final String[] HUD_EDITOR_IDS = {"widgets", "hudwidgets", "hud_widgets", "hud"};
 
   private LagerService lagerService;
   private MarkerController markerController;
@@ -62,7 +74,52 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
         }
     );
 
+    Laby.references().hotkeyService().register(
+        "lagermod-hud-editor",
+        () -> this.configuration().enabled().get(),
+        () -> this.configuration().hudEditorKey().get(),
+        () -> HotkeyService.Type.TOGGLE,
+        ignored -> {
+          if (this.labyAPI().minecraft().isIngame()) {
+            this.openHudEditor();
+          }
+        }
+    );
+
     this.logger().info("LagerMod geladen");
+  }
+
+  /** Öffnet den HUD-Editor ("Widgets") aus dem LabyMod-Menü. */
+  public void openHudEditor() {
+    this.labyAPI().minecraft().executeOnRenderThread(() -> {
+      NavigationRegistry navigation = this.labyAPI().navigationService();
+      ScreenBaseNavigationElement<?> target = null;
+      for (String id : HUD_EDITOR_IDS) {
+        if (navigation.getById(id) instanceof ScreenBaseNavigationElement<?> element) {
+          target = element;
+          break;
+        }
+      }
+      if (target == null) {
+        for (KeyValue<NavigationElement<?>> entry : navigation.getElements()) {
+          String id = entry.getKey().toLowerCase(Locale.ROOT);
+          if ((id.contains("widget") || id.contains("hud"))
+              && entry.getValue() instanceof ScreenBaseNavigationElement<?> element) {
+            target = element;
+            break;
+          }
+        }
+      }
+      if (target == null) {
+        List<String> ids = new ArrayList<>();
+        navigation.getElements().forEach(entry -> ids.add(entry.getKey()));
+        this.logger().warn("HUD-Editor nicht gefunden, Menüpunkte: " + ids);
+        this.displayMessage(Component.translatable("lagermod.hud_editor.not_found"));
+        return;
+      }
+      ScreenInstance screen = navigation.createNavigation(target);
+      this.labyAPI().minecraft().minecraftWindow().displayScreen(screen);
+    });
   }
 
   public LagerService lager() {

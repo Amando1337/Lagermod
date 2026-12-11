@@ -16,6 +16,10 @@ public class LagerConfig extends AddonConfig {
   @KeyBindSetting
   private final ConfigProperty<Key> openKey = new ConfigProperty<>(Key.F8);
 
+  /** Öffnet den HUD-Editor von LabyMod (dort liegt das Kistenlager-HUD). */
+  @KeyBindSetting
+  private final ConfigProperty<Key> hudEditorKey = new ConfigProperty<>(Key.F9);
+
   /** Leiste "Ins Lager übernehmen" über offenen Kisten. */
   @SwitchSetting
   private final ConfigProperty<Boolean> scanBar = new ConfigProperty<>(true);
@@ -31,6 +35,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Key> openKey() {
     return this.openKey;
+  }
+
+  public ConfigProperty<Key> hudEditorKey() {
+    return this.hudEditorKey;
   }
 
   public ConfigProperty<Boolean> scanBar() {

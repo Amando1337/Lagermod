@@ -43,3 +43,9 @@ subprojects {
         targetCompatibility = JavaVersion.VERSION_21
     }
 }
+
+// Das Hauptprojekt hat keinen eigenen Code. Seine leere JAR (lagermod-<version>.jar, 1 KB)
+// würde sich bei jeder Version in build/libs ansammeln, gebraucht wird nur lagermod-release.jar.
+tasks.matching { it.name == "jar" }.configureEach {
+    enabled = false
+}

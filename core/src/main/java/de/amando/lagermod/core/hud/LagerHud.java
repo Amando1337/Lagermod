@@ -95,7 +95,8 @@ public class LagerHud {
     boolean title = config.hudShowTitle().get();
     float rowHeight = icons ? ICON_ROW : TEXT_ROW;
 
-    float labelWidth = title ? canvas.getTextWidth(TITLE) : 0.0F;
+    Component titleText = this.title(config);
+    float labelWidth = title ? canvas.getTextWidth(titleText) : 0.0F;
     float valueWidth = 0.0F;
     for (Line line : lines) {
       float width = canvas.getTextWidth(line.label) + (icons && line.icon != null ? ICON_SPACE : 0);
@@ -137,7 +138,7 @@ public class LagerHud {
 
       float cursorY = PADDING;
       if (title) {
-        canvas.submitComponent(TITLE, PADDING, cursorY + 1.0F, ACCENT,
+        canvas.submitComponent(titleText, PADDING, cursorY + 1.0F, ACCENT,
             TextRenderingOptions.SHADOW);
         canvas.submitRelativeRect(PADDING, cursorY + TITLE_HEIGHT - 3.0F, width - PADDING * 2.0F,
             1.0F, 0x80A855F7);
@@ -163,18 +164,41 @@ public class LagerHud {
     }
   }
 
+  private Component title(LagerConfig config) {
+    if (!config.hudShowStorageName().get() || this.addon.lager() == null) {
+      return TITLE;
+    }
+    return Component.empty().append(TITLE).append(Component.text(" · "
+        + this.addon.lager().activeStorage().getName()));
+  }
+
   private List<Line> lines(LagerConfig config, boolean preview) {
     List<Line> lines = new ArrayList<>();
     boolean stacks = config.hudShowStacks().get();
     int max = Math.max(1, config.hudMaxLines().get());
-    for (ItemSummary summary : this.addon.lager().hudItems(config.hudOnlyPinned().get())) {
+    boolean colors = config.hudLowColors().get();
+    List<ItemSummary> items = new ArrayList<>(
+        this.addon.lager().hudItems(config.hudOnlyPinned().get()));
+    if (config.hudShowLow().get()) {
+      // Knappe Items immer zeigen, auch wenn sie nicht markiert sind
+      java.util.Set<String> shown = new java.util.HashSet<>();
+      for (ItemSummary summary : items) {
+        shown.add(summary.key());
+      }
+      for (ItemSummary low : this.addon.lager().lowStock()) {
+        if (shown.add(low.key())) {
+          items.add(low);
+        }
+      }
+    }
+    for (ItemSummary summary : items) {
       if (lines.size() >= max) {
         break;
       }
       String value = StackFormat.number(summary.total()) + "x"
           + (stacks && summary.total() >= StackFormat.STACK
               ? " (" + StackFormat.stacks(summary.total()) + ")" : "");
-      int color = summary.isLow() || (summary.minimum() > 0 && summary.total() == 0) ? LOW
+      int color = !colors ? VALUE : summary.isLow() || (summary.minimum() > 0 && summary.total() == 0) ? LOW
           : summary.isNearlyLow() ? WARN : VALUE;
       lines.add(new Line(summary.label(), value, color, icon(summary)));
     }

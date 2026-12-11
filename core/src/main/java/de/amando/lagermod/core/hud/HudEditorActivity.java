@@ -79,6 +79,7 @@ public class HudEditorActivity extends Activity {
   private static final int COLOR_POSITION = 0xFFA855F7;
   private static final int COLOR_APPEARANCE = 0xFF22D3EE;
   private static final int COLOR_CONTENT = 0xFF22C55E;
+  private static final int COLOR_FEATURES = 0xFFEAB308;
 
   private static final RoundedData PANEL_SHAPE = RoundedData.builder()
       .setRadius(6.0F).setBorderThickness(1.5F).setBorderColor(PANEL_BORDER).build();
@@ -201,14 +202,34 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showIcons"),
         config.hudIcons()));
 
-    this.rows.add(new SectionRow("content", IconsCommon.GEAR, COLOR_CONTENT));
+    this.rows.add(new SectionRow("content", IconsCommon.CHAT_BUBBLE, COLOR_CONTENT));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.onlyPinned"),
         config.hudOnlyPinned()));
     this.rows.add(new HintRow("pinHint"));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showLow"),
+        config.hudShowLow()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.lowColors"),
+        config.hudLowColors()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showStorageName"),
+        config.hudShowStorageName()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showStacks"),
         config.hudShowStacks()));
     this.rows.add(new SliderRow("maxLines", 1, 30, "",
         () -> config.hudMaxLines().get(), value -> config.hudMaxLines().set(value)));
+
+    this.rows.add(new SectionRow("features", IconsCommon.GEAR, COLOR_FEATURES));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.addonEnabled"),
+        config.enabled()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.scanBar"),
+        config.scanBar()));
+    this.rows.add(new HintRow("scanBarHint"));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.marker"),
+        config.marker()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerActionBar"),
+        config.markerActionBar()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerFrame"),
+        config.markerFrame()));
+    this.rows.add(new KeysRow(config));
   }
 
   private boolean fullyVisible(Row row) {
@@ -555,6 +576,9 @@ public class HudEditorActivity extends Activity {
     config.hudShowStacks().reset();
     config.hudMaxLines().reset();
     config.hudEditorPanelX().reset();
+    config.hudShowLow().reset();
+    config.hudLowColors().reset();
+    config.hudShowStorageName().reset();
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -638,6 +662,34 @@ public class HudEditorActivity extends Activity {
       float radius = SWITCH_HEIGHT / 2.0F - 1.0F;
       float knobX = on ? switchX + SWITCH_WIDTH - SWITCH_HEIGHT / 2.0F : switchX + SWITCH_HEIGHT / 2.0F;
       canvas.submitCircle(knobX, switchY + SWITCH_HEIGHT / 2.0F, radius, TEXT_COLOR);
+    }
+  }
+
+  /** Zeigt die eingestellten Tasten (ändern in den Addon-Einstellungen). */
+  private static final class KeysRow extends Row {
+
+    private final LagerConfig config;
+
+    KeysRow(LagerConfig config) {
+      this.config = config;
+    }
+
+    @Override
+    float height() {
+      return SWITCH_ROW_HEIGHT * 2.0F;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      String keys = I18n.translate("lagermod.editor.keys",
+          keyName(this.config.openKey().get()), keyName(this.config.hudEditorKey().get()));
+      canvas.submitText(keys, x, y + 2.0F, VALUE_COLOR, TextRenderingOptions.SHADOW);
+      canvas.submitText(I18n.translate("lagermod.editor.keysHint"), x,
+          y + 2.0F + SWITCH_ROW_HEIGHT, SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
+    }
+
+    private static String keyName(Key key) {
+      return key == null || key == Key.NONE ? "-" : key.getName();
     }
   }
 

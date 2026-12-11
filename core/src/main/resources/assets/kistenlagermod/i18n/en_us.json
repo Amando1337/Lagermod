@@ -141,5 +141,17 @@
   "lagermod.editor.showStacks": "Show stacks",
   "lagermod.editor.maxLines": "Max. lines",
   "lagermod.hud.none_pinned": "No items pinned yet (F8 → item → ☆ Pin to HUD)",
-  "lagermod.editor.subtitle_move": "Grab the panel at its title to move it."
+  "lagermod.editor.subtitle_move": "Grab the panel at its title to move it.",
+  "lagermod.editor.section.features": "Features",
+  "lagermod.editor.addonEnabled": "Addon active",
+  "lagermod.editor.scanBar": "Scan bar on chests",
+  "lagermod.editor.scanBarHint": "„+ Add to storage“ above open chests.",
+  "lagermod.editor.marker": "Guide to chest",
+  "lagermod.editor.markerActionBar": "Show direction & distance",
+  "lagermod.editor.markerFrame": "Purple frame on target chest",
+  "lagermod.editor.keys": "Keys: storage %s · editor %s",
+  "lagermod.editor.keysHint": "Change: LagerMod addon settings.",
+  "lagermod.editor.showLow": "Always show low items",
+  "lagermod.editor.lowColors": "Red/yellow when low",
+  "lagermod.editor.showStorageName": "Storage name in title"
 }

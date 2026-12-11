@@ -69,7 +69,8 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
 
     Laby.references().hotkeyService().register(
         "lagermod-hud-editor",
-        () -> this.configuration().enabled().get(),
+        // Immer aktiv, damit man das Addon im Editor auch wieder einschalten kann
+        () -> true,
         () -> this.configuration().hudEditorKey().get(),
         () -> HotkeyService.Type.TOGGLE,
         ignored -> {

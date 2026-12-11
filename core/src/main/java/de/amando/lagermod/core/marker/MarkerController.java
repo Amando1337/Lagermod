@@ -109,6 +109,13 @@ public class MarkerController {
           Component.text(Math.round(distance))).color(TEXT);
     }
 
+    if (!this.addon.configuration().markerActionBar().get()) {
+      if (this.actionBar != null) {
+        this.actionBar.remove();
+        this.actionBar = null;
+      }
+      return;
+    }
     if (this.actionBar == null) {
       this.actionBar = this.addon.labyAPI().minecraft().chatExecutor()
           .displayActionBarContinuous(message);
@@ -120,7 +127,8 @@ public class MarkerController {
   /** Schaut man die Zielkiste (oder ihre zweite Hälfte) an, wird ihr Rahmen lila. */
   @Subscribe
   public void onSelectionBox(RenderBlockSelectionBoxEvent event) {
-    if (this.target == null || this.target.getLocation() == null) {
+    if (this.target == null || this.target.getLocation() == null
+        || !this.addon.configuration().markerFrame().get()) {
       return;
     }
     ChestLocation location = this.target.getLocation();

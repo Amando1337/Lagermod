@@ -141,5 +141,17 @@
   "lagermod.editor.showStacks": "Stacks anzeigen",
   "lagermod.editor.maxLines": "Max. Zeilen",
   "lagermod.hud.none_pinned": "Noch keine Items markiert (F8 → Item → ☆ Ins HUD)",
-  "lagermod.editor.subtitle_move": "Zum Verschieben die Tafel oben am Titel greifen."
+  "lagermod.editor.subtitle_move": "Zum Verschieben die Tafel oben am Titel greifen.",
+  "lagermod.editor.section.features": "Funktionen",
+  "lagermod.editor.addonEnabled": "Addon aktiv",
+  "lagermod.editor.scanBar": "Scan-Leiste an Kisten",
+  "lagermod.editor.scanBarHint": "„+ Ins Lager übernehmen“ über offenen Kisten.",
+  "lagermod.editor.marker": "Wegweiser zur Kiste",
+  "lagermod.editor.markerActionBar": "Richtung & Abstand anzeigen",
+  "lagermod.editor.markerFrame": "Zielkiste lila einrahmen",
+  "lagermod.editor.keys": "Tasten: Lager %s · Editor %s",
+  "lagermod.editor.keysHint": "Ändern: Addon-Einstellungen von LagerMod.",
+  "lagermod.editor.showLow": "Knappe Items immer zeigen",
+  "lagermod.editor.lowColors": "Rot/Gelb bei wenig Bestand",
+  "lagermod.editor.showStorageName": "Lager-Name im Titel"
 }

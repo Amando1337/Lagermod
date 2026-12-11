@@ -43,6 +43,11 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> hudOnlyPinned = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudShowStacks = new ConfigProperty<>(false);
   private final ConfigProperty<Integer> hudMaxLines = new ConfigProperty<>(10);
+  private final ConfigProperty<Boolean> markerActionBar = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> markerFrame = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudShowLow = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudLowColors = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> hudShowStorageName = new ConfigProperty<>(false);
   /** Links-Position der Editor-Tafel, -1 = automatisch (weicht dem HUD aus). */
   private final ConfigProperty<Float> hudEditorPanelX = new ConfigProperty<>(-1.0F);
 
@@ -109,6 +114,26 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> hudShowStacks() {
     return this.hudShowStacks;
+  }
+
+  public ConfigProperty<Boolean> markerActionBar() {
+    return this.markerActionBar;
+  }
+
+  public ConfigProperty<Boolean> markerFrame() {
+    return this.markerFrame;
+  }
+
+  public ConfigProperty<Boolean> hudShowLow() {
+    return this.hudShowLow;
+  }
+
+  public ConfigProperty<Boolean> hudLowColors() {
+    return this.hudLowColors;
+  }
+
+  public ConfigProperty<Boolean> hudShowStorageName() {
+    return this.hudShowStorageName;
   }
 
   public ConfigProperty<Float> hudEditorPanelX() {

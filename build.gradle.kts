@@ -55,8 +55,9 @@ tasks.matching { it.name == "createReleaseJar" }.configureEach {
         versionJar.get().asFile.delete()
         val release = releaseJar.get().asFile
         if (release.exists()) {
-            java.nio.file.Files.move(release.toPath(), finalJar.get().asFile.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            val target = finalJar.get().asFile
+            target.delete()
+            release.renameTo(target)
         }
     }
 }

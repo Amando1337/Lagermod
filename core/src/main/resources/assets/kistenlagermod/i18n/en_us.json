@@ -193,5 +193,10 @@
   "lagermod.editor.staleReminder": "Old chest reminder",
   "lagermod.editor.staleDays": "After days",
   "lagermod.editor.titleColored": "Colored title",
-  "lagermod.editor.categories": "Chest categories"
+  "lagermod.editor.categories": "Chest categories",
+  "lagermod.editor.categoryColors": "Colored categories",
+  "lagermod.category.color": "Color for %s:",
+  "lagermod.placeholder.category_note": "What belongs here? (e.g. iron, gold)",
+  "lagermod.btn.save_note": "Save note",
+  "lagermod.feedback.note_saved": "Note for \"%s\" saved."
 }

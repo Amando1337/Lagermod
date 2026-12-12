@@ -20,6 +20,10 @@ public class Storage {
   private Map<String, Integer> minimums = new LinkedHashMap<>();
   /** Markierte Items der weiteren HUD-Tafeln (Tafel-ID → Summen-Schlüssel). */
   private Map<String, List<String>> panelPins = new LinkedHashMap<>();
+  /** Farbe pro Kategorie (Kategorie klein geschrieben → RGB). */
+  private Map<String, Integer> categoryColors = new LinkedHashMap<>();
+  /** Notiz pro Kategorie: was in diese Kisten gehört. */
+  private Map<String, String> categoryNotes = new LinkedHashMap<>();
 
   public Storage() {
   }
@@ -51,6 +55,14 @@ public class Storage {
       this.panelPins = new LinkedHashMap<>();
     }
     this.panelPins.values().removeIf(list -> list == null);
+    if (this.categoryColors == null) {
+      this.categoryColors = new LinkedHashMap<>();
+    }
+    this.categoryColors.values().removeIf(value -> value == null);
+    if (this.categoryNotes == null) {
+      this.categoryNotes = new LinkedHashMap<>();
+    }
+    this.categoryNotes.values().removeIf(value -> value == null || value.isBlank());
     for (StorageChest chest : this.chests) {
       chest.repair();
     }
@@ -120,6 +132,14 @@ public class Storage {
       }
     }
     return false;
+  }
+
+  public Map<String, String> getCategoryNotes() {
+    return this.categoryNotes;
+  }
+
+  public Map<String, Integer> getCategoryColors() {
+    return this.categoryColors;
   }
 
   public void removePanelPins(String panelId) {

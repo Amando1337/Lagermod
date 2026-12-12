@@ -492,6 +492,44 @@ public final class LagerService {
     return new ArrayList<>(result);
   }
 
+  /** Farbe einer Kategorie als RGB, oder null für keine. */
+  public Integer categoryColor(String category) {
+    return category == null ? null
+        : this.activeStorage().getCategoryColors().get(category.trim().toLowerCase(Locale.ROOT));
+  }
+
+  public void setCategoryColor(String category, Integer rgb) {
+    if (category == null || category.isBlank()) {
+      return;
+    }
+    String key = category.trim().toLowerCase(Locale.ROOT);
+    if (rgb == null) {
+      this.activeStorage().getCategoryColors().remove(key);
+    } else {
+      this.activeStorage().getCategoryColors().put(key, rgb & 0xFFFFFF);
+    }
+    this.changed();
+  }
+
+  /** Notiz einer Kategorie ("was gehört rein"), oder null. */
+  public String categoryNote(String category) {
+    return category == null ? null
+        : this.activeStorage().getCategoryNotes().get(category.trim().toLowerCase(Locale.ROOT));
+  }
+
+  public void setCategoryNote(String category, String note) {
+    if (category == null || category.isBlank()) {
+      return;
+    }
+    String key = category.trim().toLowerCase(Locale.ROOT);
+    if (note == null || note.isBlank()) {
+      this.activeStorage().getCategoryNotes().remove(key);
+    } else {
+      this.activeStorage().getCategoryNotes().put(key, note.trim());
+    }
+    this.changed();
+  }
+
   public void setCategory(StorageChest chest, String category) {
     this.remember();
     chest.setCategory(category);

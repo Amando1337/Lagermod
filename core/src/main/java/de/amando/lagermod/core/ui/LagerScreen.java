@@ -322,7 +322,7 @@ public class LagerScreen extends SimpleActivity {
         if (shown++ >= 6) {
           break;
         }
-        controls.addEntry(this.chip(Component.text(category),
+        controls.addEntry(this.chip(this.categoryLabel(category),
             category.equalsIgnoreCase(categoryFilter), category));
       }
     }
@@ -531,6 +531,9 @@ public class LagerScreen extends SimpleActivity {
       StorageChest chest = this.lager().activeStorage().findChestById(this.selectedChestId);
       if (chest != null) {
         panel.addContent(this.buildCategoryRow(chest));
+        if (chest.getCategory() != null && this.addon.configuration().categoryColors().get()) {
+          panel.addContent(this.buildCategoryColorRow(chest.getCategory()));
+        }
       }
     }
     return panel;
@@ -552,6 +555,47 @@ public class LagerScreen extends SimpleActivity {
         });
     save.addId("lager-btn-small");
     return this.row("lager-form-row", this.column(this.categoryInput), save);
+  }
+
+  /** Farbe für die Kategorie wählen: 9 Farben und "keine". */
+  private HorizontalListWidget buildCategoryColorRow(String category) {
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-color-row");
+    ComponentWidget label = ComponentWidget.component(Component.translatable(
+        "lagermod.category.color", Component.text(category)));
+    label.addId("lager-color-label");
+    row.addEntry(label);
+    Integer current = this.lager().categoryColor(category);
+    for (int rgb : HudPanel.TITLE_COLORS) {
+      ButtonWidget swatch = ButtonWidget.component(Component.text("●").color(
+          net.labymod.api.client.component.format.TextColor.color(rgb)), () -> {
+            this.keepForm();
+            this.lager().setCategoryColor(category, rgb);
+            this.reload();
+          });
+      swatch.addId(current != null && current == rgb ? "lager-swatch-active" : "lager-swatch");
+      row.addEntry(swatch);
+    }
+    ButtonWidget none = ButtonWidget.component(Component.text("✕"), () -> {
+      this.keepForm();
+      this.lager().setCategoryColor(category, null);
+      this.reload();
+    });
+    none.addId(current == null ? "lager-swatch-active" : "lager-swatch");
+    row.addEntry(none);
+    return row;
+  }
+
+  /** Name der Kategorie, mit Farbpunkt und in ihrer Farbe, wenn eine gesetzt ist. */
+  private Component categoryLabel(String category) {
+    Integer rgb = this.addon.configuration().categoryColors().get()
+        ? this.lager().categoryColor(category) : null;
+    if (rgb == null) {
+      return Component.text(category);
+    }
+    net.labymod.api.client.component.format.TextColor color =
+        net.labymod.api.client.component.format.TextColor.color(rgb);
+    return Component.text("● ").color(color).append(Component.text(category).color(color));
   }
 
   /** Knopf "Hinführen": startet den Wegweiser zur nächsten dieser Kisten und schließt das Fenster. */
@@ -796,8 +840,12 @@ public class LagerScreen extends SimpleActivity {
       }
       contents.append(item.getLabel()).append(' ').append(item.getAmount());
     }
-    ComponentWidget detail = ComponentWidget.text(contents.length() == 0 ? "-"
-        : contents.toString());
+    Component detailText = Component.text(contents.length() == 0 ? "-" : contents.toString());
+    if (chest.getCategory() != null && this.addon.configuration().categories().get()) {
+      detailText = Component.empty().append(this.categoryLabel(chest.getCategory()))
+          .append(Component.text(" · ")).append(detailText);
+    }
+    ComponentWidget detail = ComponentWidget.component(detailText);
     detail.addId("lager-card-detail");
 
     long age = chest.ageDays();

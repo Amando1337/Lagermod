@@ -193,5 +193,10 @@
   "lagermod.editor.staleReminder": "Erinnerung alte Kisten",
   "lagermod.editor.staleDays": "Nach Tagen",
   "lagermod.editor.titleColored": "Farbige Überschrift",
-  "lagermod.editor.categories": "Kategorien für Kisten"
+  "lagermod.editor.categories": "Kategorien für Kisten",
+  "lagermod.editor.categoryColors": "Farbige Kategorien",
+  "lagermod.category.color": "Farbe für %s:",
+  "lagermod.placeholder.category_note": "Was gehört rein? (z. B. Eisen, Gold)",
+  "lagermod.btn.save_note": "Notiz speichern",
+  "lagermod.feedback.note_saved": "Notiz für \"%s\" gespeichert."
 }

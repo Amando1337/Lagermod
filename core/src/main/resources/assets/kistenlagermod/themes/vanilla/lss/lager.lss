@@ -694,3 +694,42 @@
     width: 64;
     padding: 0;
 }
+
+/* ===== Farben für Kategorien ===== */
+.lager-color-row {
+    width: 100%;
+    height: 16;
+    layout: stack;
+    space-between-entries: 3;
+}
+
+.lager-color-label {
+    width: fit-content;
+    height: 16;
+    text-color: #B4B4C4;
+    font-size: 0.8;
+    text-alignment-y: center;
+    shadow: false;
+}
+
+.lager-swatch,
+.lager-swatch-active {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: 16;
+    height: 16;
+    box-sizing: border-box;
+    border-radius: 4;
+    padding: 0;
+    font-size: 0.9;
+    background-color: rgba(34, 28, 48, 0.55);
+    text-color: #E0E0EA;
+}
+
+.lager-swatch:hover {
+    background-color: #3A3648;
+}
+
+.lager-swatch-active {
+    background-color: rgba(255, 255, 255, 0.3);
+}

@@ -232,8 +232,6 @@ public class HudEditorActivity extends Activity {
             this.deleteArmedMillis = System.currentTimeMillis();
           }
         }));
-    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.visible"),
-        () -> this.panel().isVisible(), value -> this.panel().setVisible(value)));
     this.rows.add(new HintRow("panelsHint"));
 
     this.rows.add(new SectionRow("position", IconsMods.MOVE_WIDGET, COLOR_POSITION));
@@ -589,7 +587,7 @@ public class HudEditorActivity extends Activity {
         } else if (row instanceof ButtonPairRow buttons) {
           buttons.click(x, this.rowX(), this.rowWidth());
         } else if (row instanceof PanelRow panelRow) {
-          panelRow.click(x, this.rowX(), this.rowWidth());
+          panelRow.click(x, y, this.rowX(), this.rowWidth());
         } else if (row instanceof ColorRow colorRow) {
           colorRow.click(x, this.rowX());
         } else if (row instanceof NameRow) {
@@ -786,46 +784,69 @@ public class HudEditorActivity extends Activity {
     }
   }
 
-  /** "◀  Erze (2/3)  ▶": wählt die Tafel, die eingestellt wird. */
+  /**
+   * Alle Tafeln untereinander: Farbpunkt, Name und Schalter zum Ein- und Ausblenden.
+   * Klick auf den Namen wählt die Tafel, die unten eingestellt wird.
+   */
   private final class PanelRow extends Row {
 
-    private static final float ARROW_WIDTH = 16.0F;
+    private static final float LINE = 13.0F;
 
-    void click(float mouseX, float x, float width) {
-      if (mouseX < x + ARROW_WIDTH) {
-        HudEditorActivity.this.selectPanel(-1);
-      } else if (mouseX >= x + width - ARROW_WIDTH) {
-        HudEditorActivity.this.selectPanel(1);
+    private List<HudPanel> panels() {
+      return HudEditorActivity.this.addon.lager().hudPanels();
+    }
+
+    void click(float mouseX, float mouseY, float x, float width) {
+      List<HudPanel> panels = this.panels();
+      int index = (int) ((mouseY - this.y) / LINE);
+      if (index < 0 || index >= panels.size()) {
+        return;
+      }
+      HudPanel clicked = panels.get(index);
+      if (mouseX >= x + width - SWITCH_WIDTH - 4.0F) {
+        clicked.setVisible(!clicked.isVisible());
+      } else {
+        HudEditorActivity.this.panel = clicked;
+        HudEditorActivity.this.editingName = false;
       }
     }
 
     @Override
     float height() {
-      return BUTTON_PAIR_HEIGHT;
+      return Math.max(1, this.panels().size()) * LINE;
     }
 
     @Override
     void render(ScreenCanvas canvas, float x, float y, float width) {
-      List<HudPanel> panels = HudEditorActivity.this.addon.lager().hudPanels();
       HudPanel current = HudEditorActivity.this.panel();
-      float height = BUTTON_PAIR_HEIGHT - 2.0F;
-      canvas.submitRelativeRoundedRect(x, y, ARROW_WIDTH, height, RESET_BACKGROUND, BUTTON_SHAPE);
-      canvas.submitRelativeRoundedRect(x + width - ARROW_WIDTH, y, ARROW_WIDTH, height,
-          RESET_BACKGROUND, BUTTON_SHAPE);
-      float textY = y + (height - canvas.getLineHeight()) / 2.0F + 1.0F;
-      canvas.submitText("◀", x + (ARROW_WIDTH - canvas.getTextWidth("◀")) / 2.0F, textY,
-          TEXT_COLOR, TextRenderingOptions.SHADOW);
-      canvas.submitText("▶", x + width - ARROW_WIDTH
-          + (ARROW_WIDTH - canvas.getTextWidth("▶")) / 2.0F, textY, TEXT_COLOR,
-          TextRenderingOptions.SHADOW);
-      String label = I18n.translate("lagermod.editor.panelOf", current.getName(),
-          String.valueOf(panels.indexOf(current) + 1), String.valueOf(panels.size()));
-      float maxWidth = width - ARROW_WIDTH * 2.0F - 6.0F;
-      while (canvas.getTextWidth(label) > maxWidth && label.length() > 4) {
-        label = label.substring(0, label.length() - 2) + "…";
+      float lineY = y;
+      for (HudPanel entry : this.panels()) {
+        boolean selected = entry == current;
+        if (selected) {
+          canvas.submitRelativeRoundedRect(x - 3.0F, lineY, width + 3.0F, LINE - 1.0F,
+              0x40A855F7, BUTTON_SHAPE);
+        }
+        int dot = entry.isTitleColored() ? 0xFF000000 | entry.getTitleColor() : TEXT_COLOR;
+        canvas.submitCircle(x + 3.0F, lineY + LINE / 2.0F - 0.5F, 2.5F, dot);
+        String name = entry.getName();
+        float maxWidth = width - SWITCH_WIDTH - 16.0F;
+        while (canvas.getTextWidth(name) > maxWidth && name.length() > 2) {
+          name = name.substring(0, name.length() - 2) + "…";
+        }
+        canvas.submitText(name, x + 10.0F, lineY + 3.0F,
+            selected ? TEXT_COLOR : entry.isVisible() ? VALUE_COLOR : SUBTITLE_COLOR,
+            TextRenderingOptions.SHADOW);
+        boolean on = entry.isVisible();
+        float switchX = x + width - SWITCH_WIDTH;
+        float switchY = lineY + (LINE - 1.0F - SWITCH_HEIGHT) / 2.0F;
+        canvas.submitRelativeRoundedRect(switchX, switchY, SWITCH_WIDTH, SWITCH_HEIGHT,
+            on ? SWITCH_ON_COLOR : SWITCH_OFF_COLOR, SWITCH_SHAPE);
+        float radius = SWITCH_HEIGHT / 2.0F - 1.0F;
+        float knobX = on ? switchX + SWITCH_WIDTH - SWITCH_HEIGHT / 2.0F
+            : switchX + SWITCH_HEIGHT / 2.0F;
+        canvas.submitCircle(knobX, switchY + SWITCH_HEIGHT / 2.0F, radius, TEXT_COLOR);
+        lineY += LINE;
       }
-      canvas.submitText(label, x + (width - canvas.getTextWidth(label)) / 2.0F, textY,
-          COLOR_POSITION, TextRenderingOptions.SHADOW);
     }
   }
 

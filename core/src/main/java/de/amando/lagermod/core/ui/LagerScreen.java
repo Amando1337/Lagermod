@@ -975,6 +975,7 @@ public class LagerScreen extends SimpleActivity {
             this.confirmToken = token;
           } else if (this.lager().deleteActiveStorage()) {
             this.confirmToken = null;
+            this.clearSelection();
             this.say(Component.translatable("lagermod.feedback.storage_deleted"), false);
           } else {
             this.confirmToken = null;

@@ -78,13 +78,14 @@ public final class LagerService {
     this.changed();
   }
 
-  /** Löscht das aktive Lager. Das letzte Lager bleibt immer erhalten. */
+  /**
+   * Löscht das aktive Lager. Ist es das letzte, wird danach ein neues, leeres Lager angelegt
+   * (Rückgängig holt es zurück).
+   */
   public boolean deleteActiveStorage() {
-    if (this.store.getStorages().size() <= 1) {
-      return false;
-    }
     this.remember();
     this.store.getStorages().remove(this.activeStorage());
+    // repair() legt ein leeres "Mein Lager" an, wenn keins mehr da ist
     this.store.repair();
     this.changed();
     return true;

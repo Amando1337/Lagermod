@@ -687,3 +687,10 @@
 .lager-card-age-old-bottom {
     text-color: #EAB308;
 }
+
+/* "Rückgängig" ragte über den Knopf hinaus: feste Breite */
+.lager-btn-undo,
+.lager-btn-undo-off {
+    width: 64;
+    padding: 0;
+}

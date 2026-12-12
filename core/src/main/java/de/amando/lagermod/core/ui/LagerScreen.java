@@ -102,6 +102,7 @@ public class LagerScreen extends SimpleActivity {
   private String keptChest = "";
   private String keptName = "";
   private String keptCategory = "";
+  private String keptNote = "";
   private int positionIndex;
   private String selectedKey;
   private String selectedChestId;
@@ -116,6 +117,7 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget chestInput;
   private TextFieldWidget nameInput;
   private TextFieldWidget categoryInput;
+  private TextFieldWidget noteInput;
   private ButtonWidget positionButton;
   private VerticalListWidget<Widget> list;
   private ScrollWidget scrollWidget;
@@ -156,6 +158,7 @@ public class LagerScreen extends SimpleActivity {
   public void initialize(Parent parent) {
     super.initialize(parent);
     this.categoryInput = null;
+    this.noteInput = null;
 
     FlexibleContentWidget root = new FlexibleContentWidget();
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
@@ -287,6 +290,16 @@ public class LagerScreen extends SimpleActivity {
     }
 
     root.addContent(this.buildListBar());
+    // Gewählte Kategorie mit Notiz: zeigen, was in diese Kisten gehört
+    if (categoryFilter != null && this.addon.configuration().categories().get()) {
+      String note = this.lager().categoryNote(categoryFilter);
+      if (note != null) {
+        ComponentWidget noteWidget = ComponentWidget.component(Component.empty()
+            .append(this.categoryLabel(categoryFilter)).append(Component.text(": " + note)));
+        noteWidget.addId("lager-hint-info");
+        root.addContent(noteWidget);
+      }
+    }
 
     this.list = new VerticalListWidget<>();
     this.list.addId("lager-list");
@@ -531,8 +544,11 @@ public class LagerScreen extends SimpleActivity {
       StorageChest chest = this.lager().activeStorage().findChestById(this.selectedChestId);
       if (chest != null) {
         panel.addContent(this.buildCategoryRow(chest));
-        if (chest.getCategory() != null && this.addon.configuration().categoryColors().get()) {
-          panel.addContent(this.buildCategoryColorRow(chest.getCategory()));
+        if (chest.getCategory() != null) {
+          panel.addContent(this.buildCategoryNoteRow(chest.getCategory()));
+          if (this.addon.configuration().categoryColors().get()) {
+            panel.addContent(this.buildCategoryColorRow(chest.getCategory()));
+          }
         }
       }
     }
@@ -555,6 +571,24 @@ public class LagerScreen extends SimpleActivity {
         });
     save.addId("lager-btn-small");
     return this.row("lager-form-row", this.column(this.categoryInput), save);
+  }
+
+  /** Notiz zur Kategorie: was in diese Kisten gehört, z. B. "Eisen, Gold, Diamant". */
+  private HorizontalListWidget buildCategoryNoteRow(String category) {
+    String saved = this.lager().categoryNote(category);
+    this.noteInput = this.field("lagermod.placeholder.category_note", "lager-field",
+        saved == null ? "" : saved);
+    this.keptNote = saved == null ? "" : saved;
+    ButtonWidget save = ButtonWidget.component(Component.translatable("lagermod.btn.save_note"),
+        () -> {
+          this.keepForm();
+          this.lager().setCategoryNote(category, this.keptNote);
+          this.say(Component.translatable("lagermod.feedback.note_saved",
+              Component.text(category)), false);
+          this.reload();
+        });
+    save.addId("lager-btn-small");
+    return this.row("lager-form-row", this.column(this.noteInput), save);
   }
 
   /** Farbe für die Kategorie wählen: 9 Farben und "keine". */
@@ -1353,6 +1387,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptChest = textOf(this.chestInput, this.keptChest);
     this.keptName = textOf(this.nameInput, this.keptName);
     this.keptCategory = textOf(this.categoryInput, this.keptCategory);
+    this.keptNote = textOf(this.noteInput, this.keptNote);
   }
 
   private static String textOf(TextFieldWidget field, String fallback) {

@@ -1,6 +1,24 @@
 === net.labymod.api.client.world.item.StoredContents
-Error: class not found: net.labymod.api.client.world.item.StoredContents
+Compiled from "StoredContents.java"
+public final class net.labymod.api.client.world.item.StoredContents extends java.lang.Record {
+  public net.labymod.api.client.world.item.StoredContents(net.labymod.api.client.world.item.StoredContents$Kind, java.util.List<net.labymod.api.client.world.item.StoredContents$Entry>, boolean, boolean, float);
+  public boolean isEmpty();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.labymod.api.client.world.item.StoredContents$Kind kind();
+  public java.util.List<net.labymod.api.client.world.item.StoredContents$Entry> items();
+  public boolean lootTable();
+  public boolean hidden();
+  public float bundleFill();
+}
 === net.labymod.api.event.client.world.WorldEnterEvent$Type
-Error: class not found: net.labymod.api.event.client.world.WorldEnterEvent$Type
-=== net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType
-Error: class not found: net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType
+Compiled from "WorldEnterEvent.java"
+public final class net.labymod.api.event.client.world.WorldEnterEvent$Type extends java.lang.Enum<net.labymod.api.event.client.world.WorldEnterEvent$Type> {
+  public static final net.labymod.api.event.client.world.WorldEnterEvent$Type SINGLEPLAYER;
+  public static final net.labymod.api.event.client.world.WorldEnterEvent$Type MULTIPLAYER;
+  public static net.labymod.api.event.client.world.WorldEnterEvent$Type[] values();
+  public static net.labymod.api.event.client.world.WorldEnterEvent$Type valueOf(java.lang.String);
+}
+=== net.labymod.api.client.world.item.ItemContainerContents
+Error: class not found: net.labymod.api.client.world.item.ItemContainerContents

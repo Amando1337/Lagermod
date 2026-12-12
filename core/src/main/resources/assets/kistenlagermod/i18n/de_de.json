@@ -192,5 +192,6 @@
   "lagermod.editor.countShulkers": "Shulker-Inhalt mitzählen",
   "lagermod.editor.staleReminder": "Erinnerung alte Kisten",
   "lagermod.editor.staleDays": "Nach Tagen",
-  "lagermod.editor.titleColored": "Farbige Überschrift"
+  "lagermod.editor.titleColored": "Farbige Überschrift",
+  "lagermod.editor.categories": "Kategorien für Kisten"
 }

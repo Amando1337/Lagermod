@@ -50,6 +50,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> hudShowStorageName = new ConfigProperty<>(false);
   /** Lager-Info ("Im Lager: …") im Item-Tooltip. */
   private final ConfigProperty<Boolean> tooltipInfo = new ConfigProperty<>(true);
+  /** Kategorien für Kisten (Feld, Filter) anzeigen. */
+  private final ConfigProperty<Boolean> categories = new ConfigProperty<>(true);
   /** Beim Scannen den Inhalt von Shulkerboxen mitzählen. */
   private final ConfigProperty<Boolean> countShulkers = new ConfigProperty<>(true);
   /** Hinweis im Chat, wenn Kisten lange nicht gescannt wurden. */
@@ -149,6 +151,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> tooltipInfo() {
     return this.tooltipInfo;
+  }
+
+  public ConfigProperty<Boolean> categories() {
+    return this.categories;
   }
 
   public ConfigProperty<Boolean> countShulkers() {

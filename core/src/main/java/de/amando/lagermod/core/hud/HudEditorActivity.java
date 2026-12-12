@@ -296,6 +296,8 @@ public class HudEditorActivity extends Activity {
         config.markerFrame()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.tooltipInfo"),
         config.tooltipInfo()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.categories"),
+        config.categories()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.countShulkers"),
         config.countShulkers()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.staleReminder"),

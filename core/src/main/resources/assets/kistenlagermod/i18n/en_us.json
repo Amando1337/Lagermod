@@ -192,5 +192,6 @@
   "lagermod.editor.countShulkers": "Count shulker contents",
   "lagermod.editor.staleReminder": "Old chest reminder",
   "lagermod.editor.staleDays": "After days",
-  "lagermod.editor.titleColored": "Colored title"
+  "lagermod.editor.titleColored": "Colored title",
+  "lagermod.editor.categories": "Chest categories"
 }

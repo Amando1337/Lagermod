@@ -308,7 +308,8 @@ public class LagerScreen extends SimpleActivity {
 
     HorizontalListWidget controls = new HorizontalListWidget();
     controls.addId("lager-list-bar-controls");
-    List<String> categories = this.lager().categories();
+    boolean useCategories = this.addon.configuration().categories().get();
+    List<String> categories = useCategories ? this.lager().categories() : List.of();
     if (categoryFilter != null && categories.stream()
         .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
       categoryFilter = null;
@@ -525,7 +526,8 @@ public class LagerScreen extends SimpleActivity {
     if (selectedPlace != null) {
       panel.addContent(this.buildPlaceActions(selectedPlace));
     }
-    if (this.tab == Tab.CHESTS && this.selectedChestId != null) {
+    if (this.tab == Tab.CHESTS && this.selectedChestId != null
+        && this.addon.configuration().categories().get()) {
       StorageChest chest = this.lager().activeStorage().findChestById(this.selectedChestId);
       if (chest != null) {
         panel.addContent(this.buildCategoryRow(chest));
@@ -1046,8 +1048,13 @@ public class LagerScreen extends SimpleActivity {
         this.keptCategory);
     form.addContent(this.row("lager-form-row", this.column(this.rowInput),
         this.column(this.chestInput), this.column(this.positionButton)));
-    form.addContent(this.row("lager-form-row", this.column(this.nameInput),
-        this.column(this.categoryInput)));
+    if (this.addon.configuration().categories().get()) {
+      form.addContent(this.row("lager-form-row", this.column(this.nameInput),
+          this.column(this.categoryInput)));
+    } else {
+      this.categoryInput = null;
+      form.addContent(this.row("lager-form-row", this.column(this.nameInput)));
+    }
 
     ButtonWidget save = ButtonWidget.component(Component.translatable("lagermod.btn.save_scan"),
         this::saveScan);

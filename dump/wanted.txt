@@ -1,12 +1,3 @@
-net.labymod.api.client.world.item.ItemStack
-net.labymod.api.component.data.DataComponentContainer
-net.labymod.api.component.data.BuiltinDataComponents
-net.labymod.api.component.data.DataComponentKey
-net.labymod.api.component.data.NbtDataComponentContainer
-net.labymod.api.nbt.tags.NBTTagCompound
-net.labymod.api.nbt.tags.NBTTagList
-net.labymod.api.nbt.NBTTag
-net.labymod.api.event.client.network.server.ServerJoinEvent
-net.labymod.api.event.client.world.WorldEnterEvent
-net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent
-net.labymod.api.event.client.world.ItemStackTooltipEvent
+net.labymod.api.client.world.item.StoredContents
+net.labymod.api.event.client.world.WorldEnterEvent$Type
+net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType

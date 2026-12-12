@@ -1,120 +1,22 @@
-=== net.labymod.api.client.gui.navigation.NavigationRegistry
-Compiled from "NavigationRegistry.java"
-public interface net.labymod.api.client.gui.navigation.NavigationRegistry extends net.labymod.api.service.Registry<net.labymod.api.client.gui.navigation.NavigationElement<?>> {
-  public abstract net.labymod.api.client.gui.navigation.NavigationElement<?> getActiveScreenElement();
-  public abstract void setIngameMenuActive();
-  public abstract net.labymod.api.client.gui.screen.ScreenInstance createNavigation(net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement<?>);
-  public default <T extends net.labymod.api.client.gui.screen.ScreenInstance> T getScreen(java.lang.String, java.lang.Class<T>);
-}
-=== net.labymod.api.client.gui.navigation.NavigationElement
-Compiled from "NavigationElement.java"
-public interface net.labymod.api.client.gui.navigation.NavigationElement<T extends net.labymod.api.client.gui.screen.widget.Widget> {
-  public abstract java.lang.String getWidgetId();
-  public default boolean isVisible();
-  public abstract T createWidget(net.labymod.api.client.gui.navigation.NavigationWrapper);
-  public default boolean shouldPlaySound();
-}
-=== net.labymod.api.client.gui.navigation.elements.ScreenNavigationElement
-Compiled from "ScreenNavigationElement.java"
-public abstract class net.labymod.api.client.gui.navigation.elements.ScreenNavigationElement extends net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement<net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget> {
-  public net.labymod.api.client.gui.screen.widget.widgets.input.ButtonWidget createWidget(net.labymod.api.client.gui.navigation.NavigationWrapper);
-  public net.labymod.api.client.gui.screen.widget.Widget createWidget(net.labymod.api.client.gui.navigation.NavigationWrapper);
-}
-=== net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement
-Compiled from "ScreenBaseNavigationElement.java"
-public abstract class net.labymod.api.client.gui.navigation.elements.ScreenBaseNavigationElement<T extends net.labymod.api.client.gui.screen.widget.Widget> extends net.labymod.api.client.gui.navigation.elements.AbstractNavigationElement<T> {
-  public net.labymod.api.client.gui.screen.ScreenInstance getScreen();
-  public long getTimeLastOpened();
-  public boolean isScreen(java.lang.Object);
-  public boolean shouldDocumentHandleEscape();
-  public void onUpdate(net.labymod.api.client.gui.screen.ScreenInstance);
-  public void onCloseScreen();
-  public boolean isFallback();
-}
-=== net.labymod.api.client.gui.navigation.elements.AbstractNavigationElement
-Compiled from "AbstractNavigationElement.java"
-public abstract class net.labymod.api.client.gui.navigation.elements.AbstractNavigationElement<T extends net.labymod.api.client.gui.screen.widget.Widget> implements net.labymod.api.client.gui.navigation.NavigationElement<T> {
-  public abstract net.labymod.api.client.component.Component getDisplayName();
-  public abstract net.labymod.api.client.gui.icon.Icon getIcon();
-  public net.labymod.api.client.gui.navigation.elements.AbstractNavigationElement();
-  public T createWidget(net.labymod.api.client.gui.navigation.NavigationWrapper);
-  public void setNavigation(net.labymod.api.client.gui.navigation.NavigationWrapper);
-  public void updateWidget();
-}
-=== net.labymod.api.client.gui.screen.activity.types.TabbedActivity
-Compiled from "TabbedActivity.java"
-public abstract class net.labymod.api.client.gui.screen.activity.types.TabbedActivity extends net.labymod.api.client.gui.screen.activity.types.SimpleActivity implements net.labymod.api.service.Registry<net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab> {
-  public net.labymod.api.client.gui.screen.activity.types.TabbedActivity();
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public void render(net.labymod.api.client.gui.screen.ScreenContext);
-  public net.labymod.api.client.gui.screen.ScreenInstance switchTab(java.lang.String);
-  public <T extends net.labymod.api.client.gui.screen.ScreenInstance> T switchTab(java.lang.Class<? extends T>);
-  public net.labymod.api.client.gui.screen.ScreenInstance switchTab(net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab);
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab getTabByScreen(net.labymod.api.client.gui.screen.ScreenInstance);
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab getTabByScreen(java.lang.Class<? extends net.labymod.api.client.gui.screen.ScreenInstance>);
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.TabWidget getTabWidget(net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab);
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab getActiveTab();
-  public java.lang.String getActiveTabId();
-  public java.util.List<net.labymod.api.util.KeyValue<net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab>> getElements();
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab
-Compiled from "Tab.java"
-public abstract class net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab {
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab();
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab(boolean);
-  public abstract net.labymod.api.client.gui.screen.ScreenInstance createScreen();
-  public boolean onPress(net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.TabContext);
-  public net.labymod.api.client.gui.screen.ScreenInstance provideScreen();
-  public boolean isScreen(java.lang.Class<? extends net.labymod.api.client.gui.screen.ScreenInstance>);
-  public void setIndex(int);
-  public int getIndex();
-  public boolean isHidden();
-  public void setHidden(boolean);
-  public void setTransitionToRight(boolean);
-  public boolean isTransitionToRight();
-}
-=== net.labymod.api.client.gui.screen.widget.widgets.navigation.TabWidget
-Compiled from "TabWidget.java"
-public class net.labymod.api.client.gui.screen.widget.widgets.navigation.TabWidget extends net.labymod.api.client.gui.screen.widget.SimpleWidget {
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.TabWidget(net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab);
-  public void initialize(net.labymod.api.client.gui.screen.Parent);
-  public net.labymod.api.client.gui.screen.widget.widgets.navigation.tab.Tab getTab();
-  public void setVisible(boolean);
-}
-=== net.labymod.api.client.gui.screen.ScreenWrapper
-Compiled from "ScreenWrapper.java"
-public interface net.labymod.api.client.gui.screen.ScreenWrapper extends net.labymod.api.client.gui.screen.ScreenInstance,net.labymod.api.metadata.MetadataExtension {
-  public abstract void onCloseScreen();
-  public abstract boolean isPauseScreen();
-  public default void handleClickEvent(net.labymod.api.client.component.event.ClickEvent);
-  public abstract java.lang.Object getVersionedScreen();
-  public abstract boolean isActivity();
-  public abstract net.labymod.api.client.gui.screen.activity.Activity asActivity();
-}
-=== net.labymod.api.client.gui.window.Window
-Compiled from "Window.java"
-public interface net.labymod.api.client.gui.window.Window extends net.labymod.api.client.gui.screen.ParentScreen,net.labymod.api.client.gui.lss.variable.LssVariableHolder {
-  public abstract net.labymod.api.client.gui.screen.widget.attributes.bounds.Bounds absoluteBounds();
-  public abstract int getRawWidth();
-  public abstract int getRawHeight();
-  public default org.joml.Vector2f getRawSize();
-  public abstract int getScaledWidth();
-  public abstract int getAbsoluteScaledWidth();
-  public abstract int getScaledHeight();
-  public abstract int getAbsoluteScaledHeight();
-  public abstract boolean isFocused();
-  public abstract boolean isIconified();
-  public abstract boolean isHovered();
-  public default float getPercentageScaledWidth();
-  public default float getPercentageScaledHeight();
-  public abstract void transform(net.labymod.api.client.gui.screen.Parent, net.labymod.api.client.render.matrix.Stack, net.labymod.api.util.bounds.Rectangle, java.lang.Runnable);
-  public abstract float getScale();
-  public default int toPixels(float);
-  public default org.joml.Vector4i toScissorArea(float, float, float, float);
-  public abstract long getPointer();
-  public default boolean allowCursorChange();
-  public abstract java.lang.Object getMostInnerScreen(java.lang.Object) throws net.labymod.api.client.gui.window.TooManyIterationsException;
-  public default void getActivityTree(java.util.function.Consumer<net.labymod.api.client.gui.screen.activity.Activity>);
-  public default java.util.Collection<net.labymod.api.client.gui.screen.activity.Activity> getOpenActivities();
-  public default net.labymod.api.client.gui.screen.activity.Activity findOpenActivity(java.util.function.Predicate<net.labymod.api.client.gui.screen.activity.Activity>);
-}
+=== net.labymod.api.client.world.item.ItemStack
+Error: class not found: net.labymod.api.client.world.item.ItemStack
+=== net.labymod.api.component.data.DataComponentContainer
+Error: class not found: net.labymod.api.component.data.DataComponentContainer
+=== net.labymod.api.component.data.BuiltinDataComponents
+Error: class not found: net.labymod.api.component.data.BuiltinDataComponents
+=== net.labymod.api.component.data.DataComponentKey
+Error: class not found: net.labymod.api.component.data.DataComponentKey
+=== net.labymod.api.component.data.NbtDataComponentContainer
+Error: class not found: net.labymod.api.component.data.NbtDataComponentContainer
+=== net.labymod.api.nbt.tags.NBTTagCompound
+Error: class not found: net.labymod.api.nbt.tags.NBTTagCompound
+=== net.labymod.api.nbt.tags.NBTTagList
+Error: class not found: net.labymod.api.nbt.tags.NBTTagList
+=== net.labymod.api.nbt.NBTTag
+Error: class not found: net.labymod.api.nbt.NBTTag
+=== net.labymod.api.event.client.network.server.ServerJoinEvent
+Error: class not found: net.labymod.api.event.client.network.server.ServerJoinEvent
+=== net.labymod.api.event.client.world.WorldEnterEvent
+Error: class not found: net.labymod.api.event.client.world.WorldEnterEvent
+=== net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent
+Error: class not found: net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent

@@ -103,6 +103,7 @@ public class LagerScreen extends SimpleActivity {
   private String keptName = "";
   private String keptCategory = "";
   private String keptNote = "";
+  private String keptNoteCategory;
   private int positionIndex;
   private String selectedKey;
   private String selectedChestId;
@@ -575,10 +576,14 @@ public class LagerScreen extends SimpleActivity {
 
   /** Notiz zur Kategorie: was in diese Kisten gehört, z. B. "Eisen, Gold, Diamant". */
   private HorizontalListWidget buildCategoryNoteRow(String category) {
-    String saved = this.lager().categoryNote(category);
+    // Getippter, noch nicht gespeicherter Text bleibt beim Neuladen erhalten
+    if (!category.equalsIgnoreCase(this.keptNoteCategory)) {
+      String saved = this.lager().categoryNote(category);
+      this.keptNote = saved == null ? "" : saved;
+      this.keptNoteCategory = category;
+    }
     this.noteInput = this.field("lagermod.placeholder.category_note", "lager-field",
-        saved == null ? "" : saved);
-    this.keptNote = saved == null ? "" : saved;
+        this.keptNote);
     ButtonWidget save = ButtonWidget.component(Component.translatable("lagermod.btn.save_note"),
         () -> {
           this.keepForm();

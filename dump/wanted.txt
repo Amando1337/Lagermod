@@ -9,3 +9,4 @@ net.labymod.api.nbt.NBTTag
 net.labymod.api.event.client.network.server.ServerJoinEvent
 net.labymod.api.event.client.world.WorldEnterEvent
 net.labymod.api.event.client.gui.screen.tooltip.TooltipOpenEvent
+net.labymod.api.event.client.world.ItemStackTooltipEvent

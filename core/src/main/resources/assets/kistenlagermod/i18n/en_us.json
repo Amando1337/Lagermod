@@ -191,5 +191,6 @@
   "lagermod.editor.tooltipInfo": "Storage info in tooltip",
   "lagermod.editor.countShulkers": "Count shulker contents",
   "lagermod.editor.staleReminder": "Old chest reminder",
-  "lagermod.editor.staleDays": "After days"
+  "lagermod.editor.staleDays": "After days",
+  "lagermod.editor.titleColored": "Colored title"
 }

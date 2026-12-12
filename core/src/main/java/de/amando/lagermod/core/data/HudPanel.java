@@ -12,6 +12,10 @@ public class HudPanel {
   /** Die erste Tafel. Ihre Items stehen in {@link Storage#getPinned()} (wie vor Version 2.4). */
   public static final String MAIN_ID = "main";
   public static final int MAX_PANELS = 6;
+  /** Farben zur Auswahl für die Überschrift (RGB). */
+  public static final int[] TITLE_COLORS = {
+      0xA855F7, 0x22D3EE, 0x22C55E, 0xEAB308, 0xF97316, 0xE11D48, 0xEC4899, 0x3B82F6, 0xFFFFFF
+  };
 
   private String id;
   private String name;
@@ -31,6 +35,9 @@ public class HudPanel {
   private boolean showLow = true;
   private boolean lowColors = true;
   private boolean showStorageName;
+  /** Überschrift farbig (sonst weiß, Linie grau). */
+  private boolean titleColored = true;
+  private int titleColor = 0xA855F7;
 
   public HudPanel() {
   }
@@ -82,6 +89,8 @@ public class HudPanel {
     this.showLow = defaults.showLow;
     this.lowColors = defaults.lowColors;
     this.showStorageName = defaults.showStorageName;
+    this.titleColored = defaults.titleColored;
+    this.titleColor = defaults.titleColor;
   }
 
   private static float clamp01(float value) {
@@ -216,6 +225,23 @@ public class HudPanel {
 
   public void setLowColors(boolean lowColors) {
     this.lowColors = lowColors;
+  }
+
+  public boolean isTitleColored() {
+    return this.titleColored;
+  }
+
+  public void setTitleColored(boolean titleColored) {
+    this.titleColored = titleColored;
+  }
+
+  /** Farbe der Überschrift als RGB, ohne Alpha. */
+  public int getTitleColor() {
+    return this.titleColor & 0xFFFFFF;
+  }
+
+  public void setTitleColor(int titleColor) {
+    this.titleColor = titleColor & 0xFFFFFF;
   }
 
   public boolean isShowStorageName() {

@@ -129,10 +129,11 @@ public class LagerHud {
 
       float cursorY = PADDING;
       if (title) {
-        canvas.submitComponent(titleText, PADDING, cursorY + 1.0F, ACCENT,
+        int titleRgb = config.isTitleColored() ? config.getTitleColor() : 0xFFFFFF;
+        canvas.submitComponent(titleText, PADDING, cursorY + 1.0F, 0xFF000000 | titleRgb,
             TextRenderingOptions.SHADOW);
         canvas.submitRelativeRect(PADDING, cursorY + TITLE_HEIGHT - 3.0F, width - PADDING * 2.0F,
-            1.0F, 0x80A855F7);
+            1.0F, config.isTitleColored() ? 0x80000000 | titleRgb : 0x40FFFFFF);
         cursorY += TITLE_HEIGHT;
       }
       for (Line line : lines) {

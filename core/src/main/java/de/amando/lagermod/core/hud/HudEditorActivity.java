@@ -262,6 +262,9 @@ public class HudEditorActivity extends Activity {
         () -> this.panel().getRadius(), value -> this.panel().setRadius(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showTitle"),
         () -> this.panel().isShowTitle(), value -> this.panel().setShowTitle(value)));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.titleColored"),
+        () -> this.panel().isTitleColored(), value -> this.panel().setTitleColored(value)));
+    this.rows.add(new ColorRow());
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showIcons"),
         () -> this.panel().isIcons(), value -> this.panel().setIcons(value)));
 
@@ -587,6 +590,8 @@ public class HudEditorActivity extends Activity {
           buttons.click(x, this.rowX(), this.rowWidth());
         } else if (row instanceof PanelRow panelRow) {
           panelRow.click(x, this.rowX(), this.rowWidth());
+        } else if (row instanceof ColorRow colorRow) {
+          colorRow.click(x, this.rowX());
         } else if (row instanceof NameRow) {
           this.editingName = !this.editingName;
           this.freshName = false;
@@ -821,6 +826,44 @@ public class HudEditorActivity extends Activity {
       }
       canvas.submitText(label, x + (width - canvas.getTextWidth(label)) / 2.0F, textY,
           COLOR_POSITION, TextRenderingOptions.SHADOW);
+    }
+  }
+
+  /** Farbfelder für die Überschrift. Ein Klick wählt die Farbe und schaltet "farbig" an. */
+  private final class ColorRow extends Row {
+
+    private static final float SWATCH = 11.0F;
+    private static final float GAP = 3.0F;
+
+    void click(float mouseX, float x) {
+      int index = (int) ((mouseX - x) / (SWATCH + GAP));
+      if (index >= 0 && index < HudPanel.TITLE_COLORS.length
+          && mouseX - x - index * (SWATCH + GAP) <= SWATCH) {
+        HudPanel current = HudEditorActivity.this.panel();
+        current.setTitleColor(HudPanel.TITLE_COLORS[index]);
+        current.setTitleColored(true);
+      }
+    }
+
+    @Override
+    float height() {
+      return SWATCH + 3.0F;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      HudPanel current = HudEditorActivity.this.panel();
+      for (int i = 0; i < HudPanel.TITLE_COLORS.length; i++) {
+        int rgb = HudPanel.TITLE_COLORS[i];
+        float swatchX = x + i * (SWATCH + GAP);
+        boolean chosen = current.isTitleColored() && current.getTitleColor() == rgb;
+        if (chosen) {
+          canvas.submitRelativeRoundedRect(swatchX - 1.5F, y - 0.5F, SWATCH + 3.0F, SWATCH + 3.0F,
+              TEXT_COLOR, BUTTON_SHAPE);
+        }
+        canvas.submitRelativeRoundedRect(swatchX, y + 1.0F, SWATCH, SWATCH,
+            (current.isTitleColored() ? 0xFF000000 : 0x60000000) | rgb, BUTTON_SHAPE);
+      }
     }
   }
 

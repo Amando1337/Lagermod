@@ -1,3 +1,3 @@
 net.labymod.api.client.world.item.StoredContents
 net.labymod.api.event.client.world.WorldEnterEvent$Type
-net.labymod.api.event.client.world.ItemStackTooltipEvent$TooltipType
+net.labymod.api.client.world.item.ItemContainerContents

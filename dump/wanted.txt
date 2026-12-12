@@ -1,3 +1,2 @@
-net.labymod.api.client.world.item.StoredContents
-net.labymod.api.event.client.world.WorldEnterEvent$Type
-net.labymod.api.client.world.item.ItemContainerContents
+net.labymod.api.client.world.item.StoredContents$Entry
+net.labymod.api.client.world.item.StoredContents$Kind

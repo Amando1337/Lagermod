@@ -2,6 +2,7 @@ package de.amando.lagermod.core.hud;
 
 import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.LagerConfig;
+import de.amando.lagermod.core.data.HudPanel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -80,6 +81,7 @@ public class HudEditorActivity extends Activity {
   private static final int COLOR_APPEARANCE = 0xFF22D3EE;
   private static final int COLOR_CONTENT = 0xFF22C55E;
   private static final int COLOR_FEATURES = 0xFFEAB308;
+  private static final int COLOR_OTHER_PANEL = 0xFF6B6B7B;
 
   private static final RoundedData PANEL_SHAPE = RoundedData.builder()
       .setRadius(6.0F).setBorderThickness(1.5F).setBorderColor(PANEL_BORDER).build();
@@ -108,6 +110,11 @@ public class HudEditorActivity extends Activity {
 
   private final LagerAddon addon;
   private final List<Row> rows = new ArrayList<>();
+  /** Die Tafel, die gerade eingestellt wird. */
+  private HudPanel panel;
+  /** Name der Tafel wird gerade getippt. */
+  private boolean editingName;
+  private long deleteArmedMillis;
 
   // Lage im letzten Bild, in skalierten Bildschirm-Pixeln
   private float panelX;
@@ -130,6 +137,31 @@ public class HudEditorActivity extends Activity {
   public HudEditorActivity(LagerAddon addon) {
     super(false);
     this.addon = addon;
+    List<HudPanel> panels = addon.lager().hudPanels();
+    this.panel = panels.isEmpty() ? new HudPanel(HudPanel.MAIN_ID, "Kistenlager") : panels.get(0);
+  }
+
+  private HudPanel panel() {
+    // Falls die Tafel gelöscht wurde: zurück zur ersten
+    if (!this.addon.lager().hudPanels().contains(this.panel)
+        && !this.addon.lager().hudPanels().isEmpty()) {
+      this.panel = this.addon.lager().hudPanels().get(0);
+    }
+    return this.panel;
+  }
+
+  private void selectPanel(int direction) {
+    List<HudPanel> panels = this.addon.lager().hudPanels();
+    if (panels.isEmpty()) {
+      return;
+    }
+    int index = Math.max(0, panels.indexOf(this.panel()));
+    this.panel = panels.get(Math.floorMod(index + direction, panels.size()));
+    this.editingName = false;
+  }
+
+  private boolean isDeleteArmed() {
+    return System.currentTimeMillis() - this.deleteArmedMillis < RESET_CONFIRM_MILLIS;
   }
 
   @Override
@@ -172,49 +204,82 @@ public class HudEditorActivity extends Activity {
     LagerConfig config = this.addon.configuration();
     LagerHud hud = this.addon.hud();
 
+    this.rows.add(new SectionRow("panels", IconsCommon.EYE, COLOR_POSITION));
+    this.rows.add(new PanelRow());
+    this.rows.add(new NameRow());
+    this.rows.add(new ButtonPairRow(
+        () -> Component.translatable("lagermod.editor.panelAdd"),
+        () -> Component.translatable(this.panel().isMain() ? "lagermod.editor.panelMain"
+            : this.isDeleteArmed() ? "lagermod.editor.resetConfirm"
+                : "lagermod.editor.panelDelete"),
+        () -> {
+          HudPanel added = this.addon.lager().addPanel();
+          if (added != null) {
+            this.panel = added;
+            this.editingName = true;
+            this.freshName = true;
+          }
+        },
+        () -> {
+          if (this.panel().isMain()) {
+            return;
+          }
+          if (this.isDeleteArmed()) {
+            this.deleteArmedMillis = 0L;
+            this.addon.lager().removePanel(this.panel());
+            this.panel = this.addon.lager().hudPanels().get(0);
+          } else {
+            this.deleteArmedMillis = System.currentTimeMillis();
+          }
+        }));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.visible"),
+        () -> this.panel().isVisible(), value -> this.panel().setVisible(value)));
+    this.rows.add(new HintRow("panelsHint"));
+
     this.rows.add(new SectionRow("position", IconsMods.MOVE_WIDGET, COLOR_POSITION));
     this.rows.add(new SliderRow("positionX", 0, 100, "%",
-        () -> Math.round(config.hudX().get() * 100.0F),
-        value -> config.hudX().set(value / 100.0F)));
+        () -> Math.round(this.panel().getX() * 100.0F),
+        value -> this.panel().setX(value / 100.0F)));
     this.rows.add(new SliderRow("positionY", 0, 100, "%",
-        () -> Math.round(config.hudY().get() * 100.0F),
-        value -> config.hudY().set(value / 100.0F)));
+        () -> Math.round(this.panel().getY() * 100.0F),
+        value -> this.panel().setY(value / 100.0F)));
     this.rows.add(new ButtonPairRow("cornerTopLeft", "cornerTopRight",
-        () -> hud.moveToCorner(false, false), () -> hud.moveToCorner(true, false)));
+        () -> hud.moveToCorner(this.panel(), false, false),
+        () -> hud.moveToCorner(this.panel(), true, false)));
     this.rows.add(new ButtonPairRow("cornerBottomLeft", "cornerBottomRight",
-        () -> hud.moveToCorner(false, true), () -> hud.moveToCorner(true, true)));
+        () -> hud.moveToCorner(this.panel(), false, true),
+        () -> hud.moveToCorner(this.panel(), true, true)));
     this.rows.add(new HintRow("dragHint"));
 
     this.rows.add(new SectionRow("appearance", IconsCommon.EYE, COLOR_APPEARANCE));
-    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.visible"),
-        config.hudVisible()));
     this.rows.add(new SliderRow("size", 50, 200, "%",
-        () -> config.hudScale().get(), value -> config.hudScale().set(value)));
+        () -> this.panel().getScale(), value -> this.panel().setScale(value)));
     this.rows.add(new SliderRow("opacity", 0, 100, "%",
-        () -> config.hudOpacity().get(), value -> config.hudOpacity().set(value)));
+        () -> this.panel().getOpacity(), value -> this.panel().setOpacity(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.roundedCorners"),
-        config.hudRounded()));
+        () -> this.panel().isRounded(), value -> this.panel().setRounded(value)));
     this.rows.add(new SliderRow("cornerRadius", 1, 10, "",
-        () -> config.hudRadius().get(), value -> config.hudRadius().set(value)));
+        () -> this.panel().getRadius(), value -> this.panel().setRadius(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showTitle"),
-        config.hudShowTitle()));
+        () -> this.panel().isShowTitle(), value -> this.panel().setShowTitle(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showIcons"),
-        config.hudIcons()));
+        () -> this.panel().isIcons(), value -> this.panel().setIcons(value)));
 
     this.rows.add(new SectionRow("content", IconsCommon.CHAT_BUBBLE, COLOR_CONTENT));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.onlyPinned"),
-        config.hudOnlyPinned()));
+        () -> this.panel().isOnlyPinned(), value -> this.panel().setOnlyPinned(value)));
     this.rows.add(new HintRow("pinHint"));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showLow"),
-        config.hudShowLow()));
+        () -> this.panel().isShowLow(), value -> this.panel().setShowLow(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.lowColors"),
-        config.hudLowColors()));
+        () -> this.panel().isLowColors(), value -> this.panel().setLowColors(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showStorageName"),
-        config.hudShowStorageName()));
+        () -> this.panel().isShowStorageName(),
+        value -> this.panel().setShowStorageName(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showStacks"),
-        config.hudShowStacks()));
+        () -> this.panel().isShowStacks(), value -> this.panel().setShowStacks(value)));
     this.rows.add(new SliderRow("maxLines", 1, 30, "",
-        () -> config.hudMaxLines().get(), value -> config.hudMaxLines().set(value)));
+        () -> this.panel().getMaxLines(), value -> this.panel().setMaxLines(value)));
 
     this.rows.add(new SectionRow("features", IconsCommon.GEAR, COLOR_FEATURES));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.addonEnabled"),
@@ -228,6 +293,14 @@ public class HudEditorActivity extends Activity {
         config.markerActionBar()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerFrame"),
         config.markerFrame()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.tooltipInfo"),
+        config.tooltipInfo()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.countShulkers"),
+        config.countShulkers()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.staleReminder"),
+        config.staleReminder()));
+    this.rows.add(new SliderRow("staleDays", 1, 30, "",
+        () -> config.staleDays().get(), value -> config.staleDays().set(value)));
     this.rows.add(new KeysRow(config));
     this.rows.add(new HintRow("keysHint"));
   }
@@ -248,23 +321,29 @@ public class HudEditorActivity extends Activity {
   public void render(ScreenContext context) {
     this.buildRows();
     ScreenCanvas canvas = context.canvas();
-    // Vorschau des HUDs mit lila Rahmen, damit man es greifen kann
+    // Vorschau aller Tafeln. Die gewählte Tafel hat einen lila Rahmen, die anderen einen grauen.
     LagerHud hud = this.addon.hud();
-    hud.render(context, true);
-    if (hud.wasRenderedRecently()) {
-      MutableMouse mouse = context.mouse();
-      boolean hover = this.draggingHud
-          || hud.contains((float) mouse.getXDouble(), (float) mouse.getYDouble());
-      canvas.submitRelativeOutlineRect(hud.screenX() - 1.0F, hud.screenY() - 1.0F,
-          hud.screenWidth() + 2.0F, hud.screenHeight() + 2.0F, 1.0F,
-          hover ? TEXT_COLOR : COLOR_POSITION, hover ? TEXT_COLOR : COLOR_POSITION);
+    HudPanel selected = this.panel();
+    MutableMouse mouse = context.mouse();
+    for (HudPanel other : this.addon.lager().hudPanels()) {
+      hud.render(context, other, true);
+      if (!hud.wasRenderedRecently(other)) {
+        continue;
+      }
+      boolean isSelected = other == selected;
+      boolean hover = isSelected && (this.draggingHud
+          || hud.contains(other, (float) mouse.getXDouble(), (float) mouse.getYDouble()));
+      int color = hover ? TEXT_COLOR : isSelected ? COLOR_POSITION : COLOR_OTHER_PANEL;
+      canvas.submitRelativeOutlineRect(hud.screenX(other) - 1.0F, hud.screenY(other) - 1.0F,
+          hud.screenWidth(other) + 2.0F, hud.screenHeight(other) + 2.0F, 1.0F, color, color);
     }
     float screenWidth = window().getScaledWidth();
     float screenHeight = window().getScaledHeight();
 
     // Die Tafel weicht dem HUD aus: liegt das HUD rechts, kommt die Tafel nach links
-    if (!this.draggingHud && hud.wasRenderedRecently()) {
-      this.panelLeft = hud.screenX() + hud.screenWidth() / 2.0F > screenWidth / 2.0F;
+    if (!this.draggingHud && hud.wasRenderedRecently(selected)) {
+      this.panelLeft = hud.screenX(selected) + hud.screenWidth(selected) / 2.0F
+          > screenWidth / 2.0F;
     }
     float savedX = this.addon.configuration().hudEditorPanelX().get();
     if (savedX >= 0.0F) {
@@ -444,12 +523,22 @@ public class HudEditorActivity extends Activity {
     float x = (float) mouse.getXDouble();
     float y = (float) mouse.getYDouble();
 
+    this.editingName = this.editingName && this.isInsidePanel(x, y);
     if (!this.isInsidePanel(x, y)) {
       LagerHud hud = this.addon.hud();
-      if (hud.contains(x, y)) {
+      List<HudPanel> panels = this.addon.lager().hudPanels();
+      // Die gewählte Tafel hat Vorrang, dann die oberste (zuletzt gezeichnete)
+      HudPanel hit = hud.contains(this.panel(), x, y) ? this.panel() : null;
+      for (int i = panels.size() - 1; hit == null && i >= 0; i--) {
+        if (hud.contains(panels.get(i), x, y)) {
+          hit = panels.get(i);
+        }
+      }
+      if (hit != null) {
+        this.panel = hit;
         this.draggingHud = true;
-        this.dragOffsetX = x - hud.screenX();
-        this.dragOffsetY = y - hud.screenY();
+        this.dragOffsetX = x - hud.screenX(hit);
+        this.dragOffsetY = y - hud.screenY(hit);
       }
       return true;
     }
@@ -496,6 +585,11 @@ public class HudEditorActivity extends Activity {
           switchRow.toggle();
         } else if (row instanceof ButtonPairRow buttons) {
           buttons.click(x, this.rowX(), this.rowWidth());
+        } else if (row instanceof PanelRow panelRow) {
+          panelRow.click(x, this.rowX(), this.rowWidth());
+        } else if (row instanceof NameRow) {
+          this.editingName = !this.editingName;
+          this.freshName = false;
         }
         break;
       }
@@ -519,7 +613,7 @@ public class HudEditorActivity extends Activity {
       return true;
     }
     if (this.draggingHud) {
-      this.addon.hud().moveTo(x - this.dragOffsetX, y - this.dragOffsetY);
+      this.addon.hud().moveTo(this.panel(), x - this.dragOffsetX, y - this.dragOffsetY);
       return true;
     }
     return super.mouseDragged(mouse, button, deltaX, deltaY);
@@ -544,6 +638,17 @@ public class HudEditorActivity extends Activity {
 
   @Override
   public boolean keyPressed(Key key, InputType type) {
+    if (this.editingName) {
+      if (key == Key.ESCAPE || key == Key.ENTER) {
+        this.editingName = false;
+      } else if (key == Key.BACK) {
+        String name = this.panel().getName();
+        if (name.length() > 1) {
+          this.panel().setName(name.substring(0, name.length() - 1));
+        }
+      }
+      return true;
+    }
     if (key == Key.ESCAPE || key == this.addon.configuration().hudEditorKey().get()) {
       this.close();
     }
@@ -552,8 +657,19 @@ public class HudEditorActivity extends Activity {
 
   @Override
   public boolean charTyped(Key key, char character) {
+    if (this.editingName && character >= ' ' && character != 127) {
+      String name = this.panel().getName();
+      if (name.length() < 24) {
+        // Ein frischer Name ("Tafel 2") wird beim ersten Tippen ersetzt
+        this.panel().setName(this.freshName ? String.valueOf(character) : name + character);
+        this.freshName = false;
+      }
+    }
     return true;
   }
+
+  /** Ist der Name noch der automatische ("Tafel 2")? Dann ersetzt Tippen ihn ganz. */
+  private boolean freshName;
 
   private boolean isInsidePanel(float x, float y) {
     return x >= this.panelX && x < this.panelX + PANEL_WIDTH
@@ -565,6 +681,7 @@ public class HudEditorActivity extends Activity {
   }
 
   private void save() {
+    this.addon.lager().panelsChanged();
     try {
       this.addon.saveConfiguration();
     } catch (ConfigurationSaveException exception) {
@@ -576,23 +693,8 @@ public class HudEditorActivity extends Activity {
 
   /** Setzt alle Werte dieses Editors zurück, auch die Position. */
   private void resetToDefaults() {
-    LagerConfig config = this.addon.configuration();
-    config.hudVisible().reset();
-    config.hudX().reset();
-    config.hudY().reset();
-    config.hudScale().reset();
-    config.hudOpacity().reset();
-    config.hudRounded().reset();
-    config.hudRadius().reset();
-    config.hudShowTitle().reset();
-    config.hudIcons().reset();
-    config.hudOnlyPinned().reset();
-    config.hudShowStacks().reset();
-    config.hudMaxLines().reset();
-    config.hudEditorPanelX().reset();
-    config.hudShowLow().reset();
-    config.hudLowColors().reset();
-    config.hudShowStorageName().reset();
+    this.panel().resetLook();
+    this.addon.configuration().hudEditorPanelX().reset();
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -679,6 +781,84 @@ public class HudEditorActivity extends Activity {
     }
   }
 
+  /** "◀  Erze (2/3)  ▶": wählt die Tafel, die eingestellt wird. */
+  private final class PanelRow extends Row {
+
+    private static final float ARROW_WIDTH = 16.0F;
+
+    void click(float mouseX, float x, float width) {
+      if (mouseX < x + ARROW_WIDTH) {
+        HudEditorActivity.this.selectPanel(-1);
+      } else if (mouseX >= x + width - ARROW_WIDTH) {
+        HudEditorActivity.this.selectPanel(1);
+      }
+    }
+
+    @Override
+    float height() {
+      return BUTTON_PAIR_HEIGHT;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      List<HudPanel> panels = HudEditorActivity.this.addon.lager().hudPanels();
+      HudPanel current = HudEditorActivity.this.panel();
+      float height = BUTTON_PAIR_HEIGHT - 2.0F;
+      canvas.submitRelativeRoundedRect(x, y, ARROW_WIDTH, height, RESET_BACKGROUND, BUTTON_SHAPE);
+      canvas.submitRelativeRoundedRect(x + width - ARROW_WIDTH, y, ARROW_WIDTH, height,
+          RESET_BACKGROUND, BUTTON_SHAPE);
+      float textY = y + (height - canvas.getLineHeight()) / 2.0F + 1.0F;
+      canvas.submitText("◀", x + (ARROW_WIDTH - canvas.getTextWidth("◀")) / 2.0F, textY,
+          TEXT_COLOR, TextRenderingOptions.SHADOW);
+      canvas.submitText("▶", x + width - ARROW_WIDTH
+          + (ARROW_WIDTH - canvas.getTextWidth("▶")) / 2.0F, textY, TEXT_COLOR,
+          TextRenderingOptions.SHADOW);
+      String label = I18n.translate("lagermod.editor.panelOf", current.getName(),
+          String.valueOf(panels.indexOf(current) + 1), String.valueOf(panels.size()));
+      float maxWidth = width - ARROW_WIDTH * 2.0F - 6.0F;
+      while (canvas.getTextWidth(label) > maxWidth && label.length() > 4) {
+        label = label.substring(0, label.length() - 2) + "…";
+      }
+      canvas.submitText(label, x + (width - canvas.getTextWidth(label)) / 2.0F, textY,
+          COLOR_POSITION, TextRenderingOptions.SHADOW);
+    }
+  }
+
+  /** Name der Tafel. Anklicken und tippen ändert ihn, Enter beendet. */
+  private final class NameRow extends Row {
+
+    @Override
+    float height() {
+      return BUTTON_PAIR_HEIGHT;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      boolean editing = HudEditorActivity.this.editingName;
+      float height = BUTTON_PAIR_HEIGHT - 2.0F;
+      String label = I18n.translate("lagermod.editor.panelName") + ":";
+      float textY = y + (height - canvas.getLineHeight()) / 2.0F + 1.0F;
+      canvas.submitText(label, x, textY, TEXT_COLOR, TextRenderingOptions.SHADOW);
+      float boxX = x + canvas.getTextWidth(label) + 6.0F;
+      float boxWidth = x + width - boxX;
+      canvas.submitRelativeRoundedRect(boxX, y, boxWidth, height,
+          editing ? 0xFF3A3648 : RESET_BACKGROUND, BUTTON_SHAPE);
+      String name = HudEditorActivity.this.panel().getName();
+      boolean blink = editing && (System.currentTimeMillis() / 500L) % 2L == 0L;
+      String shown = name + (blink ? "_" : "");
+      while (canvas.getTextWidth(shown) > boxWidth - 8.0F && shown.length() > 2) {
+        shown = shown.substring(1);
+      }
+      canvas.submitText(shown, boxX + 4.0F, textY, editing ? TEXT_COLOR : VALUE_COLOR,
+          TextRenderingOptions.SHADOW);
+      if (!editing) {
+        String hint = "✎";
+        canvas.submitText(hint, boxX + boxWidth - canvas.getTextWidth(hint) - 4.0F, textY,
+            SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
+      }
+    }
+  }
+
   /** Zeigt die eingestellten Tasten (ändern in den Addon-Einstellungen). */
   private static final class KeysRow extends Row {
 
@@ -747,14 +927,20 @@ public class HudEditorActivity extends Activity {
 
     private static final float GAP = 4.0F;
 
-    private final Component leftLabel;
-    private final Component rightLabel;
+    private final Supplier<Component> leftLabel;
+    private final Supplier<Component> rightLabel;
     private final Runnable leftAction;
     private final Runnable rightAction;
 
     ButtonPairRow(String leftKey, String rightKey, Runnable leftAction, Runnable rightAction) {
-      this.leftLabel = Component.translatable("lagermod.editor." + leftKey);
-      this.rightLabel = Component.translatable("lagermod.editor." + rightKey);
+      this(() -> Component.translatable("lagermod.editor." + leftKey),
+          () -> Component.translatable("lagermod.editor." + rightKey), leftAction, rightAction);
+    }
+
+    ButtonPairRow(Supplier<Component> leftLabel, Supplier<Component> rightLabel,
+        Runnable leftAction, Runnable rightAction) {
+      this.leftLabel = leftLabel;
+      this.rightLabel = rightLabel;
       this.leftAction = leftAction;
       this.rightAction = rightAction;
     }
@@ -777,8 +963,8 @@ public class HudEditorActivity extends Activity {
     void render(ScreenCanvas canvas, float x, float y, float width) {
       float half = (width - GAP) / 2.0F;
       float buttonHeight = BUTTON_PAIR_HEIGHT - 2.0F;
-      this.button(canvas, this.leftLabel, x, y, half, buttonHeight);
-      this.button(canvas, this.rightLabel, x + half + GAP, y, half, buttonHeight);
+      this.button(canvas, this.leftLabel.get(), x, y, half, buttonHeight);
+      this.button(canvas, this.rightLabel.get(), x + half + GAP, y, half, buttonHeight);
     }
 
     private void button(ScreenCanvas canvas, Component label, float x, float y, float width,

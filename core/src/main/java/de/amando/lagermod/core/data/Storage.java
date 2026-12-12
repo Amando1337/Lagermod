@@ -18,6 +18,8 @@ public class Storage {
   private List<String> pinned = new ArrayList<>();
   /** Mindestbestand pro Item (Summen-Schlüssel → Anzahl). */
   private Map<String, Integer> minimums = new LinkedHashMap<>();
+  /** Markierte Items der weiteren HUD-Tafeln (Tafel-ID → Summen-Schlüssel). */
+  private Map<String, List<String>> panelPins = new LinkedHashMap<>();
 
   public Storage() {
   }
@@ -45,6 +47,10 @@ public class Storage {
       this.minimums = new LinkedHashMap<>();
     }
     this.minimums.values().removeIf(value -> value == null || value <= 0);
+    if (this.panelPins == null) {
+      this.panelPins = new LinkedHashMap<>();
+    }
+    this.panelPins.values().removeIf(list -> list == null);
     for (StorageChest chest : this.chests) {
       chest.repair();
     }
@@ -93,6 +99,31 @@ public class Storage {
 
   public List<String> getPinned() {
     return this.pinned;
+  }
+
+  /** Markierte Items einer HUD-Tafel. Die erste Tafel nutzt {@link #getPinned()}. */
+  public List<String> pinsFor(String panelId) {
+    if (panelId == null || HudPanel.MAIN_ID.equals(panelId)) {
+      return this.pinned;
+    }
+    return this.panelPins.computeIfAbsent(panelId, id -> new ArrayList<>());
+  }
+
+  /** Ist das Item auf irgendeiner Tafel markiert? */
+  public boolean isPinnedAnywhere(String key) {
+    if (this.pinned.contains(key)) {
+      return true;
+    }
+    for (List<String> pins : this.panelPins.values()) {
+      if (pins.contains(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public void removePanelPins(String panelId) {
+    this.panelPins.remove(panelId);
   }
 
   public Map<String, Integer> getMinimums() {

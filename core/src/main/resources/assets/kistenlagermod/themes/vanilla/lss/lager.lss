@@ -542,3 +542,148 @@
 .lager-feedback-error {
     text-color: #E11D48;
 }
+
+/* ===== 2.4: Listen-Leiste, Kategorien, Sortierung ===== */
+.lager-list-bar {
+    width: 100%;
+    height: 14;
+    layout: spread;
+    space-between-entries: 6;
+}
+
+.lager-list-bar-title {
+    width: fit-content;
+    height: 14;
+    text-color: #B4B4C4;
+    font-size: 0.8;
+    text-alignment-y: center;
+    shadow: false;
+}
+
+.lager-list-bar-controls {
+    width: fit-content;
+    height: 14;
+    layout: stack;
+    space-between-entries: 3;
+}
+
+.lager-chip,
+.lager-chip-active,
+.lager-chip-sort {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: fit-content;
+    height: 14;
+    box-sizing: border-box;
+    border-radius: 4;
+    padding: 0 6;
+    font-size: 0.7;
+    background-color: rgba(34, 28, 48, 0.55);
+    text-color: #B4B4C4;
+}
+
+.lager-chip:hover,
+.lager-chip-sort:hover {
+    background-color: #3A3648;
+}
+
+.lager-chip-active {
+    background-color: rgba(34, 197, 94, 0.25);
+    text-color: #22C55E;
+}
+
+.lager-chip-sort {
+    background-color: rgba(168, 85, 247, 0.2);
+    text-color: #E0E0EA;
+}
+
+.lager-hint-warn,
+.lager-hint-info {
+    width: 100%;
+    height: 11;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-hint-warn {
+    text-color: #EAB308;
+}
+
+.lager-hint-info {
+    text-color: #22D3EE;
+}
+
+.lager-btn-guide {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: fit-content;
+    height: 18;
+    box-sizing: border-box;
+    border-radius: 4;
+    padding: 0 8;
+    font-size: 0.8;
+    background-color: rgba(34, 211, 238, 0.2);
+    text-color: #22D3EE;
+}
+
+.lager-btn-guide:hover {
+    background-color: rgba(34, 211, 238, 0.35);
+}
+
+.lager-place-amount-up,
+.lager-place-amount-down {
+    right: 6;
+    top: 50%;
+    alignment-x: right;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-place-amount-up {
+    text-color: #22C55E;
+}
+
+.lager-place-amount-down {
+    text-color: #E11D48;
+}
+
+/* Kisten-Karte mit bekannten Slots: Platz oben rechts, Alter unten rechts */
+.lager-card-slots,
+.lager-card-slots-warn,
+.lager-card-slots-full {
+    right: 8;
+    top: 6;
+    alignment-x: right;
+    width: fit-content;
+    height: fit-content;
+    font-size: 0.75;
+    text-color: #22C55E;
+    shadow: false;
+}
+
+.lager-card-slots-warn {
+    text-color: #EAB308;
+}
+
+.lager-card-slots-full {
+    text-color: #E11D48;
+}
+
+.lager-card-age-bottom,
+.lager-card-age-old-bottom {
+    right: 8;
+    bottom: 5;
+    alignment-x: right;
+    width: fit-content;
+    height: fit-content;
+    font-size: 0.7;
+    text-color: #B4B4C4;
+    shadow: false;
+}
+
+.lager-card-age-old-bottom {
+    text-color: #EAB308;
+}

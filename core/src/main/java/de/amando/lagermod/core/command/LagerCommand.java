@@ -5,15 +5,11 @@ import de.amando.lagermod.core.data.ItemSummary;
 import de.amando.lagermod.core.data.StackFormat;
 import de.amando.lagermod.core.data.StockRow;
 import de.amando.lagermod.core.data.StorageChest;
-import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.Labels;
 import java.util.List;
-import java.util.Objects;
 import net.labymod.api.client.chat.command.Command;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.component.format.TextColor;
-import net.labymod.api.client.entity.player.ClientPlayer;
-import net.labymod.api.util.math.position.Position;
 
 /**
  * {@code /lager} öffnet das Lagerfenster, {@code /lager <item>} zeigt im Chat, wo es liegt, und
@@ -89,16 +85,8 @@ public class LagerCommand extends Command {
     }
   }
 
-  /** Entfernung zur Kiste, oder MAX_VALUE, wenn sie keine Position hat oder woanders liegt. */
   private double distanceTo(StorageChest chest) {
-    ClientPlayer player = this.addon.labyAPI().minecraft().getClientPlayer();
-    if (player == null || chest.getLocation() == null
-        || !Objects.equals(chest.getLocation().getServer(), ScanController.currentServer())
-        || !Objects.equals(chest.getLocation().getWorld(), ScanController.currentWorld())) {
-      return Double.MAX_VALUE;
-    }
-    Position position = player.position();
-    return chest.getLocation().distanceTo(position.getX(), position.getY(), position.getZ());
+    return this.addon.marker().distanceTo(chest);
   }
 
   private void print(Component message) {

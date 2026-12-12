@@ -3,6 +3,7 @@ package de.amando.lagermod.core.ui;
 import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.data.ChangeResult;
 import de.amando.lagermod.core.data.ChestPosition;
+import de.amando.lagermod.core.data.HudPanel;
 import de.amando.lagermod.core.data.ItemSummary;
 import de.amando.lagermod.core.data.LagerService;
 import de.amando.lagermod.core.data.StackFormat;
@@ -12,8 +13,10 @@ import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.data.StoredItem;
 import net.labymod.api.client.world.item.ItemStack;
 import de.amando.lagermod.core.item.ItemNames;
+import de.amando.lagermod.core.marker.MarkerController;
 import de.amando.lagermod.core.scan.ScanSession;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +41,7 @@ import net.labymod.api.client.gui.screen.widget.widgets.minecraft.ItemStackWidge
 import net.labymod.api.event.Priority;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.client.input.KeyEvent;
+import net.labymod.api.util.I18n;
 
 /**
  * Das Lagerfenster im Stil von OPSUCHT Chat. Reiter: Items, Kisten, Wird knapp, Lager.
@@ -65,6 +69,24 @@ public class LagerScreen extends SimpleActivity {
     }
   }
 
+  /** Sortierung der Listen. "Platz" gibt es nur bei Kisten. */
+  private enum Sort {
+    NAME("lagermod.sort.name"),
+    AMOUNT("lagermod.sort.amount"),
+    CHECKED("lagermod.sort.checked"),
+    SPACE("lagermod.sort.space");
+
+    private final String key;
+
+    Sort(String key) {
+      this.key = key;
+    }
+  }
+
+  // Bleibt erhalten, solange das Spiel läuft
+  private static Sort sort = Sort.NAME;
+  private static String categoryFilter;
+
   private final LagerAddon addon;
   private ScanSession scan;
   /** Aus einer Kiste heraus geöffnet: beim Schließen zurück ins Spiel, nicht in die Kiste. */
@@ -79,6 +101,7 @@ public class LagerScreen extends SimpleActivity {
   private String keptRow = "";
   private String keptChest = "";
   private String keptName = "";
+  private String keptCategory = "";
   private int positionIndex;
   private String selectedKey;
   private String selectedChestId;
@@ -92,6 +115,7 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget rowInput;
   private TextFieldWidget chestInput;
   private TextFieldWidget nameInput;
+  private TextFieldWidget categoryInput;
   private ButtonWidget positionButton;
   private VerticalListWidget<Widget> list;
   private ScrollWidget scrollWidget;
@@ -108,7 +132,15 @@ public class LagerScreen extends SimpleActivity {
       this.keptRow = scan.known().getRow();
       this.keptChest = scan.known().getNumber();
       this.keptName = scan.known().getName() == null ? "" : scan.known().getName();
+      this.keptCategory = scan.known().getCategory() == null ? "" : scan.known().getCategory();
       this.setPositionIndex(scan.known().getPosition());
+    } else if (scan != null) {
+      // Neue Kiste: nächste Nummer in der zuletzt benutzten Reihe vorschlagen
+      String[] next = addon.lager().suggestNextChest();
+      if (next != null) {
+        this.keptRow = next[0];
+        this.keptChest = next[1];
+      }
     }
   }
 
@@ -123,6 +155,7 @@ public class LagerScreen extends SimpleActivity {
   @Override
   public void initialize(Parent parent) {
     super.initialize(parent);
+    this.categoryInput = null;
 
     FlexibleContentWidget root = new FlexibleContentWidget();
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
@@ -249,11 +282,11 @@ public class LagerScreen extends SimpleActivity {
       root.addContent(selection);
     }
     this.addFeedback(root);
+    if (this.tab == Tab.CHESTS) {
+      this.addStaleHint(root);
+    }
 
-    ComponentWidget listTitle = ComponentWidget.component(Component.translatable(
-        this.tab == Tab.ITEMS ? "lagermod.section.stock" : "lagermod.section.chests"));
-    listTitle.addId("lager-section-title");
-    root.addContent(listTitle);
+    root.addContent(this.buildListBar());
 
     this.list = new VerticalListWidget<>();
     this.list.addId("lager-list");
@@ -261,6 +294,84 @@ public class LagerScreen extends SimpleActivity {
     this.scrollWidget = new ScrollWidget(this.list);
     this.scrollWidget.addId("lager-scroll");
     root.addFlexibleContent(this.scrollWidget);
+  }
+
+  /** Über der Liste: Titel links, rechts Kategorien als Filter und die Sortierung. */
+  private HorizontalListWidget buildListBar() {
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
+
+    ComponentWidget listTitle = ComponentWidget.component(Component.translatable(
+        this.tab == Tab.ITEMS ? "lagermod.section.stock" : "lagermod.section.chests"));
+    listTitle.addId("lager-list-bar-title");
+    bar.addEntry(listTitle);
+
+    HorizontalListWidget controls = new HorizontalListWidget();
+    controls.addId("lager-list-bar-controls");
+    List<String> categories = this.lager().categories();
+    if (categoryFilter != null && categories.stream()
+        .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
+      categoryFilter = null;
+    }
+    if (!categories.isEmpty()) {
+      controls.addEntry(this.chip(Component.translatable("lagermod.category.all"),
+          categoryFilter == null, null));
+      int shown = 0;
+      for (String category : categories) {
+        if (shown++ >= 6) {
+          break;
+        }
+        controls.addEntry(this.chip(Component.text(category),
+            category.equalsIgnoreCase(categoryFilter), category));
+      }
+    }
+    if (this.tab == Tab.ITEMS && sort == Sort.SPACE) {
+      sort = Sort.NAME;
+    }
+    ButtonWidget sortButton = ButtonWidget.component(Component.translatable("lagermod.sort.label",
+        Component.translatable(sort.key)), () -> {
+          this.keepForm();
+          Sort[] values = Sort.values();
+          Sort next = values[(sort.ordinal() + 1) % values.length];
+          if (this.tab == Tab.ITEMS && next == Sort.SPACE) {
+            next = Sort.NAME;
+          }
+          sort = next;
+          this.reload();
+        });
+    sortButton.addId("lager-chip-sort");
+    controls.addEntry(sortButton);
+    bar.addEntry(controls);
+    return bar;
+  }
+
+  private ButtonWidget chip(Component label, boolean active, String category) {
+    ButtonWidget chip = ButtonWidget.component(label, () -> {
+      this.keepForm();
+      categoryFilter = category;
+      this.clearSelection();
+      this.reload();
+    });
+    chip.addId(active ? "lager-chip-active" : "lager-chip");
+    return chip;
+  }
+
+  /** Hinweis, wenn Kisten lange nicht gescannt wurden. */
+  private void addStaleHint(FlexibleContentWidget root) {
+    if (!this.addon.configuration().staleReminder().get()) {
+      return;
+    }
+    int days = Math.max(1, this.addon.configuration().staleDays().get());
+    int stale = this.lager().staleChests(days).size();
+    if (stale == 0) {
+      return;
+    }
+    ComponentWidget hint = ComponentWidget.component(stale == 1
+        ? Component.translatable("lagermod.stale.one", Component.text(days))
+        : Component.translatable("lagermod.stale.many", Component.text(stale),
+            Component.text(days)));
+    hint.addId("lager-hint-warn");
+    root.addContent(hint);
   }
 
   private FlexibleContentWidget buildForm() {
@@ -315,14 +426,22 @@ public class LagerScreen extends SimpleActivity {
           Component.text(StackFormat.stacks(summary.total())),
           Component.text(StackFormat.chests(summary.total())));
 
-      ButtonWidget pin = ButtonWidget.component(Component.translatable(
-          summary.pinned() ? "lagermod.btn.unpin" : "lagermod.btn.pin"), () -> {
-            this.keepForm();
-            this.lager().togglePinned(summary.key());
-            this.reload();
-          });
-      pin.addId(summary.pinned() ? "lager-btn-active" : "lager-btn-small");
-      topButtons.add(pin);
+      topButtons.add(this.guideButton(summary.places(), summary.label()));
+
+      List<HudPanel> panels = this.lager().hudPanels();
+      for (HudPanel panel : panels) {
+        boolean pinned = this.lager().isPinned(panel.getId(), summary.key());
+        Component label = panels.size() <= 1
+            ? Component.translatable(pinned ? "lagermod.btn.unpin" : "lagermod.btn.pin")
+            : Component.text((pinned ? "★ " : "☆ ") + panel.getName());
+        ButtonWidget pin = ButtonWidget.component(label, () -> {
+          this.keepForm();
+          this.lager().togglePinned(panel.getId(), summary.key());
+          this.reload();
+        });
+        pin.addId(pinned ? "lager-btn-active" : "lager-btn-small");
+        topButtons.add(pin);
+      }
 
       ButtonWidget minimum = ButtonWidget.component(summary.minimum() > 0
           ? Component.translatable("lagermod.btn.minimum_set",
@@ -356,6 +475,13 @@ public class LagerScreen extends SimpleActivity {
       headline = Component.translatable("lagermod.selection.chest", chestLabel(chest),
           Component.text(chest.getItems().size()),
           Component.text(StackFormat.number(chest.totalAmount())));
+      if (chest.freeSlots() >= 0) {
+        headline = Component.empty().append(headline).append(Component.translatable(
+            "lagermod.selection.slots", Component.text(chest.freeSlots()),
+            Component.text(chest.getSlots())));
+      }
+      topButtons.add(this.guideButton(places, chest.getName() == null
+          ? I18n.translate("lagermod.guide.chest") : chest.getName()));
 
       String token = "chest:" + chest.getId();
       ButtonWidget delete = ButtonWidget.component(Component.translatable(
@@ -399,7 +525,56 @@ public class LagerScreen extends SimpleActivity {
     if (selectedPlace != null) {
       panel.addContent(this.buildPlaceActions(selectedPlace));
     }
+    if (this.tab == Tab.CHESTS && this.selectedChestId != null) {
+      StorageChest chest = this.lager().activeStorage().findChestById(this.selectedChestId);
+      if (chest != null) {
+        panel.addContent(this.buildCategoryRow(chest));
+      }
+    }
     return panel;
+  }
+
+  /** Kategorie der gewählten Kiste ändern, z. B. "Erze" oder "Farm". */
+  private HorizontalListWidget buildCategoryRow(StorageChest chest) {
+    this.categoryInput = this.field("lagermod.placeholder.category", "lager-field",
+        this.keptCategory);
+    ButtonWidget save = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.save_category"), () -> {
+          this.keepForm();
+          this.lager().setCategory(chest, this.keptCategory);
+          this.say(this.keptCategory.isBlank()
+              ? Component.translatable("lagermod.feedback.category_cleared")
+              : Component.translatable("lagermod.feedback.category_saved",
+                  Component.text(this.keptCategory)), false);
+          this.reload();
+        });
+    save.addId("lager-btn-small");
+    return this.row("lager-form-row", this.column(this.categoryInput), save);
+  }
+
+  /** Knopf "Hinführen": startet den Wegweiser zur nächsten dieser Kisten und schließt das Fenster. */
+  private ButtonWidget guideButton(List<StockRow> places, String label) {
+    ButtonWidget guide = ButtonWidget.component(Component.translatable("lagermod.btn.guide"),
+        () -> {
+          this.keepForm();
+          List<StorageChest> chests = new ArrayList<>();
+          for (StockRow place : places) {
+            chests.add(place.chest());
+          }
+          MarkerController.StartResult result = this.addon.marker().startNearest(chests, label);
+          if (result == MarkerController.StartResult.STARTED) {
+            this.closeLagerUi();
+            return;
+          }
+          this.say(Component.translatable(switch (result) {
+            case DISABLED -> "lagermod.guide.disabled";
+            case OTHER_WORLD -> "lagermod.guide.other_world";
+            default -> "lagermod.guide.no_position";
+          }), true);
+          this.reload();
+        });
+    guide.addId("lager-btn-guide");
+    return guide;
   }
 
   private DivWidget buildPlaceRow(StockRow place) {
@@ -492,11 +667,28 @@ public class LagerScreen extends SimpleActivity {
     }
     List<Widget> cards = new ArrayList<>();
     if (this.tab == Tab.ITEMS) {
-      for (ItemSummary summary : this.lager().summaries(this.searchQuery)) {
+      List<ItemSummary> summaries = this.lager().summaries(this.searchQuery, categoryFilter);
+      switch (sort) {
+        case AMOUNT -> summaries.sort(Comparator.comparingInt(ItemSummary::total).reversed());
+        case CHECKED -> summaries.sort(Comparator.comparingLong(LagerScreen::oldestCheck));
+        default -> {
+          // Schon nach Name sortiert
+        }
+      }
+      for (ItemSummary summary : summaries) {
         cards.add(this.buildItemCard(summary));
       }
     } else {
-      for (StorageChest chest : this.lager().chests(this.searchQuery)) {
+      List<StorageChest> chests = this.lager().chests(this.searchQuery, categoryFilter);
+      switch (sort) {
+        case AMOUNT -> chests.sort(Comparator.comparingInt(StorageChest::totalAmount).reversed());
+        case CHECKED -> chests.sort(Comparator.comparingLong(StorageChest::getLastChecked));
+        case SPACE -> chests.sort(Comparator.comparingInt(StorageChest::freeSlots).reversed());
+        default -> {
+          // Schon nach Reihe und Nummer sortiert
+        }
+      }
+      for (StorageChest chest : chests) {
         cards.add(this.buildChestCard(chest));
       }
     }
@@ -607,21 +799,33 @@ public class LagerScreen extends SimpleActivity {
     detail.addId("lager-card-detail");
 
     long age = chest.ageDays();
+    int staleDays = Math.max(1, this.addon.configuration().staleDays().get());
+    boolean slotsKnown = chest.freeSlots() >= 0;
     ComponentWidget amount = ComponentWidget.component(age == 0
         ? Component.translatable("lagermod.card.checked_today")
         : Component.translatable("lagermod.card.checked_days", Component.text(age)));
-    amount.addId(age > 7 ? "lager-card-age-old" : "lager-card-age");
+    amount.addId((age >= staleDays ? "lager-card-age-old" : "lager-card-age")
+        + (slotsKnown ? "-bottom" : ""));
 
     card.addChild(icon);
     card.addChild(name);
     card.addChild(detail);
     card.addChild(amount);
+    if (slotsKnown) {
+      ComponentWidget slots = ComponentWidget.component(chest.isFull()
+          ? Component.translatable("lagermod.card.full")
+          : Component.translatable("lagermod.card.free", Component.text(chest.freeSlots())));
+      slots.addId(chest.isFull() ? "lager-card-slots-full"
+          : chest.isNearlyFull() ? "lager-card-slots-warn" : "lager-card-slots");
+      card.addChild(slots);
+    }
     card.setPressable(() -> {
       this.keepForm();
       boolean wasSelected = chest.getId().equals(this.selectedChestId);
       this.clearSelection();
       if (!wasSelected) {
         this.selectedChestId = chest.getId();
+        this.keptCategory = chest.getCategory() == null ? "" : chest.getCategory();
         this.keptRow = chest.getRow();
         this.keptChest = chest.getNumber();
         this.setPositionIndex(chest.getPosition());
@@ -635,10 +839,25 @@ public class LagerScreen extends SimpleActivity {
 
   private void buildLowView(FlexibleContentWidget root) {
     this.addFeedback(root);
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
     ComponentWidget title = ComponentWidget.component(Component.translatable(
         "lagermod.section.low"));
-    title.addId("lager-section-title");
-    root.addContent(title);
+    title.addId("lager-list-bar-title");
+    bar.addEntry(title);
+    ButtonWidget copy = ButtonWidget.component(Component.translatable("lagermod.btn.copy_missing"),
+        () -> {
+          if (this.lager().lowStock().isEmpty()) {
+            this.say(Component.translatable("lagermod.feedback.nothing_missing"), true);
+          } else {
+            this.addon.labyAPI().minecraft().setClipboard(this.lager().missingListText());
+            this.say(Component.translatable("lagermod.feedback.missing_copied"), false);
+          }
+          this.reload();
+        });
+    copy.addId("lager-chip-sort");
+    bar.addEntry(copy);
+    root.addContent(bar);
 
     this.list = null;
     VerticalListWidget<Widget> lowList = new VerticalListWidget<>();
@@ -822,9 +1041,12 @@ public class LagerScreen extends SimpleActivity {
     this.positionButton = ButtonWidget.component(this.positionLabel(), this::cyclePosition);
     this.positionButton.addId("lager-btn-position");
     this.nameInput = this.field("lagermod.placeholder.chest_name", "lager-field", this.keptName);
+    this.categoryInput = this.field("lagermod.placeholder.category", "lager-field",
+        this.keptCategory);
     form.addContent(this.row("lager-form-row", this.column(this.rowInput),
         this.column(this.chestInput), this.column(this.positionButton)));
-    form.addContent(this.row("lager-form-row", this.column(this.nameInput)));
+    form.addContent(this.row("lager-form-row", this.column(this.nameInput),
+        this.column(this.categoryInput)));
 
     ButtonWidget save = ButtonWidget.component(Component.translatable("lagermod.btn.save_scan"),
         this::saveScan);
@@ -836,30 +1058,74 @@ public class LagerScreen extends SimpleActivity {
     root.addContent(form);
     this.addFeedback(root);
 
-    ComponentWidget listTitle = ComponentWidget.component(Component.translatable(
+    Component contentsTitle = Component.translatable(
         "lagermod.scan.contents", Component.text(session.items().size()),
-        Component.text(StackFormat.number(session.totalAmount()))));
+        Component.text(StackFormat.number(session.totalAmount())));
+    if (session.slots() > 0) {
+      contentsTitle = Component.empty().append(contentsTitle).append(Component.translatable(
+          "lagermod.scan.slots", Component.text(session.slots() - session.usedSlots()),
+          Component.text(session.slots())));
+    }
+    ComponentWidget listTitle = ComponentWidget.component(contentsTitle);
     listTitle.addId("lager-section-title");
     root.addContent(listTitle);
 
+    // Vergleich mit dem gespeicherten Stand dieser Kiste
+    Map<String, Integer> before = session.known() == null ? null
+        : LagerService.amountsByKey(session.known());
+    if (before != null) {
+      String changes = this.diffText(session, before, 6);
+      ComponentWidget diff = ComponentWidget.component(changes.isEmpty()
+          ? Component.translatable("lagermod.scan.no_changes")
+          : Component.translatable("lagermod.scan.changes", Component.text(changes)));
+      diff.addId(changes.isEmpty() ? "lager-section-title" : "lager-hint-info");
+      root.addContent(diff);
+    }
+
     VerticalListWidget<Widget> contents = new VerticalListWidget<>();
     contents.addId("lager-list");
+    Map<String, Integer> remaining = before == null ? new LinkedHashMap<>()
+        : new LinkedHashMap<>(before);
     for (ScanSession.ScannedStack stack : session.items()) {
+      String key = LagerService.scanKey(stack.itemId(), stack.name(), stack.custom());
+      Integer old = remaining.remove(key);
+      int change = before == null ? 0 : stack.amount() - (old == null ? 0 : old);
       DivWidget row = new DivWidget();
       row.addId("lager-place");
       ItemStackWidget icon = new ItemStackWidget(stack.icon());
       icon.addId("lager-place-icon");
-      ComponentWidget label = ComponentWidget.text(stack.name());
+      ComponentWidget label = stack.inShulker() > 0
+          ? ComponentWidget.component(Component.translatable("lagermod.scan.in_shulker",
+              Component.text(stack.name()), Component.text(StackFormat.number(stack.inShulker()))))
+          : ComponentWidget.text(stack.name());
       label.addId("lager-place-label");
       ComponentWidget amount = ComponentWidget.text(StackFormat.number(stack.amount()) + "×  ("
-          + StackFormat.stacks(stack.amount()) + ")");
-      amount.addId("lager-place-amount");
+          + StackFormat.stacks(stack.amount()) + ")" + signed(change));
+      amount.addId(change > 0 ? "lager-place-amount-up"
+          : change < 0 ? "lager-place-amount-down" : "lager-place-amount");
       row.addChild(icon);
       row.addChild(label);
       row.addChild(amount);
       contents.addChild(row);
     }
-    if (session.items().isEmpty()) {
+    // Was vorher in der Kiste lag und jetzt fehlt
+    for (Map.Entry<String, Integer> gone : remaining.entrySet()) {
+      StoredItem item = this.findItemByKey(session.known(), gone.getKey());
+      DivWidget row = new DivWidget();
+      row.addId("lager-place");
+      ItemStackWidget icon = new ItemStackWidget(item == null
+          ? ItemNames.placeholder() : iconFor(item));
+      icon.addId("lager-place-icon");
+      ComponentWidget label = ComponentWidget.text(item == null ? gone.getKey() : item.getLabel());
+      label.addId("lager-place-label");
+      ComponentWidget amount = ComponentWidget.text("0×" + signed(-gone.getValue()));
+      amount.addId("lager-place-amount-down");
+      row.addChild(icon);
+      row.addChild(label);
+      row.addChild(amount);
+      contents.addChild(row);
+    }
+    if (session.items().isEmpty() && remaining.isEmpty()) {
       DivWidget emptyPanel = new DivWidget();
       emptyPanel.addId("lager-empty-panel");
       ComponentWidget empty = ComponentWidget.component(Component.translatable(
@@ -889,21 +1155,85 @@ public class LagerScreen extends SimpleActivity {
               a.custom()));
     }
     StorageChest chest = session.known();
+    String changes = chest == null ? ""
+        : this.diffText(session, LagerService.amountsByKey(chest), 4);
     if (chest != null) {
       chest.moveTo(this.keptRow, this.keptChest, POSITIONS[this.positionIndex]);
     }
     chest = this.lager().applyScan(chest, session.location(), this.keptRow, this.keptChest,
-        POSITIONS[this.positionIndex], contents);
-    this.lager().updateChest(chest, this.keptName, chest.getCategory());
+        POSITIONS[this.positionIndex], contents, session.slots(), session.usedSlots());
+    this.lager().updateChest(chest, this.keptName, this.keptCategory);
 
     // Nach dem Speichern die normale Ansicht mit dieser Kiste zeigen
     this.scan = null;
     this.tab = Tab.CHESTS;
     this.clearSelection();
     this.selectedChestId = chest.getId();
-    this.say(Component.translatable("lagermod.feedback.scan_saved", chestLabel(chest),
-        Component.text(session.items().size())), false);
+    Component saved = Component.translatable("lagermod.feedback.scan_saved", chestLabel(chest),
+        Component.text(session.items().size()));
+    if (!changes.isEmpty()) {
+      saved = Component.empty().append(saved).append(Component.text(" · " + changes));
+    }
+    this.say(saved, false);
     this.reload();
+  }
+
+  /** Kurzer Text wie "Glas −64, Sand +128" mit höchstens so vielen Einträgen. */
+  private String diffText(ScanSession session, Map<String, Integer> before, int max) {
+    Map<String, Integer> remaining = new LinkedHashMap<>(before);
+    List<String> parts = new ArrayList<>();
+    int more = 0;
+    for (ScanSession.ScannedStack stack : session.items()) {
+      Integer old = remaining.remove(LagerService.scanKey(stack.itemId(), stack.name(),
+          stack.custom()));
+      int change = stack.amount() - (old == null ? 0 : old);
+      if (change != 0) {
+        if (parts.size() < max) {
+          parts.add(stack.name() + signed(change).replace("  ", " "));
+        } else {
+          more++;
+        }
+      }
+    }
+    for (Map.Entry<String, Integer> gone : remaining.entrySet()) {
+      if (parts.size() < max) {
+        StoredItem item = this.findItemByKey(session.known(), gone.getKey());
+        parts.add((item == null ? gone.getKey() : item.getLabel())
+            + signed(-gone.getValue()).replace("  ", " "));
+      } else {
+        more++;
+      }
+    }
+    String text = String.join(", ", parts);
+    return more > 0 ? text + " … (+" + more + ")" : text;
+  }
+
+  private StoredItem findItemByKey(StorageChest chest, String key) {
+    if (chest != null) {
+      for (StoredItem item : chest.getItems()) {
+        if (item.totalKey().equals(key)) {
+          return item;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** "  +64" oder "  −64", leer bei 0. */
+  private static String signed(int change) {
+    if (change == 0) {
+      return "";
+    }
+    return (change > 0 ? "  +" : "  −") + StackFormat.number(Math.abs(change));
+  }
+
+  /** Ältester Prüfzeitpunkt aller Kisten mit diesem Item. */
+  private static long oldestCheck(ItemSummary summary) {
+    long oldest = Long.MAX_VALUE;
+    for (StockRow place : summary.places()) {
+      oldest = Math.min(oldest, place.chest().getLastChecked());
+    }
+    return oldest;
   }
 
   // =====================================================================================
@@ -966,6 +1296,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptRow = textOf(this.rowInput, this.keptRow);
     this.keptChest = textOf(this.chestInput, this.keptChest);
     this.keptName = textOf(this.nameInput, this.keptName);
+    this.keptCategory = textOf(this.categoryInput, this.keptCategory);
   }
 
   private static String textOf(TextFieldWidget field, String fallback) {

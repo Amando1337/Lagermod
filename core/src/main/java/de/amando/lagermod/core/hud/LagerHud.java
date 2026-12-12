@@ -1,7 +1,7 @@
 package de.amando.lagermod.core.hud;
 
 import de.amando.lagermod.core.LagerAddon;
-import de.amando.lagermod.core.LagerConfig;
+import de.amando.lagermod.core.data.HudPanel;
 import de.amando.lagermod.core.data.ItemSummary;
 import de.amando.lagermod.core.data.StackFormat;
 import de.amando.lagermod.core.data.StoredItem;
@@ -49,18 +49,10 @@ public class LagerHud {
   private static final int WARN = 0xFFEAB308;
   private static final int HINT = 0xFFB4B4C4;
 
-  private static final Component TITLE = Component.translatable("lagermod.hud.title")
-      .decorate(TextDecoration.BOLD);
-
   private final LagerAddon addon;
   private final Map<Integer, RoundedData> shapes = new HashMap<>();
-
-  // Lage im letzten Bild, in skalierten Bildschirm-Pixeln (für den Editor)
-  private float screenX;
-  private float screenY;
-  private float screenWidth;
-  private float screenHeight;
-  private long lastRenderMillis;
+  /** Lage jeder Tafel im letzten Bild, in skalierten Bildschirm-Pixeln (für den Editor). */
+  private final Map<String, Bounds> bounds = new HashMap<>();
 
   public LagerHud(LagerAddon addon) {
     this.addon = addon;
@@ -71,12 +63,15 @@ public class LagerHud {
     if (event.phase() != Phase.POST || event.isGuiHidden() || this.addon.isHudEditorOpen()) {
       return;
     }
-    LagerConfig config = this.addon.configuration();
-    if (!config.enabled().get() || !config.hudVisible().get() || this.addon.lager() == null
+    if (!this.addon.configuration().enabled().get() || this.addon.lager() == null
         || !this.addon.labyAPI().minecraft().isIngame()) {
       return;
     }
-    this.render(event.context(), false);
+    for (HudPanel panel : this.addon.lager().hudPanels()) {
+      if (panel.isVisible()) {
+        this.render(event.context(), panel, false);
+      }
+    }
   }
 
   /**
@@ -84,15 +79,14 @@ public class LagerHud {
    *
    * @param preview im Editor: auch ohne Items sichtbar und auch wenn es ausgeblendet ist
    */
-  public void render(ScreenContext context, boolean preview) {
-    LagerConfig config = this.addon.configuration();
+  public void render(ScreenContext context, HudPanel config, boolean preview) {
     List<Line> lines = this.lines(config, preview);
     if (lines.isEmpty()) {
       return;
     }
     ScreenCanvas canvas = context.canvas();
-    boolean icons = config.hudIcons().get();
-    boolean title = config.hudShowTitle().get();
+    boolean icons = config.isIcons();
+    boolean title = config.isShowTitle();
     float rowHeight = icons ? ICON_ROW : TEXT_ROW;
 
     Component titleText = this.title(config);
@@ -106,18 +100,15 @@ public class LagerHud {
     float width = PADDING * 2.0F + labelWidth + (valueWidth > 0 ? VALUE_GAP + valueWidth : 0);
     float height = PADDING * 2.0F + (title ? TITLE_HEIGHT : 0.0F) + lines.size() * rowHeight;
 
-    float scale = Math.max(0.5F, Math.min(2.0F, config.hudScale().get() / 100.0F));
+    float scale = Math.max(0.5F, Math.min(2.0F, config.getScale() / 100.0F));
     Window window = Laby.labyAPI().minecraft().minecraftWindow();
     float rangeX = Math.max(0.0F, window.getScaledWidth() - width * scale);
     float rangeY = Math.max(0.0F, window.getScaledHeight() - height * scale);
-    float x = clamp01(config.hudX().get()) * rangeX;
-    float y = clamp01(config.hudY().get()) * rangeY;
+    float x = clamp01(config.getX()) * rangeX;
+    float y = clamp01(config.getY()) * rangeY;
 
-    this.screenX = x;
-    this.screenY = y;
-    this.screenWidth = width * scale;
-    this.screenHeight = height * scale;
-    this.lastRenderMillis = System.currentTimeMillis();
+    this.bounds.put(config.getId(), new Bounds(x, y, width * scale, height * scale,
+        System.currentTimeMillis()));
 
     Stack stack = context.stack();
     stack.push();
@@ -125,12 +116,12 @@ public class LagerHud {
       stack.translate(x, y, 0.0F);
       stack.scale(scale, scale, 1.0F);
 
-      int alpha = Math.round(Math.max(0, Math.min(100, config.hudOpacity().get())) * 2.55F);
+      int alpha = Math.round(Math.max(0, Math.min(100, config.getOpacity())) * 2.55F);
       if (alpha > 0) {
         int color = (alpha << 24) | PANEL_RGB;
-        if (config.hudRounded().get()) {
+        if (config.isRounded()) {
           canvas.submitRelativeRoundedRect(0.0F, 0.0F, width, height, color,
-              this.shape(config.hudRadius().get()));
+              this.shape(config.getRadius()));
         } else {
           canvas.submitRelativeRect(0.0F, 0.0F, width, height, color);
         }
@@ -164,22 +155,23 @@ public class LagerHud {
     }
   }
 
-  private Component title(LagerConfig config) {
-    if (!config.hudShowStorageName().get() || this.addon.lager() == null) {
-      return TITLE;
+  private Component title(HudPanel config) {
+    Component title = Component.text(config.getName()).decorate(TextDecoration.BOLD);
+    if (!config.isShowStorageName() || this.addon.lager() == null) {
+      return title;
     }
-    return Component.empty().append(TITLE).append(Component.text(" · "
+    return Component.empty().append(title).append(Component.text(" · "
         + this.addon.lager().activeStorage().getName()));
   }
 
-  private List<Line> lines(LagerConfig config, boolean preview) {
+  private List<Line> lines(HudPanel config, boolean preview) {
     List<Line> lines = new ArrayList<>();
-    boolean stacks = config.hudShowStacks().get();
-    int max = Math.max(1, config.hudMaxLines().get());
-    boolean colors = config.hudLowColors().get();
+    boolean stacks = config.isShowStacks();
+    int max = Math.max(1, config.getMaxLines());
+    boolean colors = config.isLowColors();
     List<ItemSummary> items = new ArrayList<>(
-        this.addon.lager().hudItems(config.hudOnlyPinned().get()));
-    if (config.hudShowLow().get()) {
+        this.addon.lager().hudItems(config));
+    if (config.isShowLow()) {
       // Knappe Items immer zeigen, auch wenn sie nicht markiert sind
       java.util.Set<String> shown = new java.util.HashSet<>();
       for (ItemSummary summary : items) {
@@ -203,7 +195,7 @@ public class LagerHud {
       lines.add(new Line(summary.label(), value, color, icon(summary)));
     }
     if (lines.isEmpty() && preview) {
-      lines.add(new Line(I18n.translate(config.hudOnlyPinned().get()
+      lines.add(new Line(I18n.translate(config.isOnlyPinned()
           ? "lagermod.hud.none_pinned" : "lagermod.hud.empty"), "", HINT, null));
     }
     return lines;
@@ -234,51 +226,62 @@ public class LagerHud {
 
   // ----- Für den Editor -----
 
-  public boolean wasRenderedRecently() {
-    return System.currentTimeMillis() - this.lastRenderMillis < 250L;
+  private Bounds boundsOf(HudPanel panel) {
+    Bounds bounds = panel == null ? null : this.bounds.get(panel.getId());
+    return bounds != null && System.currentTimeMillis() - bounds.millis < 250L ? bounds : null;
   }
 
-  public float screenX() {
-    return this.screenX;
+  public boolean wasRenderedRecently(HudPanel panel) {
+    return this.boundsOf(panel) != null;
   }
 
-  public float screenY() {
-    return this.screenY;
+  public float screenX(HudPanel panel) {
+    Bounds bounds = this.boundsOf(panel);
+    return bounds == null ? 0.0F : bounds.x;
   }
 
-  public float screenWidth() {
-    return this.screenWidth;
+  public float screenY(HudPanel panel) {
+    Bounds bounds = this.boundsOf(panel);
+    return bounds == null ? 0.0F : bounds.y;
   }
 
-  public float screenHeight() {
-    return this.screenHeight;
+  public float screenWidth(HudPanel panel) {
+    Bounds bounds = this.boundsOf(panel);
+    return bounds == null ? 0.0F : bounds.width;
   }
 
-  public boolean contains(float x, float y) {
-    return this.wasRenderedRecently() && x >= this.screenX && x < this.screenX + this.screenWidth
-        && y >= this.screenY && y < this.screenY + this.screenHeight;
+  public float screenHeight(HudPanel panel) {
+    Bounds bounds = this.boundsOf(panel);
+    return bounds == null ? 0.0F : bounds.height;
   }
 
-  /** Verschiebt das HUD, sodass die linke obere Ecke an dieser Stelle liegt (bleibt im Bild). */
-  public void moveTo(float x, float y) {
+  public boolean contains(HudPanel panel, float x, float y) {
+    Bounds bounds = this.boundsOf(panel);
+    return bounds != null && x >= bounds.x && x < bounds.x + bounds.width
+        && y >= bounds.y && y < bounds.y + bounds.height;
+  }
+
+  /** Verschiebt die Tafel, sodass die linke obere Ecke an dieser Stelle liegt (bleibt im Bild). */
+  public void moveTo(HudPanel panel, float x, float y) {
     Window window = Laby.labyAPI().minecraft().minecraftWindow();
-    float rangeX = Math.max(0.0F, window.getScaledWidth() - this.screenWidth);
-    float rangeY = Math.max(0.0F, window.getScaledHeight() - this.screenHeight);
-    LagerConfig config = this.addon.configuration();
-    config.hudX().set(rangeX <= 0.0F ? 0.0F : Math.max(0.0F, Math.min(1.0F, x / rangeX)));
-    config.hudY().set(rangeY <= 0.0F ? 0.0F : Math.max(0.0F, Math.min(1.0F, y / rangeY)));
+    float rangeX = Math.max(0.0F, window.getScaledWidth() - this.screenWidth(panel));
+    float rangeY = Math.max(0.0F, window.getScaledHeight() - this.screenHeight(panel));
+    panel.setX(rangeX <= 0.0F ? 0.0F : x / rangeX);
+    panel.setY(rangeY <= 0.0F ? 0.0F : y / rangeY);
   }
 
   /** Schnellwahl im Editor: in eine Ecke, mit etwas Abstand zum Rand. */
-  public void moveToCorner(boolean right, boolean bottom) {
-    LagerConfig config = this.addon.configuration();
+  public void moveToCorner(HudPanel panel, boolean right, boolean bottom) {
     Window window = Laby.labyAPI().minecraft().minecraftWindow();
     float margin = 4.0F;
-    float rangeX = Math.max(1.0F, window.getScaledWidth() - this.screenWidth);
-    float rangeY = Math.max(1.0F, window.getScaledHeight() - this.screenHeight);
-    config.hudX().set(right ? 1.0F - margin / rangeX : margin / rangeX);
-    // Unten etwas höher, damit das HUD nicht auf der Hotbar liegt
-    config.hudY().set(bottom ? 1.0F - 40.0F / rangeY : margin / rangeY);
+    float rangeX = Math.max(1.0F, window.getScaledWidth() - this.screenWidth(panel));
+    float rangeY = Math.max(1.0F, window.getScaledHeight() - this.screenHeight(panel));
+    panel.setX(right ? 1.0F - margin / rangeX : margin / rangeX);
+    // Unten etwas höher, damit die Tafel nicht auf der Hotbar liegt
+    panel.setY(bottom ? 1.0F - 40.0F / rangeY : margin / rangeY);
+  }
+
+  private record Bounds(float x, float y, float width, float height, long millis) {
   }
 
   private record Line(String label, String value, int color, ItemStack icon) {

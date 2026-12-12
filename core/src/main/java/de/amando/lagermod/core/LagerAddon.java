@@ -8,6 +8,9 @@ import de.amando.lagermod.core.hud.LagerHud;
 import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.listener.LagerChatListener;
 import de.amando.lagermod.core.listener.LagerEscapeListener;
+import de.amando.lagermod.core.listener.LagerReminderListener;
+import de.amando.lagermod.core.listener.LagerTooltipListener;
+import de.amando.lagermod.core.data.HudPanel;
 import de.amando.lagermod.core.marker.MarkerController;
 import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.LagerScreen;
@@ -40,6 +43,8 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.lagerService = new LagerService(repository, ItemNames::resolveExactId);
     // Synchron laden: Fenster und HUD sehen nie ein halb geladenes Lager
     this.lagerService.load();
+    // Ab 2.4: HUD-Tafeln. Die erste Tafel übernimmt die bisherigen HUD-Einstellungen.
+    this.lagerService.ensureMainPanel(this::panelFromOldSettings);
 
     // LabyMod ruft beim Beenden keine Addon-Methode auf, daher ein Shutdown-Hook
     Runtime.getRuntime().addShutdownHook(
@@ -49,6 +54,8 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     this.registerCommand(new LagerCommand(this));
     this.registerListener(new LagerChatListener(this));
     this.registerListener(new LagerEscapeListener(this));
+    this.registerListener(new LagerTooltipListener(this));
+    this.registerListener(new LagerReminderListener(this));
     this.markerController = new MarkerController(this);
     this.registerListener(this.markerController);
     this.registerListener(new ScanController(this));
@@ -81,6 +88,27 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     );
 
     this.logger().info("LagerMod geladen");
+  }
+
+  private HudPanel panelFromOldSettings() {
+    LagerConfig config = this.configuration();
+    HudPanel panel = new HudPanel(HudPanel.MAIN_ID, "Kistenlager");
+    panel.setVisible(config.hudVisible().get());
+    panel.setX(config.hudX().get());
+    panel.setY(config.hudY().get());
+    panel.setScale(config.hudScale().get());
+    panel.setOpacity(config.hudOpacity().get());
+    panel.setRounded(config.hudRounded().get());
+    panel.setRadius(config.hudRadius().get());
+    panel.setShowTitle(config.hudShowTitle().get());
+    panel.setIcons(config.hudIcons().get());
+    panel.setOnlyPinned(config.hudOnlyPinned().get());
+    panel.setShowStacks(config.hudShowStacks().get());
+    panel.setMaxLines(config.hudMaxLines().get());
+    panel.setShowLow(config.hudShowLow().get());
+    panel.setLowColors(config.hudLowColors().get());
+    panel.setShowStorageName(config.hudShowStorageName().get());
+    return panel;
   }
 
   /** Öffnet den eigenen HUD-Editor (oder schließt ihn, wenn er schon offen ist). */

@@ -48,6 +48,13 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> hudShowLow = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudLowColors = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudShowStorageName = new ConfigProperty<>(false);
+  /** Lager-Info ("Im Lager: …") im Item-Tooltip. */
+  private final ConfigProperty<Boolean> tooltipInfo = new ConfigProperty<>(true);
+  /** Beim Scannen den Inhalt von Shulkerboxen mitzählen. */
+  private final ConfigProperty<Boolean> countShulkers = new ConfigProperty<>(true);
+  /** Hinweis im Chat, wenn Kisten lange nicht gescannt wurden. */
+  private final ConfigProperty<Boolean> staleReminder = new ConfigProperty<>(true);
+  private final ConfigProperty<Integer> staleDays = new ConfigProperty<>(7);
   /** Links-Position der Editor-Tafel, -1 = automatisch (weicht dem HUD aus). */
   private final ConfigProperty<Float> hudEditorPanelX = new ConfigProperty<>(-1.0F);
 
@@ -138,6 +145,22 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Float> hudEditorPanelX() {
     return this.hudEditorPanelX;
+  }
+
+  public ConfigProperty<Boolean> tooltipInfo() {
+    return this.tooltipInfo;
+  }
+
+  public ConfigProperty<Boolean> countShulkers() {
+    return this.countShulkers;
+  }
+
+  public ConfigProperty<Boolean> staleReminder() {
+    return this.staleReminder;
+  }
+
+  public ConfigProperty<Integer> staleDays() {
+    return this.staleDays;
   }
 
   public ConfigProperty<Integer> hudMaxLines() {

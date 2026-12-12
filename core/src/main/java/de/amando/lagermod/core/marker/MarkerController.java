@@ -5,6 +5,7 @@ import de.amando.lagermod.core.data.ChestLocation;
 import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.scan.ScanController;
 import de.amando.lagermod.core.ui.Labels;
+import java.util.List;
 import java.util.Objects;
 import net.labymod.api.client.chat.ActionBar;
 import net.labymod.api.client.component.Component;
@@ -41,6 +42,51 @@ public class MarkerController {
 
   public MarkerController(LagerAddon addon) {
     this.addon = addon;
+  }
+
+  /** Ergebnis von {@link #startNearest(List, String)}. */
+  public enum StartResult {
+    STARTED,
+    DISABLED,
+    NO_POSITION,
+    OTHER_WORLD
+  }
+
+  /** Startet den Wegweiser zur nächsten dieser Kisten (nur Kisten mit Position in dieser Welt). */
+  public StartResult startNearest(List<StorageChest> chests, String itemName) {
+    if (!this.addon.configuration().marker().get()) {
+      return StartResult.DISABLED;
+    }
+    StorageChest nearest = null;
+    double nearestDistance = Double.MAX_VALUE;
+    boolean anyPosition = false;
+    for (StorageChest chest : chests) {
+      if (chest.getLocation() != null) {
+        anyPosition = true;
+      }
+      double distance = this.distanceTo(chest);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = chest;
+      }
+    }
+    if (nearest == null) {
+      return anyPosition ? StartResult.OTHER_WORLD : StartResult.NO_POSITION;
+    }
+    return this.start(nearest, itemName) ? StartResult.STARTED : StartResult.OTHER_WORLD;
+  }
+
+  /** Entfernung zur Kiste, oder MAX_VALUE, wenn sie keine Position hat oder woanders liegt. */
+  public double distanceTo(StorageChest chest) {
+    ClientPlayer player = this.addon.labyAPI().minecraft().getClientPlayer();
+    ChestLocation location = chest.getLocation();
+    if (player == null || location == null
+        || !Objects.equals(location.getServer(), ScanController.currentServer())
+        || !Objects.equals(location.getWorld(), ScanController.currentWorld())) {
+      return Double.MAX_VALUE;
+    }
+    Position position = player.position();
+    return location.distanceTo(position.getX(), position.getY(), position.getZ());
   }
 
   /**

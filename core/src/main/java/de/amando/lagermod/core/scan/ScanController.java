@@ -178,32 +178,53 @@ public class ScanController {
       return;
     }
     Map<String, ScanSession.ScannedStack> merged = new LinkedHashMap<>();
+    int slots = 0;
+    int usedSlots = 0;
+    boolean countShulkers = this.addon.configuration().countShulkers().get();
     for (int index = 0; index < current.slotCount(); index++) {
       ContainerSlotView slot = current.slot(index);
       if (slot == null || slot.isPlayerInventory()) {
         continue;
       }
+      slots++;
       ItemStack stack = slot.itemStack();
       if (stack == null || stack.isAir() || stack.getSize() <= 0) {
         continue;
       }
-      String itemId = itemId(stack);
-      String name = ItemNames.readableName(stack);
-      boolean custom = ItemNames.hasCustomName(stack);
-      String key = itemId + "|" + StoredItem.normalizeName(name);
-      ScanSession.ScannedStack existing = merged.get(key);
-      merged.put(key, new ScanSession.ScannedStack(itemId, name,
-          (existing == null ? 0 : existing.amount()) + stack.getSize(),
-          existing == null ? stack : existing.icon(), custom));
+      usedSlots++;
+      add(merged, stack, stack.getSize(), false);
+      if (countShulkers) {
+        // Inhalt von Shulkerboxen mitzählen: wird nur aus den Item-Daten gelesen
+        for (ItemStack inner : ShulkerContents.read(stack)) {
+          add(merged, inner, inner.getSize(), true);
+        }
+      }
     }
 
     List<ScanSession.ScannedStack> items = new ArrayList<>(merged.values());
     items.sort((a, b) -> Integer.compare(b.amount(), a.amount()));
-    ScanSession session = new ScanSession(items, this.openedAt, this.knownChest());
+    ScanSession session = new ScanSession(items, this.openedAt, this.knownChest(), slots,
+        usedSlots);
     this.view = null;
     this.addon.labyAPI().minecraft().executeOnRenderThread(() ->
         this.addon.labyAPI().minecraft().minecraftWindow()
             .displayScreen(new LagerScreen(this.addon, session)));
+  }
+
+  private static void add(Map<String, ScanSession.ScannedStack> merged, ItemStack stack,
+      int amount, boolean inShulker) {
+    if (stack == null || stack.isAir() || amount <= 0) {
+      return;
+    }
+    String itemId = itemId(stack);
+    String name = ItemNames.readableName(stack);
+    boolean custom = ItemNames.hasCustomName(stack);
+    String key = itemId + "|" + StoredItem.normalizeName(name);
+    ScanSession.ScannedStack existing = merged.get(key);
+    merged.put(key, new ScanSession.ScannedStack(itemId, name,
+        (existing == null ? 0 : existing.amount()) + amount,
+        existing == null ? stack : existing.icon(), custom,
+        (existing == null ? 0 : existing.inShulker()) + (inShulker ? amount : 0)));
   }
 
   /**
@@ -226,7 +247,7 @@ public class ScanController {
     return count;
   }
 
-  private static String itemId(ItemStack stack) {
+  static String itemId(ItemStack stack) {
     Item item = stack.getAsItem();
     ResourceLocation id = item == null ? null : item.getIdentifier();
     return id == null ? "unknown" : id.getNamespace() + ":" + id.getPath();

@@ -12,8 +12,11 @@ import net.labymod.api.client.world.item.ItemStack;
  * @param items    Inhalt, zusammengefasst pro Item
  * @param location Block der Kiste, falls bekannt
  * @param known    die schon eingetragene Kiste an dieser Stelle, oder null
+ * @param slots     Anzahl Slots der Kiste
+ * @param usedSlots belegte Slots
  */
-public record ScanSession(List<ScannedStack> items, ChestLocation location, StorageChest known) {
+public record ScanSession(List<ScannedStack> items, ChestLocation location, StorageChest known,
+    int slots, int usedSlots) {
 
   /**
    * @param itemId Minecraft-ID wie "minecraft:diamond"
@@ -21,9 +24,10 @@ public record ScanSession(List<ScannedStack> items, ChestLocation location, Stor
    * @param amount Anzahl über alle Slots
    * @param icon   ein Stack zum Anzeigen
    * @param custom eigener Name vom Server
+   * @param inShulker davon in Shulkerboxen
    */
   public record ScannedStack(String itemId, String name, int amount, ItemStack icon,
-      boolean custom) {
+      boolean custom, int inShulker) {
   }
 
   public int totalAmount() {

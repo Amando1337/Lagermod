@@ -19,6 +19,10 @@ public class StorageChest {
   private String category;
   private long lastChecked;
   private ChestLocation location;
+  /** Anzahl Slots der Kiste (27 oder 54) beim letzten Scan, 0 = unbekannt. */
+  private int slots;
+  /** Belegte Slots beim letzten Scan. */
+  private int usedSlots;
   private List<StoredItem> items = new ArrayList<>();
 
   public StorageChest() {
@@ -92,6 +96,30 @@ public class StorageChest {
 
   public void setLocation(ChestLocation location) {
     this.location = location;
+  }
+
+  /** Merkt sich beim Scan, wie viele Slots die Kiste hat und wie viele belegt sind. */
+  public void setSlots(int slots, int usedSlots) {
+    this.slots = Math.max(0, slots);
+    this.usedSlots = Math.max(0, Math.min(this.slots, usedSlots));
+  }
+
+  public int getSlots() {
+    return this.slots;
+  }
+
+  /** Freie Slots, oder -1, wenn die Kiste noch nie gescannt wurde. */
+  public int freeSlots() {
+    return this.slots <= 0 ? -1 : this.slots - this.usedSlots;
+  }
+
+  public boolean isFull() {
+    return this.slots > 0 && this.freeSlots() == 0;
+  }
+
+  /** Fast voll: höchstens 3 Slots frei. */
+  public boolean isNearlyFull() {
+    return this.slots > 0 && this.freeSlots() > 0 && this.freeSlots() <= 3;
   }
 
   /** Alter der Daten in Tagen, seit die Kiste zuletzt geprüft wurde. */

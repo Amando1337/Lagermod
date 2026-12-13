@@ -58,7 +58,7 @@ public class Tool {
     }
     // OP-Items vom Server: Material unbekannt
     if (this.material.equalsIgnoreCase("Opitem")
-        || this.material.equalsIgnoreCase("Custom-Item")) {
+        || this.material.equalsIgnoreCase("Casten Item")) {
       return this.type + " (" + this.material + ")";
     }
     return this.material + "-" + this.type;

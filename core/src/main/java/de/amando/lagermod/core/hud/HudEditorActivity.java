@@ -208,6 +208,8 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new SectionRow("panels", IconsCommon.EYE, COLOR_POSITION));
     this.rows.add(new PanelRow());
     this.rows.add(new NameRow());
+    this.rows.add(new PresetRow(JOB_NAMES_TOP));
+    this.rows.add(new PresetRow(JOB_NAMES_BOTTOM));
     this.rows.add(new ButtonPairRow(
         () -> Component.translatable("lagermod.editor.panelAdd"),
         () -> Component.translatable(this.panel().isMain() ? "lagermod.editor.panelMain"
@@ -303,6 +305,8 @@ public class HudEditorActivity extends Activity {
         config.categoryColors()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.chestMap"),
         config.chestMap()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.projects"),
+        config.projects()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.placeHint"),
         config.placeHint()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.enderStorage"),
@@ -613,6 +617,8 @@ public class HudEditorActivity extends Activity {
           panelRow.click(x, y, this.rowX(), this.rowWidth());
         } else if (row instanceof ColorRow colorRow) {
           colorRow.click(x, this.rowX());
+        } else if (row instanceof PresetRow preset) {
+          preset.click(x, this.rowX(), this.rowWidth());
         } else if (row instanceof NameRow) {
           if (this.editingName) {
             this.finishEditing();
@@ -960,6 +966,56 @@ public class HudEditorActivity extends Activity {
         String hint = "✎";
         canvas.submitText(hint, boxX + boxWidth - canvas.getTextWidth(hint) - 4.0F, textY,
             SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
+      }
+    }
+  }
+
+  /** OPSUCHT-Jobs als fertige Namen zum Anklicken. */
+  private static final String[] JOB_NAMES_TOP = {"Miner", "Holzfäller", "Gräber"};
+  private static final String[] JOB_NAMES_BOTTOM = {"Fischer", "Farmer"};
+
+  /** Knöpfe mit fertigen Namen. Ein Klick setzt den Namen der Tafel. */
+  private final class PresetRow extends Row {
+
+    private static final float GAP = 4.0F;
+
+    private final String[] names;
+
+    PresetRow(String[] names) {
+      this.names = names;
+    }
+
+    void click(float mouseX, float x, float width) {
+      float buttonWidth = (width - GAP * (this.names.length - 1)) / this.names.length;
+      int index = (int) ((mouseX - x) / (buttonWidth + GAP));
+      if (index >= 0 && index < this.names.length
+          && mouseX - x - index * (buttonWidth + GAP) <= buttonWidth) {
+        HudEditorActivity.this.editingName = false;
+        HudEditorActivity.this.nameDraft = "";
+        HudEditorActivity.this.panel().setName(this.names[index]);
+      }
+    }
+
+    @Override
+    float height() {
+      return BUTTON_PAIR_HEIGHT;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      float buttonWidth = (width - GAP * (this.names.length - 1)) / this.names.length;
+      float buttonHeight = BUTTON_PAIR_HEIGHT - 2.0F;
+      String current = HudEditorActivity.this.panel().getName();
+      for (int i = 0; i < this.names.length; i++) {
+        String name = this.names[i];
+        float buttonX = x + i * (buttonWidth + GAP);
+        boolean chosen = name.equals(current);
+        canvas.submitRelativeRoundedRect(buttonX, y, buttonWidth, buttonHeight,
+            chosen ? 0xFF3A3648 : RESET_BACKGROUND, BUTTON_SHAPE);
+        float textWidth = canvas.getTextWidth(name);
+        canvas.submitText(name, buttonX + (buttonWidth - textWidth) / 2.0F,
+            y + (buttonHeight - canvas.getLineHeight()) / 2.0F + 1.0F,
+            chosen ? SLIDER_COLOR : TEXT_COLOR, TextRenderingOptions.SHADOW);
       }
     }
   }

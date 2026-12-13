@@ -6,6 +6,7 @@ import de.amando.lagermod.core.data.ChestPosition;
 import de.amando.lagermod.core.data.HudPanel;
 import de.amando.lagermod.core.data.ItemSummary;
 import de.amando.lagermod.core.data.LagerService;
+import de.amando.lagermod.core.data.Project;
 import de.amando.lagermod.core.data.StackFormat;
 import de.amando.lagermod.core.data.StockRow;
 import de.amando.lagermod.core.data.Storage;
@@ -61,6 +62,7 @@ public class LagerScreen extends SimpleActivity {
     CHESTS("lagermod.tab.chests"),
     MAP("lagermod.tab.map"),
     LOW("lagermod.tab.low"),
+    PROJECTS("lagermod.tab.projects"),
     STORAGES("lagermod.tab.storages");
 
     private final String key;
@@ -87,6 +89,7 @@ public class LagerScreen extends SimpleActivity {
   // Bleibt erhalten, solange das Spiel läuft
   private static Sort sort = Sort.NAME;
   private static String categoryFilter;
+  private static String selectedProjectId;
 
   private final LagerAddon addon;
   private ScanSession scan;
@@ -105,6 +108,8 @@ public class LagerScreen extends SimpleActivity {
   private String keptCategory = "";
   private String keptNote = "";
   private String keptNoteCategory;
+  private String keptProjectName = "";
+  private String selectedEntryKey;
   private int positionIndex;
   private String selectedKey;
   private String selectedChestId;
@@ -120,6 +125,7 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget nameInput;
   private TextFieldWidget categoryInput;
   private TextFieldWidget noteInput;
+  private TextFieldWidget projectNameInput;
   private ButtonWidget positionButton;
   private VerticalListWidget<Widget> list;
   private ScrollWidget scrollWidget;
@@ -161,6 +167,7 @@ public class LagerScreen extends SimpleActivity {
     super.initialize(parent);
     this.categoryInput = null;
     this.noteInput = null;
+    this.projectNameInput = null;
 
     FlexibleContentWidget root = new FlexibleContentWidget();
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
@@ -180,6 +187,7 @@ public class LagerScreen extends SimpleActivity {
         case ITEMS, CHESTS -> this.buildStockView(root);
         case MAP -> this.buildMapView(root);
         case LOW -> this.buildLowView(root);
+        case PROJECTS -> this.buildProjectView(root);
         case STORAGES -> this.buildStorageView(root);
       }
     }
@@ -261,8 +269,14 @@ public class LagerScreen extends SimpleActivity {
     if (this.tab == Tab.MAP && !this.addon.configuration().chestMap().get()) {
       this.tab = Tab.CHESTS;
     }
+    if (this.tab == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
+      this.tab = Tab.ITEMS;
+    }
     for (Tab value : Tab.values()) {
       if (value == Tab.MAP && !this.addon.configuration().chestMap().get()) {
+        continue;
+      }
+      if (value == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
         continue;
       }
       Component label = Component.translatable(value.key);
@@ -1123,6 +1137,251 @@ public class LagerScreen extends SimpleActivity {
     root.addFlexibleContent(scroll);
   }
 
+  // ----- Bauprojekte -----
+
+  private Project selectedProject() {
+    List<Project> projects = this.lager().projects();
+    Project project = selectedProjectId == null ? null
+        : this.lager().activeStorage().findProject(selectedProjectId);
+    if (project == null && !projects.isEmpty()) {
+      project = projects.get(0);
+    }
+    selectedProjectId = project == null ? null : project.getId();
+    return project;
+  }
+
+  private void buildProjectView(FlexibleContentWidget root) {
+    this.list = null;
+    Project project = this.selectedProject();
+
+    FlexibleContentWidget form = new FlexibleContentWidget();
+    form.orientation().set(FlexibleContentOrientation.VERTICAL);
+    form.addId("lager-form");
+    ComponentWidget title = ComponentWidget.component(Component.translatable(
+        "lagermod.project.title"));
+    title.addId("lager-form-title");
+    form.addContent(title);
+
+    // Projekt anlegen oder umbenennen
+    this.projectNameInput = this.field("lagermod.placeholder.project_name", "lager-field",
+        this.keptProjectName);
+    ButtonWidget create = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.new_project"), () -> {
+          this.keepForm();
+          if (this.keptProjectName.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.name_missing"), true);
+          } else {
+            Project created = this.lager().createProject(this.keptProjectName);
+            selectedProjectId = created.getId();
+            this.selectedEntryKey = null;
+            this.keptProjectName = "";
+            this.say(Component.translatable("lagermod.feedback.project_created",
+                Component.text(created.getName())), false);
+          }
+          this.reload();
+        });
+    create.addId("lager-btn-add");
+    if (project != null) {
+      ButtonWidget rename = ButtonWidget.component(Component.translatable("lagermod.btn.rename"),
+          () -> {
+            this.keepForm();
+            if (this.keptProjectName.isBlank()) {
+              this.say(Component.translatable("lagermod.feedback.name_missing"), true);
+            } else {
+              this.lager().renameProject(project, this.keptProjectName);
+              this.keptProjectName = "";
+              this.say(Component.translatable("lagermod.feedback.renamed"), false);
+            }
+            this.reload();
+          });
+      rename.addId("lager-btn-small");
+      form.addContent(this.row("lager-form-row", this.column(this.projectNameInput), create,
+          rename));
+    } else {
+      form.addContent(this.row("lager-form-row", this.column(this.projectNameInput), create));
+    }
+
+    if (project != null) {
+      // Item mit Anzahl eintragen
+      this.itemInput = this.field("lagermod.placeholder.item", "lager-field", this.keptItem);
+      this.amountInput = this.field("lagermod.placeholder.project_amount", "lager-field-amount",
+          this.keptAmount);
+      ButtonWidget add = ButtonWidget.component(Component.translatable(
+          "lagermod.btn.project_add"), () -> {
+            this.keepForm();
+            int amount = StackFormat.parse(this.keptAmount);
+            if (this.keptItem.isBlank()) {
+              this.say(Component.translatable("lagermod.feedback.invalid_name"), true);
+            } else if (amount <= 0) {
+              this.say(Component.translatable("lagermod.feedback.invalid_amount"), true);
+            } else if (this.lager().setProjectEntry(project, this.keptItem, amount)) {
+              this.say(Component.translatable("lagermod.feedback.project_entry",
+                  Component.text(StackFormat.number(amount)),
+                  Component.text(capitalize(this.keptItem))), false);
+              this.keptItem = "";
+              this.keptAmount = "";
+              this.selectedEntryKey = null;
+            }
+            this.reload();
+          });
+      add.addId("lager-btn-small");
+      form.addContent(this.row("lager-form-row", this.column(this.itemInput),
+          this.column(this.amountInput), add));
+
+      ButtonWidget copy = ButtonWidget.component(Component.translatable(
+          "lagermod.btn.project_copy"), () -> {
+            this.keepForm();
+            String text = this.lager().projectMissingText(project);
+            if (text == null) {
+              this.say(Component.translatable("lagermod.feedback.project_complete"), false);
+            } else {
+              this.addon.labyAPI().minecraft().setClipboard(text);
+              this.say(Component.translatable("lagermod.feedback.missing_copied"), false);
+            }
+            this.reload();
+          });
+      copy.addId("lager-btn-small");
+      String token = "project:" + project.getId();
+      ButtonWidget delete = ButtonWidget.component(Component.translatable(
+          token.equals(this.confirmToken) ? "lagermod.btn.confirm"
+              : "lagermod.btn.delete_project"), () -> {
+            this.keepForm();
+            if (!token.equals(this.confirmToken)) {
+              this.confirmToken = token;
+            } else {
+              this.confirmToken = null;
+              this.lager().deleteProject(project);
+              selectedProjectId = null;
+              this.selectedEntryKey = null;
+              this.say(Component.translatable("lagermod.feedback.project_deleted"), false);
+            }
+            this.reload();
+          });
+      delete.addId("lager-btn-danger");
+      Project.Entry selectedEntry = this.selectedEntryKey == null ? null
+          : project.findEntry(this.selectedEntryKey);
+      if (selectedEntry != null) {
+        ButtonWidget removeEntry = ButtonWidget.component(Component.translatable(
+            "lagermod.btn.project_remove"), () -> {
+              this.keepForm();
+              this.lager().removeProjectEntry(project, selectedEntry);
+              this.selectedEntryKey = null;
+              this.reload();
+            });
+        removeEntry.addId("lager-btn-small");
+        form.addContent(this.row("lager-form-row", copy, removeEntry, delete));
+      } else {
+        form.addContent(this.row("lager-form-row", copy, delete));
+      }
+    }
+    root.addContent(form);
+    this.addFeedback(root);
+
+    // Projekte als Chips zum Umschalten
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
+    ComponentWidget barTitle = ComponentWidget.component(project == null
+        ? Component.translatable("lagermod.section.projects")
+        : this.projectProgress(project));
+    barTitle.addId("lager-list-bar-title");
+    bar.addEntry(barTitle);
+    HorizontalListWidget controls = new HorizontalListWidget();
+    controls.addId("lager-list-bar-controls");
+    int shown = 0;
+    for (Project each : this.lager().projects()) {
+      if (shown++ >= 6) {
+        break;
+      }
+      ButtonWidget chip = ButtonWidget.component(Component.text(each.getName()), () -> {
+        this.keepForm();
+        selectedProjectId = each.getId();
+        this.selectedEntryKey = null;
+        this.confirmToken = null;
+        this.reload();
+      });
+      chip.addId(project != null && each.getId().equals(project.getId()) ? "lager-chip-active"
+          : "lager-chip");
+      controls.addEntry(chip);
+    }
+    bar.addEntry(controls);
+    root.addContent(bar);
+
+    VerticalListWidget<Widget> entries = new VerticalListWidget<>();
+    entries.addId("lager-list");
+    if (project == null || project.getEntries().isEmpty()) {
+      DivWidget emptyPanel = new DivWidget();
+      emptyPanel.addId("lager-empty-panel");
+      ComponentWidget empty = ComponentWidget.component(Component.translatable(
+          project == null ? "lagermod.empty.no_projects" : "lagermod.empty.project_empty"));
+      empty.addId("lager-empty");
+      emptyPanel.addChild(empty);
+      entries.addChild(emptyPanel);
+    } else {
+      for (Project.Status status : this.lager().projectStatus(project)) {
+        entries.addChild(this.projectRow(status));
+      }
+    }
+    ScrollWidget scroll = new ScrollWidget(entries);
+    scroll.addId("lager-scroll");
+    root.addFlexibleContent(scroll);
+  }
+
+  /** "Haus: 3 von 5 fertig". */
+  private Component projectProgress(Project project) {
+    List<Project.Status> statuses = this.lager().projectStatus(project);
+    int done = 0;
+    for (Project.Status status : statuses) {
+      if (status.enough()) {
+        done++;
+      }
+    }
+    return Component.translatable("lagermod.project.progress", Component.text(project.getName()),
+        Component.text(done), Component.text(statuses.size()));
+  }
+
+  private DivWidget projectRow(Project.Status status) {
+    Project.Entry entry = status.entry();
+    boolean selected = entry.getKey().equals(this.selectedEntryKey);
+    DivWidget row = new DivWidget();
+    row.addId(selected ? "lager-low-row-selected" : "lager-low-row");
+    ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(entry.getKey()));
+    icon.addId("lager-card-icon");
+    ComponentWidget name = ComponentWidget.text(capitalize(entry.getLabel()));
+    name.addId("lager-card-name");
+    ComponentWidget detail = ComponentWidget.component(status.enough()
+        ? Component.translatable("lagermod.project.detail_ok",
+            Component.text(StackFormat.number(entry.getAmount())),
+            Component.text(StackFormat.number(status.have())))
+        : Component.translatable("lagermod.project.detail",
+            Component.text(StackFormat.number(entry.getAmount())),
+            Component.text(StackFormat.number(status.have())),
+            Component.text(StackFormat.number(status.missing())),
+            Component.text(StackFormat.stacks(status.missing()))));
+    detail.addId("lager-card-detail");
+    ComponentWidget amount = ComponentWidget.text(status.enough() ? "✔ "
+        + StackFormat.number(entry.getAmount())
+        : StackFormat.number(status.have()) + " / " + StackFormat.number(entry.getAmount()));
+    amount.addId(status.enough() ? "lager-card-amount-ok"
+        : status.have() > 0 ? "lager-card-amount-warn" : "lager-card-amount-low");
+    row.addChild(icon);
+    row.addChild(name);
+    row.addChild(detail);
+    row.addChild(amount);
+    row.setPressable(() -> {
+      this.keepForm();
+      if (selected) {
+        this.selectedEntryKey = null;
+      } else {
+        // Zum Ändern: Name und Anzahl ins Feld, neu eintragen ersetzt die Anzahl
+        this.selectedEntryKey = entry.getKey();
+        this.keptItem = entry.getLabel();
+        this.keptAmount = String.valueOf(entry.getAmount());
+      }
+      this.reload();
+    });
+    return row;
+  }
+
   // ----- Lager verwalten, Export, Import -----
 
   private void buildStorageView(FlexibleContentWidget root) {
@@ -1544,6 +1803,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptName = textOf(this.nameInput, this.keptName);
     this.keptCategory = textOf(this.categoryInput, this.keptCategory);
     this.keptNote = textOf(this.noteInput, this.keptNote);
+    this.keptProjectName = textOf(this.projectNameInput, this.keptProjectName);
   }
 
   private static String textOf(TextFieldWidget field, String fallback) {
@@ -1554,6 +1814,7 @@ public class LagerScreen extends SimpleActivity {
     this.selectedKey = null;
     this.selectedChestId = null;
     this.selectedPlaceItem = null;
+    this.selectedEntryKey = null;
     this.confirmToken = null;
   }
 

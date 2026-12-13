@@ -88,6 +88,10 @@ public class ScanController {
       if (candidate != null && isStorageContainer(this.containerSlotCount(candidate))) {
         this.view = candidate;
         this.openedAt = this.lookedAtBlock();
+        if (this.openedAt != null && !isStorageBlock(this.openedAt)) {
+          // Menü (z. B. /jobs) beim Anschauen eines anderen Blocks: keine Kiste
+          this.openedAt = null;
+        }
         this.ender = this.openedAt != null
             && this.addon.configuration().enderStorage().get()
             && isEnderChest(this.openedAt);
@@ -264,6 +268,28 @@ public class ScanController {
   }
 
   /** Ist an dieser Stelle eine Endertruhe? Wird nur aus der Welt gelesen. */
+  /**
+   * Ist der Block eine Kiste, Fass, Shulkerbox oder Endertruhe? Kann die ID nicht gelesen werden,
+   * zählt er als Kiste (wie früher).
+   */
+  private static boolean isStorageBlock(ChestLocation location) {
+    try {
+      ClientWorld world = Laby.labyAPI().minecraft().clientWorld();
+      if (world == null) {
+        return true;
+      }
+      ResourceLocation id = world.getBlockState(location.getX(), location.getY(), location.getZ())
+          .block().id();
+      if (id == null) {
+        return true;
+      }
+      String path = id.getPath();
+      return path.endsWith("chest") || path.equals("barrel") || path.endsWith("shulker_box");
+    } catch (RuntimeException e) {
+      return true;
+    }
+  }
+
   private static boolean isEnderChest(ChestLocation location) {
     try {
       ClientWorld world = Laby.labyAPI().minecraft().clientWorld();

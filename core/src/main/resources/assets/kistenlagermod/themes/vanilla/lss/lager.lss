@@ -415,7 +415,8 @@
 
 .lager-card,
 .lager-card-selected,
-.lager-low-row {
+.lager-low-row,
+.lager-low-row-selected {
     height: 34;
     box-sizing: border-box;
     background-color: rgba(34, 28, 48, 0.55);
@@ -427,11 +428,13 @@
     background-color: rgba(48, 40, 66, 0.7);
 }
 
-.lager-card-selected {
+.lager-card-selected,
+.lager-low-row-selected {
     background-color: rgba(168, 85, 247, 0.2);
 }
 
-.lager-low-row {
+.lager-low-row,
+.lager-low-row-selected {
     width: 100%;
 }
 
@@ -470,6 +473,7 @@
 .lager-card-amount,
 .lager-card-amount-low,
 .lager-card-amount-warn,
+.lager-card-amount-ok,
 .lager-card-age,
 .lager-card-age-old {
     right: 8;
@@ -489,6 +493,10 @@
 
 .lager-card-amount-warn {
     text-color: #EAB308;
+}
+
+.lager-card-amount-ok {
+    text-color: #22C55E;
 }
 
 .lager-card-age {

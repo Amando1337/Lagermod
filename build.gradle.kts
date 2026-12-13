@@ -6,7 +6,7 @@ plugins {
 val versions = providers.gradleProperty("net.labymod.minecraft-versions").get().split(";")
 
 group = "de.amando"
-version = providers.environmentVariable("VERSION").getOrElse("2.5.0-beta.7")
+version = providers.environmentVariable("VERSION").getOrElse("2.6.0-beta.1")
 
 labyMod {
     defaultPackageName = "de.amando.lagermod"

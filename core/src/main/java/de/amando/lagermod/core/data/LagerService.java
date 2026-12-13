@@ -741,6 +741,104 @@ public final class LagerService {
     this.changed();
   }
 
+  // ===== Bauprojekte =====
+
+  public List<Project> projects() {
+    return this.activeStorage().getProjects();
+  }
+
+  public Project createProject(String name) {
+    this.remember();
+    Project project = new Project(name == null || name.isBlank() ? "Projekt" : name.trim());
+    this.activeStorage().getProjects().add(project);
+    this.changed();
+    return project;
+  }
+
+  public void renameProject(Project project, String name) {
+    this.remember();
+    project.setName(name);
+    this.changed();
+  }
+
+  public void deleteProject(Project project) {
+    this.remember();
+    this.activeStorage().getProjects().remove(project);
+    this.changed();
+  }
+
+  /**
+   * Trägt ein Item ins Projekt ein. Gibt es das Item schon, wird die Anzahl ersetzt.
+   *
+   * @return false bei leerem Namen oder ungültiger Anzahl
+   */
+  public boolean setProjectEntry(Project project, String name, int amount) {
+    String clean = StoredItem.normalizeName(name);
+    if (clean.isEmpty() || amount <= 0) {
+      return false;
+    }
+    String itemId = this.resolveId(clean);
+    String key = itemId != null ? itemId : clean;
+    this.remember();
+    Project.Entry entry = project.findEntry(key);
+    if (entry != null) {
+      entry.setAmount(amount);
+    } else {
+      project.getEntries().add(new Project.Entry(key, name.trim(), amount));
+    }
+    this.changed();
+    return true;
+  }
+
+  public void removeProjectEntry(Project project, Project.Entry entry) {
+    this.remember();
+    project.getEntries().remove(entry);
+    this.changed();
+  }
+
+  /** Jedes Item des Projekts mit dem Bestand im aktiven Lager. Fehlendes zuerst. */
+  public List<Project.Status> projectStatus(Project project) {
+    List<ItemSummary> all = this.summaries("");
+    List<Project.Status> result = new ArrayList<>();
+    for (Project.Entry entry : project.getEntries()) {
+      long have = 0;
+      String itemName = entry.getKey();
+      for (ItemSummary summary : all) {
+        if (summary.key().equals(entry.getKey())
+            || summary.name().equals(StoredItem.normalizeName(entry.getLabel()))) {
+          have += summary.total();
+          itemName = summary.name();
+        }
+      }
+      int haveInt = (int) Math.min(Integer.MAX_VALUE, have);
+      result.add(new Project.Status(entry, haveInt, Math.max(0, entry.getAmount() - haveInt),
+          itemName));
+    }
+    result.sort(Comparator.comparing((Project.Status status) -> status.enough()));
+    return result;
+  }
+
+  /** Was dem Projekt noch fehlt, als Text zum Einfügen. */
+  public String projectMissingText(Project project) {
+    StringBuilder text = new StringBuilder("Projekt " + project.getName() + ", es fehlt:");
+    boolean any = false;
+    for (Project.Status status : this.projectStatus(project)) {
+      if (status.enough()) {
+        continue;
+      }
+      any = true;
+      text.append('\n').append("- ").append(capitalizeFirst(status.entry().getLabel()))
+          .append(": ").append(StackFormat.number(status.missing())).append(" (")
+          .append(StackFormat.stacks(status.missing())).append(')');
+    }
+    return any ? text.toString() : null;
+  }
+
+  private static String capitalizeFirst(String text) {
+    return text == null || text.isEmpty() ? ""
+        : text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1);
+  }
+
   // ===== Export und Import =====
 
   /** Das aktive Lager als JSON-Text, zum Teilen. */

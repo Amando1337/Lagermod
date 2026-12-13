@@ -56,6 +56,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> categoryColors = new ConfigProperty<>(true);
   /** Reiter "Karte" mit allen Kisten als Kästchen. */
   private final ConfigProperty<Boolean> chestMap = new ConfigProperty<>(true);
+  /** Reiter "Projekte": was man für einen Bau braucht. */
+  private final ConfigProperty<Boolean> projects = new ConfigProperty<>(true);
   /** "Passt in: …" beim gewählten Item. */
   private final ConfigProperty<Boolean> placeHint = new ConfigProperty<>(true);
   /** Endertruhe beim Scannen in ein eigenes Lager. */
@@ -171,6 +173,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> chestMap() {
     return this.chestMap;
+  }
+
+  public ConfigProperty<Boolean> projects() {
+    return this.projects;
   }
 
   public ConfigProperty<Boolean> placeHint() {

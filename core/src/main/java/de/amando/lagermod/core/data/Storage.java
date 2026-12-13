@@ -26,6 +26,8 @@ public class Storage {
   private Map<String, Integer> categoryColors = new LinkedHashMap<>();
   /** Notiz pro Kategorie: was in diese Kisten gehört. */
   private Map<String, String> categoryNotes = new LinkedHashMap<>();
+  /** Bauprojekte: was man für einen Bau braucht. */
+  private List<Project> projects = new ArrayList<>();
 
   public Storage() {
   }
@@ -68,6 +70,26 @@ public class Storage {
     for (StorageChest chest : this.chests) {
       chest.repair();
     }
+    if (this.projects == null) {
+      this.projects = new ArrayList<>();
+    }
+    this.projects.removeIf(project -> project == null);
+    for (Project project : this.projects) {
+      project.repair();
+    }
+  }
+
+  public List<Project> getProjects() {
+    return this.projects;
+  }
+
+  public Project findProject(String id) {
+    for (Project project : this.projects) {
+      if (project.getId().equals(id)) {
+        return project;
+      }
+    }
+    return null;
   }
 
   public StorageChest findChest(String row, String number, ChestPosition position) {

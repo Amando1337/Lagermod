@@ -1474,6 +1474,7 @@ public class LagerScreen extends SimpleActivity {
     String material = switch (tool.getMaterial()) {
       case "Holz" -> "wooden";
       case "Stein" -> "stone";
+      case "Kupfer" -> "copper";
       case "Gold" -> "golden";
       case "Diamant" -> "diamond";
       case "Netherit" -> "netherite";

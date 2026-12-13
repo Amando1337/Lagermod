@@ -56,6 +56,10 @@ public class Tool {
     if (this.material == null || this.material.isEmpty()) {
       return this.type;
     }
+    // OP-Items vom Server: Material unbekannt
+    if (this.material.startsWith("OP")) {
+      return "OP-" + this.type;
+    }
     return this.material + "-" + this.type;
   }
 

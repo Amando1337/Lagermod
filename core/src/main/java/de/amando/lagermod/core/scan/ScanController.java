@@ -63,6 +63,8 @@ public class ScanController {
   private ContainerScreenView view;
   /** Block, auf den beim Öffnen gezielt wurde. Menüs ohne Block bekommen keine Leiste. */
   private ChestLocation openedAt;
+  /** Die offene Kiste ist eine Endertruhe (und sie soll ins eigene Lager). */
+  private boolean ender;
   private float barX;
   private float barY;
   private float barWidth;
@@ -76,6 +78,7 @@ public class ScanController {
   public void onScreenDisplay(ScreenDisplayEvent event) {
     this.view = null;
     this.openedAt = null;
+    this.ender = false;
     ScreenInstance screen = event.getScreen();
     if (screen == null) {
       return;
@@ -85,6 +88,9 @@ public class ScanController {
       if (candidate != null && isStorageContainer(this.containerSlotCount(candidate))) {
         this.view = candidate;
         this.openedAt = this.lookedAtBlock();
+        this.ender = this.openedAt != null
+            && this.addon.configuration().enderStorage().get()
+            && isEnderChest(this.openedAt);
       }
     } catch (RuntimeException ignored) {
       // Kein Container-Bildschirm
@@ -98,9 +104,10 @@ public class ScanController {
     }
     ContainerScreenView current = this.view;
     StorageChest known = this.knownChest();
-    Component label = known != null
-        ? Component.translatable("lagermod.scan.bar_update", Labels.chest(known))
-        : Component.translatable("lagermod.scan.bar_new");
+    Component label = this.ender ? Component.translatable("lagermod.scan.bar_ender")
+        : known != null
+            ? Component.translatable("lagermod.scan.bar_update", Labels.chest(known))
+            : Component.translatable("lagermod.scan.bar_new");
 
     ScreenCanvas canvas = event.screenContext().canvas();
     float textWidth = canvas.getTextWidth(label);
@@ -168,6 +175,9 @@ public class ScanController {
   }
 
   private StorageChest knownChest() {
+    if (this.ender) {
+      return this.addon.lager().enderChest();
+    }
     return this.addon.lager().activeStorage().findChestAt(this.openedAt);
   }
 
@@ -203,8 +213,8 @@ public class ScanController {
 
     List<ScanSession.ScannedStack> items = new ArrayList<>(merged.values());
     items.sort((a, b) -> Integer.compare(b.amount(), a.amount()));
-    ScanSession session = new ScanSession(items, this.openedAt, this.knownChest(), slots,
-        usedSlots);
+    ScanSession session = new ScanSession(items, this.ender ? null : this.openedAt,
+        this.knownChest(), slots, usedSlots, this.ender);
     this.view = null;
     this.addon.labyAPI().minecraft().executeOnRenderThread(() ->
         this.addon.labyAPI().minecraft().minecraftWindow()
@@ -251,6 +261,21 @@ public class ScanController {
     Item item = stack.getAsItem();
     ResourceLocation id = item == null ? null : item.getIdentifier();
     return id == null ? "unknown" : id.getNamespace() + ":" + id.getPath();
+  }
+
+  /** Ist an dieser Stelle eine Endertruhe? Wird nur aus der Welt gelesen. */
+  private static boolean isEnderChest(ChestLocation location) {
+    try {
+      ClientWorld world = Laby.labyAPI().minecraft().clientWorld();
+      if (world == null) {
+        return false;
+      }
+      ResourceLocation id = world.getBlockState(location.getX(), location.getY(), location.getZ())
+          .block().id();
+      return id != null && "ender_chest".equals(id.getPath());
+    } catch (RuntimeException e) {
+      return false;
+    }
   }
 
   private ChestLocation lookedAtBlock() {

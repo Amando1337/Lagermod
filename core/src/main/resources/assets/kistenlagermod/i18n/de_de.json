@@ -198,5 +198,17 @@
   "lagermod.category.color": "Farbe für %s:",
   "lagermod.placeholder.category_note": "Was gehört rein? (z. B. Eisen, Gold)",
   "lagermod.btn.save_note": "Notiz speichern",
-  "lagermod.feedback.note_saved": "Notiz für \"%s\" gespeichert."
+  "lagermod.feedback.note_saved": "Notiz für \"%s\" gespeichert.",
+  "lagermod.tab.map": "Karte",
+  "lagermod.map.legend": "Jedes Kästchen ist eine Kiste. Farbe = Kategorie, gelb = fast voll, rot = voll, grau = leer.",
+  "lagermod.map.row": "Reihe %s",
+  "lagermod.place.fits": "Passt in: %s",
+  "lagermod.place.fits_free": "Passt in: %s (%s frei)",
+  "lagermod.place.none": "Keine passende Kiste mit Platz gefunden.",
+  "lagermod.scan.bar_ender": "⟳ Endertruhe speichern",
+  "lagermod.scan.ender": "Endertruhe speichern",
+  "lagermod.scan.ender_hint": "Kommt ins eigene Lager „Endertruhe“, getrennt vom Hauptlager.",
+  "lagermod.editor.chestMap": "Kisten-Karte",
+  "lagermod.editor.placeHint": "„Passt in“ beim Item",
+  "lagermod.editor.enderStorage": "Endertruhe als eigenes Lager"
 }

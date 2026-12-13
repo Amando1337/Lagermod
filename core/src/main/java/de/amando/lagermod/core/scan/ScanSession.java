@@ -16,7 +16,7 @@ import net.labymod.api.client.world.item.ItemStack;
  * @param usedSlots belegte Slots
  */
 public record ScanSession(List<ScannedStack> items, ChestLocation location, StorageChest known,
-    int slots, int usedSlots) {
+    int slots, int usedSlots, boolean ender) {
 
   /**
    * @param itemId Minecraft-ID wie "minecraft:diamond"

@@ -300,6 +300,12 @@ public class HudEditorActivity extends Activity {
         config.categories()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.categoryColors"),
         config.categoryColors()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.chestMap"),
+        config.chestMap()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.placeHint"),
+        config.placeHint()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.enderStorage"),
+        config.enderStorage()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.countShulkers"),
         config.countShulkers()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.staleReminder"),

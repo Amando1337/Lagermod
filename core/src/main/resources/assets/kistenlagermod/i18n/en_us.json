@@ -198,5 +198,17 @@
   "lagermod.category.color": "Color for %s:",
   "lagermod.placeholder.category_note": "What belongs here? (e.g. iron, gold)",
   "lagermod.btn.save_note": "Save note",
-  "lagermod.feedback.note_saved": "Note for \"%s\" saved."
+  "lagermod.feedback.note_saved": "Note for \"%s\" saved.",
+  "lagermod.tab.map": "Map",
+  "lagermod.map.legend": "Each box is a chest. Color = category, yellow = almost full, red = full, grey = empty.",
+  "lagermod.map.row": "Row %s",
+  "lagermod.place.fits": "Fits in: %s",
+  "lagermod.place.fits_free": "Fits in: %s (%s free)",
+  "lagermod.place.none": "No fitting chest with space found.",
+  "lagermod.scan.bar_ender": "⟳ Save ender chest",
+  "lagermod.scan.ender": "Save ender chest",
+  "lagermod.scan.ender_hint": "Goes into its own storage \"Ender chest\", separate from the main storage.",
+  "lagermod.editor.chestMap": "Chest map",
+  "lagermod.editor.placeHint": "\"Fits in\" for items",
+  "lagermod.editor.enderStorage": "Ender chest as own storage"
 }

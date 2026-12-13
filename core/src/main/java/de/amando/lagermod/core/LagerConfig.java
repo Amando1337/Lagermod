@@ -54,6 +54,12 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> categories = new ConfigProperty<>(true);
   /** Kategorien in ihrer Farbe zeigen. */
   private final ConfigProperty<Boolean> categoryColors = new ConfigProperty<>(true);
+  /** Reiter "Karte" mit allen Kisten als Kästchen. */
+  private final ConfigProperty<Boolean> chestMap = new ConfigProperty<>(true);
+  /** "Passt in: …" beim gewählten Item. */
+  private final ConfigProperty<Boolean> placeHint = new ConfigProperty<>(true);
+  /** Endertruhe beim Scannen in ein eigenes Lager. */
+  private final ConfigProperty<Boolean> enderStorage = new ConfigProperty<>(true);
   /** Beim Scannen den Inhalt von Shulkerboxen mitzählen. */
   private final ConfigProperty<Boolean> countShulkers = new ConfigProperty<>(true);
   /** Hinweis im Chat, wenn Kisten lange nicht gescannt wurden. */
@@ -161,6 +167,18 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> categoryColors() {
     return this.categoryColors;
+  }
+
+  public ConfigProperty<Boolean> chestMap() {
+    return this.chestMap;
+  }
+
+  public ConfigProperty<Boolean> placeHint() {
+    return this.placeHint;
+  }
+
+  public ConfigProperty<Boolean> enderStorage() {
+    return this.enderStorage;
   }
 
   public ConfigProperty<Boolean> countShulkers() {

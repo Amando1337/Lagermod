@@ -479,6 +479,85 @@ public final class LagerService {
     this.changed();
   }
 
+  // ===== Endertruhe =====
+
+  public static final String ENDER_ROW = "Ender";
+
+  /** Das Lager der Endertruhe; wird beim ersten Mal angelegt. */
+  public Storage enderStorage() {
+    for (Storage storage : this.store.getStorages()) {
+      if (storage.isEnder()) {
+        return storage;
+      }
+    }
+    Storage storage = new Storage("Endertruhe");
+    storage.setEnder(true);
+    this.store.getStorages().add(storage);
+    this.changed();
+    return storage;
+  }
+
+  /** Die eine Kiste im Endertruhen-Lager, oder null, wenn noch nie gescannt. */
+  public StorageChest enderChest() {
+    for (Storage storage : this.store.getStorages()) {
+      if (storage.isEnder()) {
+        return storage.findChest(ENDER_ROW, "1", ChestPosition.NONE);
+      }
+    }
+    return null;
+  }
+
+  /** Übernimmt den Inhalt der Endertruhe in ihr eigenes Lager und wechselt dorthin. */
+  public StorageChest applyEnderScan(Map<String, ScannedItem> contents, int slots,
+      int usedSlots) {
+    Storage ender = this.enderStorage();
+    this.store.setActiveStorage(ender.getId());
+    StorageChest chest = this.applyScan(ender.findChest(ENDER_ROW, "1", ChestPosition.NONE),
+        null, ENDER_ROW, "1", ChestPosition.NONE, contents, slots, usedSlots);
+    if (chest.getName() == null) {
+      chest.setName("Endertruhe");
+    }
+    return chest;
+  }
+
+  // ===== Wo passt das hin? =====
+
+  /**
+   * Vorschlag, wohin ein Item gehört: zuerst eine Kiste, in der es schon liegt und die noch Platz
+   * hat, dann eine Kiste, deren Kategorie-Notiz das Item nennt, dann eine leere Kiste.
+   *
+   * @return die Kiste, oder null, wenn nichts passt
+   */
+  public StorageChest suggestPlace(ItemSummary summary) {
+    StorageChest best = null;
+    for (StockRow place : summary.places()) {
+      StorageChest chest = place.chest();
+      if (chest.freeSlots() != 0 && (best == null || chest.freeSlots() > best.freeSlots())) {
+        best = chest;
+      }
+    }
+    if (best != null) {
+      return best;
+    }
+    String label = summary.label().toLowerCase(Locale.ROOT);
+    String name = summary.name().toLowerCase(Locale.ROOT);
+    for (StorageChest chest : this.activeStorage().getChests()) {
+      String note = this.categoryNote(chest.getCategory());
+      if (note != null && chest.freeSlots() != 0) {
+        String lower = note.toLowerCase(Locale.ROOT);
+        if ((!label.isEmpty() && lower.contains(label)) || (!name.isEmpty() && lower.contains(name))) {
+          return chest;
+        }
+      }
+    }
+    for (StorageChest chest : this.activeStorage().getChests()) {
+      if (chest.getItems().isEmpty()) {
+        return chest;
+      }
+    }
+    return null;
+  }
+
   // ===== Kategorien, Vorschläge, Erinnerungen =====
 
   /** Alle Kategorien der Kisten im aktiven Lager, alphabetisch. */

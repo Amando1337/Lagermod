@@ -13,6 +13,8 @@ public class Storage {
 
   private String id;
   private String name;
+  /** Lager für die Endertruhe (Inhalt ist überall gleich, gehört zum Spieler). */
+  private boolean ender;
   private List<StorageChest> chests = new ArrayList<>();
   /** Im HUD angezeigte Items (Summen-Schlüssel). */
   private List<String> pinned = new ArrayList<>();
@@ -148,6 +150,14 @@ public class Storage {
 
   public Map<String, Integer> getMinimums() {
     return this.minimums;
+  }
+
+  public boolean isEnder() {
+    return this.ender;
+  }
+
+  public void setEnder(boolean ender) {
+    this.ender = ender;
   }
 
   public String getId() {

@@ -279,7 +279,7 @@ public class LagerScreen extends SimpleActivity {
     HorizontalListWidget tabs = new HorizontalListWidget();
     tabs.addId("lager-tabs");
     if (this.tab == Tab.MAP && !this.addon.configuration().chestMap().get()) {
-      this.tab = Tab.CHESTS;
+      this.tab = this.addon.configuration().chestsTab().get() ? Tab.CHESTS : Tab.ITEMS;
     }
     if (this.tab == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
       this.tab = Tab.ITEMS;

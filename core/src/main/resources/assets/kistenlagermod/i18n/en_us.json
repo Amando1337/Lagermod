@@ -85,8 +85,8 @@
   "lagermod.card.item_detail": "%s · %s chests",
   "lagermod.card.checked_today": "checked today",
   "lagermod.card.checked_days": "checked %s days ago",
-  "lagermod.empty.no_low": "Nothing is low. Set a minimum on an item to see it here.",
-  "lagermod.low.detail": "%s in stock, minimum %s, missing %s",
+  "lagermod.empty.no_low": "Nothing set yet. Enter an item and a minimum above.",
+  "lagermod.low.detail": "Left %s · Warn below %s · Missing %s",
   "lagermod.storage.title": "Manage storages",
   "lagermod.storage.row": "%s · %s chests, %s items",
   "lagermod.storage.row_active": "▶ %s · %s chests, %s items",
@@ -255,5 +255,11 @@
   "lagermod.category.content_row": "%s  in %s",
   "lagermod.empty.category": "Nothing here yet. Enter item, amount and chest above, then \"Store\".",
   "lagermod.feedback.stored": "✔ Stored %s× %s in %s.",
-  "lagermod.feedback.other_category": " This chest belongs to %s, its category stays."
+  "lagermod.feedback.other_category": " This chest belongs to %s, its category stays.",
+  "lagermod.btn.take_out": "Take out",
+  "lagermod.low.form_title": "When is it low? Enter item and minimum (0 = no warning)",
+  "lagermod.placeholder.minimum": "Minimum",
+  "lagermod.btn.set_minimum": "Set",
+  "lagermod.feedback.minimum_set": "%s: warning below %s.",
+  "lagermod.feedback.minimum_removed": "%s: no more warning."
 }

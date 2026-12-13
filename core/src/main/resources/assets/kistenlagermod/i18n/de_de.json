@@ -85,8 +85,8 @@
   "lagermod.card.item_detail": "%s · %s Kisten",
   "lagermod.card.checked_today": "heute geprüft",
   "lagermod.card.checked_days": "vor %s Tagen geprüft",
-  "lagermod.empty.no_low": "Nichts ist knapp. Setze bei einem Item ein Minimum, um es hier zu sehen.",
-  "lagermod.low.detail": "%s da, Minimum %s, es fehlen %s",
+  "lagermod.empty.no_low": "Noch nichts eingetragen. Trag oben ein Item und die Mindestmenge ein.",
+  "lagermod.low.detail": "Noch da %s · Warnen ab %s · Fehlt %s",
   "lagermod.storage.title": "Lager verwalten",
   "lagermod.storage.row": "%s · %s Kisten, %s Items",
   "lagermod.storage.row_active": "▶ %s · %s Kisten, %s Items",
@@ -255,5 +255,11 @@
   "lagermod.category.content_row": "%s  in %s",
   "lagermod.empty.category": "Hier liegt noch nichts. Item, Anzahl und Kiste oben eintragen, dann „Einlagern“.",
   "lagermod.feedback.stored": "✔ %s× %s in %s eingelagert.",
-  "lagermod.feedback.other_category": " Die Kiste gehört zu %s, ihre Kategorie bleibt."
+  "lagermod.feedback.other_category": " Die Kiste gehört zu %s, ihre Kategorie bleibt.",
+  "lagermod.btn.take_out": "Auslagern",
+  "lagermod.low.form_title": "Wann ist es knapp? Item und Mindestmenge eintragen (0 = keine Warnung)",
+  "lagermod.placeholder.minimum": "Mindestens",
+  "lagermod.btn.set_minimum": "Eintragen",
+  "lagermod.feedback.minimum_set": "%s: Warnung, wenn weniger als %s da sind.",
+  "lagermod.feedback.minimum_removed": "%s: keine Warnung mehr."
 }

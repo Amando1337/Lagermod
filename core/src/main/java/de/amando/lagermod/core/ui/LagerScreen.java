@@ -1104,6 +1104,42 @@ public class LagerScreen extends SimpleActivity {
   // ----- Wird knapp -----
 
   private void buildLowView(FlexibleContentWidget root) {
+    // Mindestmenge eintragen: ab wie viel ein Item knapp ist
+    FlexibleContentWidget form = new FlexibleContentWidget();
+    form.orientation().set(FlexibleContentOrientation.VERTICAL);
+    form.addId("lager-form");
+    ComponentWidget formTitle = ComponentWidget.component(Component.translatable(
+        "lagermod.low.form_title"));
+    formTitle.addId("lager-form-title");
+    form.addContent(formTitle);
+    this.itemInput = this.field("lagermod.placeholder.item", "lager-field", this.keptItem);
+    this.amountInput = this.field("lagermod.placeholder.minimum", "lager-field-amount",
+        this.keptAmount);
+    ButtonWidget set = ButtonWidget.component(Component.translatable("lagermod.btn.set_minimum"),
+        () -> {
+          this.keepForm();
+          int value = StackFormat.parse(this.keptAmount);
+          if (this.keptItem.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.invalid_name"), true);
+          } else if (value < 0) {
+            this.say(Component.translatable("lagermod.feedback.invalid_amount"), true);
+          } else {
+            this.lager().setMinimumByName(this.keptItem, value);
+            this.say(value == 0
+                ? Component.translatable("lagermod.feedback.minimum_removed",
+                    Component.text(capitalize(this.keptItem)))
+                : Component.translatable("lagermod.feedback.minimum_set",
+                    Component.text(capitalize(this.keptItem)),
+                    Component.text(StackFormat.number(value))), false);
+            this.keptItem = "";
+            this.keptAmount = "";
+          }
+          this.reload();
+        });
+    set.addId("lager-btn-small");
+    form.addContent(this.row("lager-form-row", this.column(this.itemInput),
+        this.column(this.amountInput), set));
+    root.addContent(form);
     this.addFeedback(root);
     HorizontalListWidget bar = new HorizontalListWidget();
     bar.addId("lager-list-bar");
@@ -1128,7 +1164,7 @@ public class LagerScreen extends SimpleActivity {
     this.list = null;
     VerticalListWidget<Widget> lowList = new VerticalListWidget<>();
     lowList.addId("lager-list");
-    List<ItemSummary> low = this.lager().lowStock();
+    List<ItemSummary> low = this.lager().minimumItems();
     if (low.isEmpty()) {
       DivWidget emptyPanel = new DivWidget();
       emptyPanel.addId("lager-empty-panel");
@@ -1153,16 +1189,15 @@ public class LagerScreen extends SimpleActivity {
       ComponentWidget amount = ComponentWidget.text(StackFormat.number(summary.total()) + " / "
           + StackFormat.number(summary.minimum()));
       amount.addId(summary.isLow() || summary.total() == 0 ? "lager-card-amount-low"
-          : "lager-card-amount-warn");
+          : summary.isNearlyLow() ? "lager-card-amount-warn" : "lager-card-amount-ok");
       row.addChild(icon);
       row.addChild(name);
       row.addChild(detail);
       row.addChild(amount);
       row.setPressable(() -> {
-        this.tab = Tab.ITEMS;
-        this.clearSelection();
-        this.selectedKey = summary.key();
-        this.keptItem = summary.name();
+        // Zum Ändern: Item und Mindestmenge oben ins Feld
+        this.keptItem = summary.label();
+        this.keptAmount = String.valueOf(summary.minimum());
         this.reload();
       });
       lowList.addChild(row);
@@ -1692,9 +1727,12 @@ public class LagerScreen extends SimpleActivity {
 
     // 3. Einlagern
     ButtonWidget store = ButtonWidget.component(Component.translatable("lagermod.btn.store"),
-        () -> this.storeInCategory(category));
+        () -> this.storeInCategory(category, true));
     store.addId("lager-btn-add");
-    form.addContent(this.row("lager-form-row", store));
+    ButtonWidget takeOut = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.take_out"), () -> this.storeInCategory(category, false));
+    takeOut.addId("lager-btn-remove");
+    form.addContent(this.row("lager-form-row", store, takeOut));
 
     // Farbe und Notiz
     if (this.addon.configuration().categoryColors().get()) {
@@ -1779,10 +1817,21 @@ public class LagerScreen extends SimpleActivity {
   }
 
   /** Einlagern auf der Kategorie-Seite: wie "Hinzufügen", die Kiste bekommt die Kategorie. */
-  private void storeInCategory(String category) {
+  private void storeInCategory(String category, boolean add) {
     this.keepForm();
     ChestPosition position = POSITIONS[this.positionIndex];
     int amount = StackFormat.parse(this.keptAmount);
+    if (!add) {
+      // Auslagern: wie "Entfernen"
+      ChangeResult removed = this.lager().remove(this.keptItem, amount, this.keptRow,
+          this.keptChest, position);
+      this.say(this.describe(removed, this.keptItem), !removed.success());
+      if (removed.success()) {
+        this.keptAmount = "";
+      }
+      this.reload();
+      return;
+    }
     ChangeResult result = this.lager().add(this.keptItem, amount, this.keptRow, this.keptChest,
         position);
     if (result.success()) {

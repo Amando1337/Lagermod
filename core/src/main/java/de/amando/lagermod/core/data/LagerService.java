@@ -377,6 +377,25 @@ public final class LagerService {
     return chests;
   }
 
+  /** Alle Items mit Mindestbestand, knappe zuerst (für den Reiter "Knapp"). */
+  public List<ItemSummary> minimumItems() {
+    Storage storage = this.activeStorage();
+    Map<String, ItemSummary> present = new LinkedHashMap<>();
+    for (ItemSummary summary : this.summaries("")) {
+      present.put(summary.key(), summary);
+    }
+    List<ItemSummary> result = new ArrayList<>();
+    for (Map.Entry<String, Integer> entry : storage.getMinimums().entrySet()) {
+      ItemSummary summary = present.get(entry.getKey());
+      result.add(summary != null ? summary : new ItemSummary(entry.getKey(),
+          displayName(entry.getKey()), 0, entry.getValue(),
+          storage.isPinnedAnywhere(entry.getKey()), List.of()));
+    }
+    result.sort(Comparator.comparingDouble(
+        (ItemSummary summary) -> summary.total() / (double) summary.minimum()));
+    return result;
+  }
+
   /** Alle Items, die unter oder knapp über ihrem Mindestbestand liegen. */
   public List<ItemSummary> lowStock() {
     Storage storage = this.activeStorage();
@@ -840,6 +859,32 @@ public final class LagerService {
       return clean;
     }
     return custom ? itemId + "#" + clean : itemId;
+  }
+
+  /**
+   * Mindestbestand über den Namen setzen (Reiter "Knapp"). 0 entfernt ihn.
+   *
+   * @return der Summen-Schlüssel, oder null bei leerem Namen
+   */
+  public String setMinimumByName(String name, int minimum) {
+    String clean = StoredItem.normalizeName(name);
+    if (clean.isEmpty()) {
+      return null;
+    }
+    String key = null;
+    for (ItemSummary summary : this.summaries("")) {
+      if (summary.name().equals(clean)
+          || StoredItem.normalizeName(summary.label()).equals(clean)) {
+        key = summary.key();
+        break;
+      }
+    }
+    if (key == null) {
+      String itemId = this.resolveId(clean);
+      key = itemId != null ? itemId : clean;
+    }
+    this.setMinimum(key, minimum);
+    return key;
   }
 
   public void setMinimum(String key, int minimum) {

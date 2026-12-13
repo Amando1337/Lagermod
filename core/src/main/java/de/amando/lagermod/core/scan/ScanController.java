@@ -178,7 +178,7 @@ public class ScanController {
     if (this.ender) {
       return this.addon.lager().enderChest();
     }
-    return this.addon.lager().activeStorage().findChestAt(this.openedAt);
+    return this.addon.lager().scanStorage().findChestAt(this.openedAt);
   }
 
   /** Liest die Kiste und öffnet das Lagerfenster zum Bestätigen. Es wird nichts geklickt. */

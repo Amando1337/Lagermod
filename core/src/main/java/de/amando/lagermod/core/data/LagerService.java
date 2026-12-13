@@ -216,6 +216,10 @@ public final class LagerService {
       String number, ChestPosition position, Map<String, ScannedItem> contents, int slots,
       int usedSlots) {
     this.remember();
+    if (location != null && this.activeStorage().isEnder()) {
+      // Normale Kiste gescannt, während die Endertruhe offen war: zurück ins Hauptlager
+      this.store.setActiveStorage(this.scanStorage().getId());
+    }
     Storage storage = this.activeStorage();
     StorageChest chest = existing;
     if (chest == null) {
@@ -495,6 +499,25 @@ public final class LagerService {
     this.store.getStorages().add(storage);
     this.changed();
     return storage;
+  }
+
+  /**
+   * Lager für normale Kisten-Scans: das aktive Lager, außer es ist das Endertruhen-Lager. Dann
+   * das erste andere Lager (wird bei Bedarf angelegt).
+   */
+  public Storage scanStorage() {
+    Storage active = this.activeStorage();
+    if (!active.isEnder()) {
+      return active;
+    }
+    for (Storage storage : this.store.getStorages()) {
+      if (!storage.isEnder()) {
+        return storage;
+      }
+    }
+    Storage fresh = new Storage(LagerStore.DEFAULT_STORAGE_NAME);
+    this.store.getStorages().add(fresh);
+    return fresh;
   }
 
   /** Die eine Kiste im Endertruhen-Lager, oder null, wenn noch nie gescannt. */

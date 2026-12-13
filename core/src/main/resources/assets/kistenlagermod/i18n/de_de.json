@@ -261,5 +261,6 @@
   "lagermod.placeholder.minimum": "Mindestens",
   "lagermod.btn.set_minimum": "Eintragen",
   "lagermod.feedback.minimum_set": "%s: Warnung, wenn weniger als %s da sind.",
-  "lagermod.feedback.minimum_removed": "%s: keine Warnung mehr."
+  "lagermod.feedback.minimum_removed": "%s: keine Warnung mehr.",
+  "lagermod.editor.chestsTab": "Reiter „Kisten“ zeigen"
 }

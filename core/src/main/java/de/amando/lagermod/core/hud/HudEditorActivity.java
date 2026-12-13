@@ -308,6 +308,8 @@ public class HudEditorActivity extends Activity {
         config.categoryColors()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.categoryPages"),
         config.categoryPages()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.chestsTab"),
+        config.chestsTab()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.chestMap"),
         config.chestMap()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.projects"),

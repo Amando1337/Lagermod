@@ -60,6 +60,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> projects = new ConfigProperty<>(true);
   /** Kategorien im Reiter "Lager" mit eigener Seite zum Einlagern. */
   private final ConfigProperty<Boolean> categoryPages = new ConfigProperty<>(true);
+  /** Reiter "Kisten" oben zeigen (aus: Kisten über Karte und Kategorien). */
+  private final ConfigProperty<Boolean> chestsTab = new ConfigProperty<>(false);
   /** "Passt in: …" beim gewählten Item. */
   private final ConfigProperty<Boolean> placeHint = new ConfigProperty<>(true);
   /** Endertruhe beim Scannen in ein eigenes Lager. */
@@ -175,6 +177,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> chestMap() {
     return this.chestMap;
+  }
+
+  public ConfigProperty<Boolean> chestsTab() {
+    return this.chestsTab;
   }
 
   public ConfigProperty<Boolean> categoryPages() {

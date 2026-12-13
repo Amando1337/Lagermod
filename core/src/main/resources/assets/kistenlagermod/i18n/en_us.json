@@ -261,5 +261,6 @@
   "lagermod.placeholder.minimum": "Minimum",
   "lagermod.btn.set_minimum": "Set",
   "lagermod.feedback.minimum_set": "%s: warning below %s.",
-  "lagermod.feedback.minimum_removed": "%s: no more warning."
+  "lagermod.feedback.minimum_removed": "%s: no more warning.",
+  "lagermod.editor.chestsTab": "Show \"Chests\" tab"
 }

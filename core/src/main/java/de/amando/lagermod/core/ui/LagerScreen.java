@@ -291,6 +291,11 @@ public class LagerScreen extends SimpleActivity {
       if (value == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
         continue;
       }
+      // Reiter "Kisten" nur mit Schalter; über Karte oder Scan kommt man trotzdem hin
+      if (value == Tab.CHESTS && !this.addon.configuration().chestsTab().get()
+          && this.tab != Tab.CHESTS) {
+        continue;
+      }
       Component label = Component.translatable(value.key);
       if (value == Tab.LOW) {
         int low = this.lager().lowStock().size();

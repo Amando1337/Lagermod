@@ -156,8 +156,8 @@ public class HudEditorActivity extends Activity {
       return;
     }
     int index = Math.max(0, panels.indexOf(this.panel()));
+    this.finishEditing();
     this.panel = panels.get(Math.floorMod(index + direction, panels.size()));
-    this.editingName = false;
   }
 
   private boolean isDeleteArmed() {
@@ -188,6 +188,7 @@ public class HudEditorActivity extends Activity {
   @Override
   public void onCloseScreen() {
     super.onCloseScreen();
+    this.finishEditing();
     this.addon.setHudEditorOpen(false);
     // Schließen mit X oder ESC behält die Änderungen, wie "Speichern"
     this.save();
@@ -215,9 +216,9 @@ public class HudEditorActivity extends Activity {
         () -> {
           HudPanel added = this.addon.lager().addPanel();
           if (added != null) {
+            this.finishEditing();
             this.panel = added;
-            this.editingName = true;
-            this.freshName = true;
+            this.startEditing();
           }
         },
         () -> {
@@ -544,7 +545,9 @@ public class HudEditorActivity extends Activity {
     float x = (float) mouse.getXDouble();
     float y = (float) mouse.getYDouble();
 
-    this.editingName = this.editingName && this.isInsidePanel(x, y);
+    if (this.editingName && !this.isInsidePanel(x, y)) {
+      this.finishEditing();
+    }
     if (!this.isInsidePanel(x, y)) {
       LagerHud hud = this.addon.hud();
       List<HudPanel> panels = this.addon.lager().hudPanels();
@@ -611,8 +614,11 @@ public class HudEditorActivity extends Activity {
         } else if (row instanceof ColorRow colorRow) {
           colorRow.click(x, this.rowX());
         } else if (row instanceof NameRow) {
-          this.editingName = !this.editingName;
-          this.freshName = false;
+          if (this.editingName) {
+            this.finishEditing();
+          } else {
+            this.startEditing();
+          }
         }
         break;
       }
@@ -663,12 +669,9 @@ public class HudEditorActivity extends Activity {
   public boolean keyPressed(Key key, InputType type) {
     if (this.editingName) {
       if (key == Key.ESCAPE || key == Key.ENTER) {
-        this.editingName = false;
-      } else if (key == Key.BACK) {
-        String name = this.panel().getName();
-        if (name.length() > 1) {
-          this.panel().setName(name.substring(0, name.length() - 1));
-        }
+        this.finishEditing();
+      } else if (key == Key.BACK && !this.nameDraft.isEmpty()) {
+        this.nameDraft = this.nameDraft.substring(0, this.nameDraft.length() - 1);
       }
       return true;
     }
@@ -680,19 +683,30 @@ public class HudEditorActivity extends Activity {
 
   @Override
   public boolean charTyped(Key key, char character) {
-    if (this.editingName && character >= ' ' && character != 127) {
-      String name = this.panel().getName();
-      if (name.length() < 24) {
-        // Ein frischer Name ("Tafel 2") wird beim ersten Tippen ersetzt
-        this.panel().setName(this.freshName ? String.valueOf(character) : name + character);
-        this.freshName = false;
-      }
+    if (this.editingName && character >= ' ' && character != 127
+        && this.nameDraft.length() < 24) {
+      this.nameDraft += character;
     }
     return true;
   }
 
-  /** Ist der Name noch der automatische ("Tafel 2")? Dann ersetzt Tippen ihn ganz. */
-  private boolean freshName;
+  /** Was gerade als Name getippt wird. Beginnt leer. */
+  private String nameDraft = "";
+
+  /** Namensfeld leeren und tippen lassen. */
+  private void startEditing() {
+    this.editingName = true;
+    this.nameDraft = "";
+  }
+
+  /** Getippten Namen übernehmen. Leer gelassen bleibt der alte Name. */
+  private void finishEditing() {
+    if (this.editingName && !this.nameDraft.isBlank()) {
+      this.panel().setName(this.nameDraft);
+    }
+    this.editingName = false;
+    this.nameDraft = "";
+  }
 
   private boolean isInsidePanel(float x, float y) {
     return x >= this.panelX && x < this.panelX + PANEL_WIDTH
@@ -826,8 +840,8 @@ public class HudEditorActivity extends Activity {
       if (mouseX >= x + width - SWITCH_WIDTH - 4.0F) {
         clicked.setVisible(!clicked.isVisible());
       } else {
+        HudEditorActivity.this.finishEditing();
         HudEditorActivity.this.panel = clicked;
-        HudEditorActivity.this.editingName = false;
       }
     }
 
@@ -927,7 +941,8 @@ public class HudEditorActivity extends Activity {
       float boxWidth = x + width - boxX;
       canvas.submitRelativeRoundedRect(boxX, y, boxWidth, height,
           editing ? 0xFF3A3648 : RESET_BACKGROUND, BUTTON_SHAPE);
-      String name = HudEditorActivity.this.panel().getName();
+      String name = editing ? HudEditorActivity.this.nameDraft
+          : HudEditorActivity.this.panel().getName();
       boolean blink = editing && (System.currentTimeMillis() / 500L) % 2L == 0L;
       String shown = name + (blink ? "_" : "");
       while (canvas.getTextWidth(shown) > boxWidth - 8.0F && shown.length() > 2) {

@@ -53,7 +53,12 @@ public class Tool {
     if (this.name != null && !this.name.isEmpty()) {
       return this.name;
     }
-    if (this.material == null || this.material.isEmpty()) {
+    boolean special = this.material != null && (this.material.equalsIgnoreCase("Opitem")
+        || this.material.equalsIgnoreCase("Casten Item"));
+    // Angel, Bogen und Schere haben kein Material
+    if (this.material == null || this.material.isEmpty() || (!special
+        && ("Angel".equals(this.type) || "Bogen".equals(this.type)
+            || "Schere".equals(this.type)))) {
       return this.type;
     }
     // OP-Items vom Server: Material unbekannt

@@ -1294,7 +1294,7 @@ public class LagerScreen extends SimpleActivity {
     places.add("Endertruhe");
     int chestCount = 0;
     for (StorageChest chest : this.lager().chests("")) {
-      if (chestCount++ >= 6) {
+      if (chestCount++ >= 9) {
         continue;
       }
       places.add("Kiste " + chest.getRow() + " " + chest.getNumber());

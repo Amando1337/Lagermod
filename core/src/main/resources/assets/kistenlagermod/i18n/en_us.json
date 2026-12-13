@@ -234,5 +234,6 @@
   "lagermod.editor.projects": "Projects",
   "lagermod.editor.showProject": "Show project progress",
   "lagermod.editor.projectPick": "Project: %s  (click = next)",
-  "lagermod.editor.projectNone": "No project yet (\"Projects\" tab, F8)"
+  "lagermod.editor.projectNone": "No project yet (\"Projects\" tab, F8)",
+  "lagermod.form.category": "Category:"
 }

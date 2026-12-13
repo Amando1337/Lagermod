@@ -234,5 +234,6 @@
   "lagermod.editor.projects": "Projekte",
   "lagermod.editor.showProject": "Projekt-Fortschritt zeigen",
   "lagermod.editor.projectPick": "Projekt: %s  (klicken = nächstes)",
-  "lagermod.editor.projectNone": "Noch kein Projekt (Reiter „Projekte“, F8)"
+  "lagermod.editor.projectNone": "Noch kein Projekt (Reiter „Projekte“, F8)",
+  "lagermod.form.category": "Kategorie:"
 }

@@ -90,6 +90,8 @@ public class LagerScreen extends SimpleActivity {
   private static Sort sort = Sort.NAME;
   private static String categoryFilter;
   private static String selectedProjectId;
+  /** Beim Eintragen gewählte Kategorie für die Kiste, null = keine ändern. */
+  private static String formCategory;
 
   private final LagerAddon addon;
   private ScanSession scan;
@@ -355,7 +357,7 @@ public class LagerScreen extends SimpleActivity {
           categoryFilter == null, null));
       int shown = 0;
       for (String category : categories) {
-        if (shown++ >= 6) {
+        if (shown++ >= 10) {
           break;
         }
         controls.addEntry(this.chip(this.categoryLabel(category),
@@ -433,6 +435,9 @@ public class LagerScreen extends SimpleActivity {
         this.column(this.amountInput)));
     form.addContent(this.row("lager-form-row", this.column(this.rowInput),
         this.column(this.chestInput), this.column(this.positionButton)));
+    if (this.addon.configuration().categories().get()) {
+      form.addContent(this.buildFormCategoryRow());
+    }
 
     ButtonWidget add = ButtonWidget.component(Component.translatable("lagermod.btn.add"),
         () -> this.applyChange(true));
@@ -581,6 +586,7 @@ public class LagerScreen extends SimpleActivity {
       StorageChest chest = this.lager().activeStorage().findChestById(this.selectedChestId);
       if (chest != null) {
         panel.addContent(this.buildCategoryRow(chest));
+        panel.addContent(this.buildJobCategoryRow(chest));
         if (chest.getCategory() != null) {
           panel.addContent(this.buildCategoryNoteRow(chest.getCategory()));
           if (this.addon.configuration().categoryColors().get()) {
@@ -608,6 +614,52 @@ public class LagerScreen extends SimpleActivity {
         });
     save.addId("lager-btn-small");
     return this.row("lager-form-row", this.column(this.categoryInput), save);
+  }
+
+  /** Kategorie beim Eintragen: Jobs und eigene Kategorien, Klick wählt oder hebt auf. */
+  private HorizontalListWidget buildFormCategoryRow() {
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-chip-row");
+    ComponentWidget label = ComponentWidget.component(Component.translatable(
+        "lagermod.form.category"));
+    label.addId("lager-chip-label");
+    row.addEntry(label);
+    int shown = 0;
+    for (String category : this.lager().categories()) {
+      if (shown++ >= 10) {
+        break;
+      }
+      boolean active = category.equalsIgnoreCase(formCategory);
+      ButtonWidget chip = ButtonWidget.component(this.categoryLabel(category), () -> {
+        this.keepForm();
+        formCategory = active ? null : category;
+        this.reload();
+      });
+      chip.addId(active ? "lager-chip-active" : "lager-chip");
+      row.addEntry(chip);
+    }
+    return row;
+  }
+
+  /** Job-Kategorien zum Anklicken: ein Klick setzt die Kategorie der Kiste. */
+  private HorizontalListWidget buildJobCategoryRow(StorageChest chest) {
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-chip-row");
+    for (String job : de.amando.lagermod.core.data.LagerService.JOB_CATEGORIES) {
+      boolean active = job.equalsIgnoreCase(chest.getCategory());
+      ButtonWidget chip = ButtonWidget.component(this.categoryLabel(job), () -> {
+        this.keepForm();
+        this.lager().setCategory(chest, active ? "" : job);
+        this.keptCategory = active ? "" : job;
+        this.say(active ? Component.translatable("lagermod.feedback.category_cleared")
+            : Component.translatable("lagermod.feedback.category_saved", Component.text(job)),
+            false);
+        this.reload();
+      });
+      chip.addId(active ? "lager-chip-active" : "lager-chip");
+      row.addEntry(chip);
+    }
+    return row;
   }
 
   /** Notiz zur Kategorie: was in diese Kisten gehört, z. B. "Eisen, Gold, Diamant". */
@@ -1755,6 +1807,10 @@ public class LagerScreen extends SimpleActivity {
     this.say(this.describe(result, this.keptItem), !result.success());
     if (result.success()) {
       this.keptAmount = "";
+      if (add && formCategory != null && this.addon.configuration().categories().get()) {
+        this.lager().assignCategory(this.lager().activeStorage().findChest(
+            this.keptRow, this.keptChest, position), formCategory);
+      }
     }
     this.reload();
   }

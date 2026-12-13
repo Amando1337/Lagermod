@@ -795,3 +795,23 @@
     background-color: rgba(255, 255, 255, 0.04);
     text-color: #6B6B7B;
 }
+
+/* ===== Job-Kategorien zum Anklicken ===== */
+.lager-chip-row {
+    width: 100%;
+    height: 14;
+    layout: stack;
+    space-between-entries: 3;
+}
+.lager-chip-label {
+    width: fit-content;
+    height: 14;
+    text-color: #B4B4C4;
+    font-size: 0.7;
+    padding: 3 0 0 0;
+}
+
+/* Sortier-Knopf fest breit, damit die Schrift nicht übersteht */
+.lager-list-bar-controls .lager-chip-sort {
+    width: 84;
+}

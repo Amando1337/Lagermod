@@ -311,6 +311,26 @@ public final class LagerService {
   }
 
   public List<ItemSummary> summaries(String query, String category) {
+    boolean all = (query == null || query.isBlank()) && category == null;
+    if (all && this.summaryCache != null && this.summaryCacheRevision == this.revision
+        && this.summaryCacheStorage == this.activeStorage()) {
+      return new ArrayList<>(this.summaryCache);
+    }
+    List<ItemSummary> result = this.computeSummaries(query, category);
+    if (all) {
+      this.summaryCache = new ArrayList<>(result);
+      this.summaryCacheRevision = this.revision;
+      this.summaryCacheStorage = this.activeStorage();
+    }
+    return result;
+  }
+
+  /** Letzte vollständige Liste, für HUD und Tooltip (jedes Bild neu rechnen ist teuer). */
+  private List<ItemSummary> summaryCache;
+  private long summaryCacheRevision = -1L;
+  private Storage summaryCacheStorage;
+
+  private List<ItemSummary> computeSummaries(String query, String category) {
     Storage storage = this.activeStorage();
     Map<String, List<StockRow>> byKey = new LinkedHashMap<>();
     for (StockRow row : this.rows(query, category)) {
@@ -599,15 +619,25 @@ public final class LagerService {
 
   // ===== Kategorien, Vorschläge, Erinnerungen =====
 
-  /** Alle Kategorien der Kisten im aktiven Lager, alphabetisch. */
+  /** OPSUCHT-Jobs, immer als Kategorien zum Auswählen da. */
+  public static final List<String> JOB_CATEGORIES =
+      List.of("Miner", "Holzfäller", "Gräber", "Fischer", "Farmer");
+
+  /** Job-Kategorien zuerst, dann die eigenen Kategorien der Kisten, alphabetisch. */
   public List<String> categories() {
-    java.util.TreeSet<String> result = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    java.util.TreeSet<String> own = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     for (StorageChest chest : this.activeStorage().getChests()) {
       if (chest.getCategory() != null) {
-        result.add(chest.getCategory());
+        own.add(chest.getCategory());
       }
     }
-    return new ArrayList<>(result);
+    List<String> result = new ArrayList<>(JOB_CATEGORIES);
+    for (String category : own) {
+      if (result.stream().noneMatch(job -> job.equalsIgnoreCase(category))) {
+        result.add(category);
+      }
+    }
+    return result;
   }
 
   /** Farbe einer Kategorie als RGB, oder null für keine. */
@@ -646,6 +676,14 @@ public final class LagerService {
       this.activeStorage().getCategoryNotes().put(key, note.trim());
     }
     this.changed();
+  }
+
+  /** Kategorie beim Eintragen setzen, ohne eigenen Rückgängig-Schritt. */
+  public void assignCategory(StorageChest chest, String category) {
+    if (chest != null && category != null && !category.isBlank()) {
+      chest.setCategory(category);
+      this.changed();
+    }
   }
 
   public void setCategory(StorageChest chest, String category) {

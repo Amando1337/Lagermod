@@ -1248,7 +1248,8 @@ public class LagerScreen extends SimpleActivity {
       boolean active = value.equalsIgnoreCase(current);
       ButtonWidget chip = ButtonWidget.component(mark(Component.text(value), active), () -> {
         this.keepForm();
-        pick.accept(active ? "" : value);
+        // Art bleibt gewählt; Material und Ort lassen sich mit zweitem Klick abwählen
+        pick.accept(active && !"lagermod.tools.type".equals(labelKey) ? "" : value);
         this.reload();
       });
       chip.addId(active ? "lager-chip-active" : "lager-chip");

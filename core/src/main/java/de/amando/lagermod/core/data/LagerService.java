@@ -626,6 +626,7 @@ public final class LagerService {
   /** Job-Kategorien zuerst, dann die eigenen Kategorien der Kisten, alphabetisch. */
   public List<String> categories() {
     java.util.TreeSet<String> own = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    own.addAll(this.activeStorage().getCustomCategories());
     for (StorageChest chest : this.activeStorage().getChests()) {
       if (chest.getCategory() != null) {
         own.add(chest.getCategory());
@@ -675,6 +676,77 @@ public final class LagerService {
     } else {
       this.activeStorage().getCategoryNotes().put(key, note.trim());
     }
+    this.changed();
+  }
+
+  /** Typische Items pro Job, zum Anklicken auf der Seite der Kategorie. */
+  public static final Map<String, List<String>> JOB_ITEMS = Map.of(
+      "miner", List.of("Stein", "Bruchstein", "Kohle", "Eisenerz", "Golderz", "Diamant",
+          "Redstone", "Lapislazuli", "Smaragd", "Tiefenschiefer"),
+      "holzfäller", List.of("Eichenstamm", "Fichtenstamm", "Birkenstamm", "Tropenbaumstamm",
+          "Akazienstamm", "Schwarzeichenstamm", "Mangrovenstamm", "Kirschstamm"),
+      "gräber", List.of("Erde", "Sand", "Kies", "Ton", "Roter Sand", "Seelensand", "Schnee"),
+      "fischer", List.of("Roher Kabeljau", "Roher Lachs", "Kugelfisch", "Tropenfisch",
+          "Seerosenblatt", "Tintenbeutel"),
+      "farmer", List.of("Weizen", "Karotte", "Kartoffel", "Rote Bete", "Kürbis", "Melone",
+          "Zuckerrohr", "Kakaobohnen", "Netherwarze"));
+
+  /** Vorschläge zum Anklicken: Job-Items, sonst Items, die schon in der Kategorie liegen. */
+  public List<String> categoryItemSuggestions(String category) {
+    List<String> preset = JOB_ITEMS.get(category.trim().toLowerCase(Locale.ROOT));
+    if (preset != null) {
+      return preset;
+    }
+    List<String> result = new ArrayList<>();
+    for (ItemSummary summary : this.summaries("", category)) {
+      if (result.size() >= 10) {
+        break;
+      }
+      result.add(summary.label());
+    }
+    return result;
+  }
+
+  public boolean isJobCategory(String category) {
+    return JOB_CATEGORIES.stream().anyMatch(job -> job.equalsIgnoreCase(category));
+  }
+
+  /** Kisten dieser Kategorie, sortiert wie in der Kisten-Liste. */
+  public List<StorageChest> chestsIn(String category) {
+    return this.chests("", category);
+  }
+
+  /** Eigene Kategorie anlegen. @return false, wenn leer oder schon vorhanden */
+  public boolean addCustomCategory(String name) {
+    if (name == null || name.isBlank()) {
+      return false;
+    }
+    String clean = name.trim();
+    if (this.categories().stream().anyMatch(category -> category.equalsIgnoreCase(clean))) {
+      return false;
+    }
+    this.remember();
+    this.activeStorage().getCustomCategories().add(clean);
+    this.changed();
+    return true;
+  }
+
+  /** Eigene Kategorie löschen: Kisten behalten ihren Inhalt, verlieren nur die Kategorie. */
+  public void deleteCategory(String category) {
+    if (category == null || this.isJobCategory(category)) {
+      return;
+    }
+    this.remember();
+    Storage storage = this.activeStorage();
+    storage.getCustomCategories().removeIf(own -> own.equalsIgnoreCase(category));
+    for (StorageChest chest : storage.getChests()) {
+      if (category.equalsIgnoreCase(chest.getCategory())) {
+        chest.setCategory(null);
+      }
+    }
+    String key = category.trim().toLowerCase(Locale.ROOT);
+    storage.getCategoryColors().remove(key);
+    storage.getCategoryNotes().remove(key);
     this.changed();
   }
 

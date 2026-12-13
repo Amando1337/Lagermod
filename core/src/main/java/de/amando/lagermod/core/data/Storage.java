@@ -28,6 +28,8 @@ public class Storage {
   private Map<String, String> categoryNotes = new LinkedHashMap<>();
   /** Bauprojekte: was man für einen Bau braucht. */
   private List<Project> projects = new ArrayList<>();
+  /** Selbst angelegte Kategorien, auch ohne Kiste. */
+  private List<String> customCategories = new ArrayList<>();
 
   public Storage() {
   }
@@ -70,6 +72,10 @@ public class Storage {
     for (StorageChest chest : this.chests) {
       chest.repair();
     }
+    if (this.customCategories == null) {
+      this.customCategories = new ArrayList<>();
+    }
+    this.customCategories.removeIf(category -> category == null || category.isBlank());
     if (this.projects == null) {
       this.projects = new ArrayList<>();
     }
@@ -77,6 +83,10 @@ public class Storage {
     for (Project project : this.projects) {
       project.repair();
     }
+  }
+
+  public List<String> getCustomCategories() {
+    return this.customCategories;
   }
 
   public List<Project> getProjects() {

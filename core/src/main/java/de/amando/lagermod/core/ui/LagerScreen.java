@@ -90,8 +90,8 @@ public class LagerScreen extends SimpleActivity {
   private static Sort sort = Sort.NAME;
   private static String categoryFilter;
   private static String selectedProjectId;
-  /** Beim Eintragen gewählte Kategorie für die Kiste, null = keine ändern. */
-  private static String formCategory;
+  /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
+  private static String openCategory;
 
   private final LagerAddon addon;
   private ScanSession scan;
@@ -111,6 +111,7 @@ public class LagerScreen extends SimpleActivity {
   private String keptNote = "";
   private String keptNoteCategory;
   private String keptProjectName = "";
+  private String keptNewCategory = "";
   private String selectedEntryKey;
   private int positionIndex;
   private String selectedKey;
@@ -128,6 +129,7 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget categoryInput;
   private TextFieldWidget noteInput;
   private TextFieldWidget projectNameInput;
+  private TextFieldWidget newCategoryInput;
   private ButtonWidget positionButton;
   private VerticalListWidget<Widget> list;
   private ScrollWidget scrollWidget;
@@ -170,6 +172,7 @@ public class LagerScreen extends SimpleActivity {
     this.categoryInput = null;
     this.noteInput = null;
     this.projectNameInput = null;
+    this.newCategoryInput = null;
 
     FlexibleContentWidget root = new FlexibleContentWidget();
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
@@ -190,7 +193,14 @@ public class LagerScreen extends SimpleActivity {
         case MAP -> this.buildMapView(root);
         case LOW -> this.buildLowView(root);
         case PROJECTS -> this.buildProjectView(root);
-        case STORAGES -> this.buildStorageView(root);
+        case STORAGES -> {
+          if (openCategory != null && this.categoryPagesOn()) {
+            this.buildCategoryPage(root, openCategory);
+          } else {
+            openCategory = null;
+            this.buildStorageView(root);
+          }
+        }
       }
     }
 
@@ -290,6 +300,7 @@ public class LagerScreen extends SimpleActivity {
       }
       ButtonWidget button = ButtonWidget.component(label, () -> {
         this.keepForm();
+        openCategory = null;
         this.tab = value;
         this.clearSelection();
         this.feedback = null;
@@ -435,9 +446,6 @@ public class LagerScreen extends SimpleActivity {
         this.column(this.amountInput)));
     form.addContent(this.row("lager-form-row", this.column(this.rowInput),
         this.column(this.chestInput), this.column(this.positionButton)));
-    if (this.addon.configuration().categories().get()) {
-      form.addContent(this.buildFormCategoryRow());
-    }
 
     ButtonWidget add = ButtonWidget.component(Component.translatable("lagermod.btn.add"),
         () -> this.applyChange(true));
@@ -614,31 +622,6 @@ public class LagerScreen extends SimpleActivity {
         });
     save.addId("lager-btn-small");
     return this.row("lager-form-row", this.column(this.categoryInput), save);
-  }
-
-  /** Kategorie beim Eintragen: Jobs und eigene Kategorien, Klick wählt oder hebt auf. */
-  private HorizontalListWidget buildFormCategoryRow() {
-    HorizontalListWidget row = new HorizontalListWidget();
-    row.addId("lager-chip-row");
-    ComponentWidget label = ComponentWidget.component(Component.translatable(
-        "lagermod.form.category"));
-    label.addId("lager-chip-label");
-    row.addEntry(label);
-    int shown = 0;
-    for (String category : this.lager().categories()) {
-      if (shown++ >= 10) {
-        break;
-      }
-      boolean active = category.equalsIgnoreCase(formCategory);
-      ButtonWidget chip = ButtonWidget.component(this.categoryLabel(category), () -> {
-        this.keepForm();
-        formCategory = active ? null : category;
-        this.reload();
-      });
-      chip.addId(active ? "lager-chip-active" : "lager-chip");
-      row.addEntry(chip);
-    }
-    return row;
   }
 
   /** Job-Kategorien zum Anklicken: ein Klick setzt die Kategorie der Kiste. */
@@ -1513,6 +1496,26 @@ public class LagerScreen extends SimpleActivity {
         });
     delete.addId("lager-btn-danger");
     panel.addContent(this.row("lager-form-row", export, importButton, delete));
+    if (this.categoryPagesOn()) {
+      this.newCategoryInput = this.field("lagermod.placeholder.new_category", "lager-field",
+          this.keptNewCategory);
+      ButtonWidget addCategory = ButtonWidget.component(Component.translatable(
+          "lagermod.btn.add_category"), () -> {
+            this.keepForm();
+            if (this.lager().addCustomCategory(this.keptNewCategory)) {
+              this.say(Component.translatable("lagermod.feedback.category_added",
+                  Component.text(this.keptNewCategory.trim())), false);
+              this.keptNewCategory = "";
+            } else {
+              this.say(Component.translatable(this.keptNewCategory.isBlank()
+                  ? "lagermod.feedback.name_missing" : "lagermod.feedback.category_exists"), true);
+            }
+            this.reload();
+          });
+      addCategory.addId("lager-btn-add");
+      panel.addContent(this.row("lager-form-row", this.column(this.newCategoryInput),
+          addCategory));
+    }
     root.addContent(panel);
     this.addFeedback(root);
 
@@ -1545,10 +1548,250 @@ public class LagerScreen extends SimpleActivity {
         this.reload();
       });
       storages.addChild(row);
+      if (active && this.categoryPagesOn()) {
+        for (String category : this.lager().categories()) {
+          storages.addChild(this.categoryListRow(category));
+        }
+      }
     }
     ScrollWidget scroll = new ScrollWidget(storages);
     scroll.addId("lager-scroll");
     root.addFlexibleContent(scroll);
+  }
+
+  // ----- Kategorien: Liste im Reiter "Lager" und eigene Seite -----
+
+  private boolean categoryPagesOn() {
+    return this.addon.configuration().categories().get()
+        && this.addon.configuration().categoryPages().get();
+  }
+
+  /** "● Miner · 3 Kisten, 12 Items      öffnen ▶" unter dem aktiven Lager. */
+  private DivWidget categoryListRow(String category) {
+    DivWidget row = new DivWidget();
+    row.addId("lager-cat-row");
+    int chests = this.lager().chestsIn(category).size();
+    int items = this.lager().summaries("", category).size();
+    ComponentWidget label = ComponentWidget.component(Component.text("     ")
+        .append(this.categoryDotLabel(category))
+        .append(Component.translatable(chests == 1 ? "lagermod.category.count_one"
+            : "lagermod.category.count", Component.text(chests), Component.text(items))));
+    label.addId("lager-storage-label");
+    ComponentWidget open = ComponentWidget.component(Component.translatable(
+        "lagermod.category.open"));
+    open.addId("lager-cat-open");
+    row.addChild(label);
+    row.addChild(open);
+    row.setPressable(() -> {
+      this.keepForm();
+      openCategory = category;
+      this.clearSelection();
+      this.keptItem = "";
+      this.keptAmount = "";
+      this.feedback = null;
+      this.reload();
+    });
+    return row;
+  }
+
+  /** Name mit Punkt, farbig wenn Farben an sind und eine Farbe gewählt ist. */
+  private Component categoryDotLabel(String category) {
+    Integer rgb = this.addon.configuration().categoryColors().get()
+        ? this.lager().categoryColor(category) : null;
+    if (rgb == null) {
+      return Component.text("● " + category);
+    }
+    return this.categoryLabel(category);
+  }
+
+  /** Seite einer Kategorie: einlagern und sehen, was schon drin liegt. */
+  private void buildCategoryPage(FlexibleContentWidget root, String category) {
+    this.list = null;
+    FlexibleContentWidget form = new FlexibleContentWidget();
+    form.orientation().set(FlexibleContentOrientation.VERTICAL);
+    form.addId("lager-form");
+
+    ButtonWidget back = ButtonWidget.component(Component.translatable("lagermod.btn.back"),
+        () -> {
+          this.keepForm();
+          openCategory = null;
+          this.clearSelection();
+          this.feedback = null;
+          this.reload();
+        });
+    back.addId("lager-btn-small");
+    ComponentWidget title = ComponentWidget.component(Component.translatable(
+        "lagermod.category.page_title", this.categoryDotLabel(category)));
+    title.addId("lager-form-title");
+    form.addContent(this.row("lager-chip-row", back, title));
+
+    // 1. Item anklicken oder eintippen
+    List<String> suggestions = this.lager().categoryItemSuggestions(category);
+    if (!suggestions.isEmpty()) {
+      form.addContent(this.hint("lagermod.category.pick_item"));
+      HorizontalListWidget items = new HorizontalListWidget();
+      items.addId("lager-chip-row");
+      for (String name : suggestions) {
+        boolean active = name.equalsIgnoreCase(this.keptItem);
+        ButtonWidget chip = ButtonWidget.component(Component.text(name), () -> {
+          this.keepForm();
+          this.keptItem = name;
+          this.reload();
+        });
+        chip.addId(active ? "lager-chip-active" : "lager-chip");
+        items.addEntry(chip);
+      }
+      form.addContent(items);
+    }
+    this.itemInput = this.field("lagermod.placeholder.item", "lager-field", this.keptItem);
+    this.amountInput = this.field("lagermod.placeholder.amount", "lager-field-amount",
+        this.keptAmount);
+    form.addContent(this.row("lager-form-row", this.column(this.itemInput),
+        this.column(this.amountInput)));
+
+    // 2. Kiste anklicken oder neue eintragen
+    List<StorageChest> chests = this.lager().chestsIn(category);
+    if (!chests.isEmpty()) {
+      form.addContent(this.hint("lagermod.category.pick_chest"));
+      HorizontalListWidget chestRow = new HorizontalListWidget();
+      chestRow.addId("lager-chip-row");
+      int shown = 0;
+      for (StorageChest chest : chests) {
+        if (shown++ >= 10) {
+          break;
+        }
+        boolean active = chest.isAt(this.keptRow, this.keptChest,
+            POSITIONS[this.positionIndex]);
+        ButtonWidget chip = ButtonWidget.component(locationLabel(chest), () -> {
+          this.keepForm();
+          this.keptRow = chest.getRow();
+          this.keptChest = chest.getNumber();
+          this.setPositionIndex(chest.getPosition());
+          this.reload();
+        });
+        chip.addId(active ? "lager-chip-active" : "lager-chip");
+        chestRow.addEntry(chip);
+      }
+      form.addContent(chestRow);
+    }
+    this.rowInput = this.field("lagermod.placeholder.row", "lager-field", this.keptRow);
+    this.chestInput = this.field("lagermod.placeholder.chest", "lager-field", this.keptChest);
+    this.positionButton = ButtonWidget.component(this.positionLabel(), this::cyclePosition);
+    this.positionButton.addId("lager-btn-position");
+    form.addContent(this.row("lager-form-row", this.column(this.rowInput),
+        this.column(this.chestInput), this.column(this.positionButton)));
+
+    // 3. Einlagern
+    ButtonWidget store = ButtonWidget.component(Component.translatable("lagermod.btn.store"),
+        () -> this.storeInCategory(category));
+    store.addId("lager-btn-add");
+    form.addContent(this.row("lager-form-row", store));
+
+    // Farbe und Notiz
+    if (this.addon.configuration().categoryColors().get()) {
+      form.addContent(this.buildCategoryColorRow(category));
+    }
+    form.addContent(this.buildCategoryNoteRow(category));
+    if (!this.lager().isJobCategory(category)) {
+      String token = "category:" + category.toLowerCase(java.util.Locale.ROOT);
+      ButtonWidget delete = ButtonWidget.component(Component.translatable(
+          token.equals(this.confirmToken) ? "lagermod.btn.confirm"
+              : "lagermod.btn.delete_category"), () -> {
+            this.keepForm();
+            if (!token.equals(this.confirmToken)) {
+              this.confirmToken = token;
+            } else {
+              this.confirmToken = null;
+              this.lager().deleteCategory(category);
+              openCategory = null;
+              this.say(Component.translatable("lagermod.feedback.category_deleted",
+                  Component.text(category)), false);
+            }
+            this.reload();
+          });
+      delete.addId("lager-btn-danger");
+      form.addContent(this.row("lager-form-row", delete));
+    }
+    root.addContent(form);
+    this.addFeedback(root);
+
+    ComponentWidget listTitle = ComponentWidget.component(Component.translatable(
+        "lagermod.category.contents", Component.text(category)));
+    listTitle.addId("lager-section-title");
+    root.addContent(listTitle);
+
+    VerticalListWidget<Widget> contents = new VerticalListWidget<>();
+    contents.addId("lager-list");
+    List<StockRow> rows = this.lager().rows("", category);
+    if (rows.isEmpty()) {
+      DivWidget emptyPanel = new DivWidget();
+      emptyPanel.addId("lager-empty-panel");
+      ComponentWidget empty = ComponentWidget.component(Component.translatable(
+          "lagermod.empty.category"));
+      empty.addId("lager-empty");
+      emptyPanel.addChild(empty);
+      contents.addChild(emptyPanel);
+    }
+    for (StockRow place : rows) {
+      DivWidget row = new DivWidget();
+      row.addId("lager-place");
+      ItemStackWidget icon = new ItemStackWidget(iconFor(place.item()));
+      icon.addId("lager-place-icon");
+      ComponentWidget label = ComponentWidget.component(Component.translatable(
+          "lagermod.category.content_row", Component.text(place.item().getLabel()),
+          locationLabel(place.chest())));
+      label.addId("lager-place-label");
+      ComponentWidget amount = ComponentWidget.text(StackFormat.number(place.item().getAmount())
+          + "×");
+      amount.addId("lager-place-amount");
+      row.addChild(icon);
+      row.addChild(label);
+      row.addChild(amount);
+      row.setPressable(() -> {
+        // Zum Nachlegen: Item und Kiste in die Felder
+        this.keepForm();
+        this.keptItem = place.item().getLabel();
+        this.keptRow = place.chest().getRow();
+        this.keptChest = place.chest().getNumber();
+        this.setPositionIndex(place.chest().getPosition());
+        this.reload();
+      });
+      contents.addChild(row);
+    }
+    ScrollWidget scroll = new ScrollWidget(contents);
+    scroll.addId("lager-scroll");
+    root.addFlexibleContent(scroll);
+  }
+
+  private ComponentWidget hint(String key) {
+    ComponentWidget hint = ComponentWidget.component(Component.translatable(key));
+    hint.addId("lager-chip-label");
+    return hint;
+  }
+
+  /** Einlagern auf der Kategorie-Seite: wie "Hinzufügen", die Kiste bekommt die Kategorie. */
+  private void storeInCategory(String category) {
+    this.keepForm();
+    ChestPosition position = POSITIONS[this.positionIndex];
+    int amount = StackFormat.parse(this.keptAmount);
+    ChangeResult result = this.lager().add(this.keptItem, amount, this.keptRow, this.keptChest,
+        position);
+    if (result.success()) {
+      StorageChest chest = this.lager().activeStorage().findChest(this.keptRow, this.keptChest,
+          position);
+      if (chest != null && !category.equalsIgnoreCase(chest.getCategory())) {
+        this.lager().assignCategory(chest, category);
+      }
+      this.say(Component.translatable("lagermod.feedback.stored",
+          Component.text(StackFormat.number(result.amount())),
+          Component.text(capitalize(this.keptItem)),
+          chest == null ? Component.text("") : locationLabel(chest)), false);
+      this.keptAmount = "";
+      this.keptItem = "";
+    } else {
+      this.say(this.describe(result, this.keptItem), true);
+    }
+    this.reload();
   }
 
   // ----- Kisten-Scan -----
@@ -1807,10 +2050,6 @@ public class LagerScreen extends SimpleActivity {
     this.say(this.describe(result, this.keptItem), !result.success());
     if (result.success()) {
       this.keptAmount = "";
-      if (add && formCategory != null && this.addon.configuration().categories().get()) {
-        this.lager().assignCategory(this.lager().activeStorage().findChest(
-            this.keptRow, this.keptChest, position), formCategory);
-      }
     }
     this.reload();
   }
@@ -1860,6 +2099,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptCategory = textOf(this.categoryInput, this.keptCategory);
     this.keptNote = textOf(this.noteInput, this.keptNote);
     this.keptProjectName = textOf(this.projectNameInput, this.keptProjectName);
+    this.keptNewCategory = textOf(this.newCategoryInput, this.keptNewCategory);
   }
 
   private static String textOf(TextFieldWidget field, String fallback) {

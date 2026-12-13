@@ -30,6 +30,8 @@ public class Storage {
   private List<Project> projects = new ArrayList<>();
   /** Selbst angelegte Kategorien, auch ohne Kiste. */
   private List<String> customCategories = new ArrayList<>();
+  /** Eingetragene Werkzeuge. */
+  private List<Tool> tools = new ArrayList<>();
 
   public Storage() {
   }
@@ -76,6 +78,13 @@ public class Storage {
       this.customCategories = new ArrayList<>();
     }
     this.customCategories.removeIf(category -> category == null || category.isBlank());
+    if (this.tools == null) {
+      this.tools = new ArrayList<>();
+    }
+    this.tools.removeIf(tool -> tool == null);
+    for (Tool tool : this.tools) {
+      tool.repair();
+    }
     if (this.projects == null) {
       this.projects = new ArrayList<>();
     }
@@ -83,6 +92,10 @@ public class Storage {
     for (Project project : this.projects) {
       project.repair();
     }
+  }
+
+  public List<Tool> getTools() {
+    return this.tools;
   }
 
   public List<String> getCustomCategories() {

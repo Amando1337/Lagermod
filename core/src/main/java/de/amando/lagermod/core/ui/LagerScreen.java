@@ -8,6 +8,7 @@ import de.amando.lagermod.core.data.ItemSummary;
 import de.amando.lagermod.core.data.LagerService;
 import de.amando.lagermod.core.data.Project;
 import de.amando.lagermod.core.data.StackFormat;
+import de.amando.lagermod.core.data.Tool;
 import de.amando.lagermod.core.data.StockRow;
 import de.amando.lagermod.core.data.Storage;
 import de.amando.lagermod.core.data.StorageChest;
@@ -63,6 +64,7 @@ public class LagerScreen extends SimpleActivity {
     MAP("lagermod.tab.map"),
     LOW("lagermod.tab.low"),
     PROJECTS("lagermod.tab.projects"),
+    TOOLS("lagermod.tab.tools"),
     STORAGES("lagermod.tab.storages");
 
     private final String key;
@@ -92,6 +94,7 @@ public class LagerScreen extends SimpleActivity {
   private static String selectedProjectId;
   /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
   private static String openCategory;
+  private static String toolFilter;
 
   private final LagerAddon addon;
   private ScanSession scan;
@@ -112,6 +115,12 @@ public class LagerScreen extends SimpleActivity {
   private String keptNoteCategory;
   private String keptProjectName = "";
   private String keptNewCategory = "";
+  private String keptToolType = "Spitzhacke";
+  private String keptToolMaterial = "Diamant";
+  private String keptToolPlace = "Inventar";
+  private String keptToolName = "";
+  private String keptToolEnchant = "";
+  private String selectedToolId;
   private String selectedEntryKey;
   private int positionIndex;
   private String selectedKey;
@@ -130,6 +139,8 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget noteInput;
   private TextFieldWidget projectNameInput;
   private TextFieldWidget newCategoryInput;
+  private TextFieldWidget toolNameInput;
+  private TextFieldWidget toolEnchantInput;
   private ButtonWidget positionButton;
   private VerticalListWidget<Widget> list;
   private ScrollWidget scrollWidget;
@@ -173,6 +184,8 @@ public class LagerScreen extends SimpleActivity {
     this.noteInput = null;
     this.projectNameInput = null;
     this.newCategoryInput = null;
+    this.toolNameInput = null;
+    this.toolEnchantInput = null;
 
     FlexibleContentWidget root = new FlexibleContentWidget();
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
@@ -193,6 +206,7 @@ public class LagerScreen extends SimpleActivity {
         case MAP -> this.buildMapView(root);
         case LOW -> this.buildLowView(root);
         case PROJECTS -> this.buildProjectView(root);
+        case TOOLS -> this.buildToolView(root);
         case STORAGES -> {
           if (openCategory != null && this.categoryPagesOn()) {
             this.buildCategoryPage(root, openCategory);
@@ -284,11 +298,17 @@ public class LagerScreen extends SimpleActivity {
     if (this.tab == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
       this.tab = Tab.ITEMS;
     }
+    if (this.tab == Tab.TOOLS && !this.addon.configuration().tools().get()) {
+      this.tab = Tab.ITEMS;
+    }
     for (Tab value : Tab.values()) {
       if (value == Tab.MAP && !this.addon.configuration().chestMap().get()) {
         continue;
       }
       if (value == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
+        continue;
+      }
+      if (value == Tab.TOOLS && !this.addon.configuration().tools().get()) {
         continue;
       }
       // Reiter "Kisten" nur mit Schalter; über Karte oder Scan kommt man trotzdem hin
@@ -1214,6 +1234,252 @@ public class LagerScreen extends SimpleActivity {
     ScrollWidget scroll = new ScrollWidget(lowList);
     scroll.addId("lager-scroll");
     root.addFlexibleContent(scroll);
+  }
+
+  // ----- Werkzeuge -----
+
+  /** Eine Zeile mit Beschriftung und Knöpfen zum Auswählen. */
+  private void addPickRow(FlexibleContentWidget form, String labelKey, List<String> values,
+      String current, java.util.function.Consumer<String> pick) {
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-chip-row");
+    row.addEntry(this.hint(labelKey));
+    for (String value : values) {
+      boolean active = value.equalsIgnoreCase(current);
+      ButtonWidget chip = ButtonWidget.component(Component.text(value), () -> {
+        this.keepForm();
+        pick.accept(active ? "" : value);
+        this.reload();
+      });
+      chip.addId(active ? "lager-chip-active" : "lager-chip");
+      chip.addId(widthId(value, 6.0F, 14));
+      row.addEntry(chip);
+    }
+    form.addContent(row);
+  }
+
+  private void buildToolView(FlexibleContentWidget root) {
+    this.list = null;
+    Tool selected = this.selectedToolId == null ? null
+        : this.lager().findTool(this.selectedToolId);
+    if (selected == null) {
+      this.selectedToolId = null;
+    }
+
+    FlexibleContentWidget form = new FlexibleContentWidget();
+    form.orientation().set(FlexibleContentOrientation.VERTICAL);
+    form.addId("lager-form");
+    ComponentWidget title = ComponentWidget.component(Component.translatable(
+        selected == null ? "lagermod.tools.title" : "lagermod.tools.title_edit"));
+    title.addId("lager-form-title");
+    form.addContent(title);
+
+    this.addPickRow(form, "lagermod.tools.type", LagerService.TOOL_TYPES, this.keptToolType,
+        value -> this.keptToolType = value);
+    this.addPickRow(form, "lagermod.tools.material", LagerService.TOOL_MATERIALS,
+        this.keptToolMaterial, value -> this.keptToolMaterial = value);
+
+    this.toolNameInput = this.field("lagermod.placeholder.tool_name", "lager-field",
+        this.keptToolName);
+    this.amountInput = this.field("lagermod.placeholder.amount", "lager-field-amount",
+        this.keptAmount);
+    form.addContent(this.row("lager-form-row", this.column(this.toolNameInput),
+        this.column(this.amountInput)));
+    this.toolEnchantInput = this.field("lagermod.placeholder.enchantments", "lager-field",
+        this.keptToolEnchant);
+    form.addContent(this.row("lager-form-row", this.column(this.toolEnchantInput)));
+
+    List<String> places = new ArrayList<>();
+    places.add("Inventar");
+    places.add("Endertruhe");
+    int chestCount = 0;
+    for (StorageChest chest : this.lager().chests("")) {
+      if (chestCount++ >= 6) {
+        continue;
+      }
+      places.add("Kiste " + chest.getRow() + " " + chest.getNumber());
+    }
+    if (!this.keptToolPlace.isEmpty()
+        && places.stream().noneMatch(place -> place.equalsIgnoreCase(this.keptToolPlace))) {
+      places.add(this.keptToolPlace);
+    }
+    this.addPickRow(form, "lagermod.tools.place", places, this.keptToolPlace,
+        value -> this.keptToolPlace = value);
+
+    ButtonWidget save = ButtonWidget.component(Component.translatable(
+        selected == null ? "lagermod.btn.tool_add" : "lagermod.btn.tool_save"), () -> {
+          this.keepForm();
+          int amount = this.keptAmount.isBlank() ? 1 : StackFormat.parse(this.keptAmount);
+          if (this.keptToolType.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.tool_type_missing"), true);
+          } else if (amount <= 0) {
+            this.say(Component.translatable("lagermod.feedback.invalid_amount"), true);
+          } else {
+            Tool saved = this.lager().saveTool(selected, this.keptToolType,
+                this.keptToolMaterial, this.keptToolName, this.keptToolEnchant,
+                this.keptToolPlace, amount);
+            this.say(Component.translatable("lagermod.feedback.tool_saved",
+                Component.text(saved.displayName())), false);
+            this.selectedToolId = null;
+            this.keptToolName = "";
+            this.keptToolEnchant = "";
+            this.keptAmount = "";
+          }
+          this.reload();
+        });
+    save.addId("lager-btn-add");
+    ButtonWidget delete = ButtonWidget.component(Component.translatable(
+        selected == null ? "lagermod.btn.tool_delete" : "lagermod.btn.tool_delete_selected"),
+        () -> {
+          this.keepForm();
+          if (selected == null) {
+            this.say(Component.translatable("lagermod.feedback.tool_pick_first"), true);
+          } else {
+            this.lager().deleteTool(selected);
+            this.say(Component.translatable("lagermod.feedback.tool_deleted",
+                Component.text(selected.displayName())), false);
+            this.selectedToolId = null;
+            this.keptToolName = "";
+            this.keptToolEnchant = "";
+            this.keptAmount = "";
+          }
+          this.reload();
+        });
+    delete.addId("lager-btn-remove");
+    form.addContent(this.row("lager-form-row", save, delete));
+    root.addContent(form);
+    this.addFeedback(root);
+
+    // Liste mit Filter nach Art
+    List<Tool> all = this.lager().tools(null);
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
+    ComponentWidget barTitle = ComponentWidget.component(Component.translatable(
+        "lagermod.tools.list", Component.text(all.size())));
+    barTitle.addId("lager-list-bar-title");
+    bar.addEntry(barTitle);
+    HorizontalListWidget controls = new HorizontalListWidget();
+    controls.addId("lager-list-bar-controls");
+    java.util.LinkedHashSet<String> usedTypes = new java.util.LinkedHashSet<>();
+    for (Tool tool : all) {
+      usedTypes.add(tool.getType());
+    }
+    if (toolFilter != null && !usedTypes.contains(toolFilter)) {
+      toolFilter = null;
+    }
+    if (usedTypes.size() > 1) {
+      List<String> filters = new ArrayList<>();
+      filters.add(null);
+      filters.addAll(usedTypes);
+      for (String type : filters) {
+        String text = type == null
+            ? net.labymod.api.util.I18n.translate("lagermod.category.all") : type;
+        boolean active = java.util.Objects.equals(type, toolFilter);
+        ButtonWidget chip = ButtonWidget.component(Component.text(text), () -> {
+          this.keepForm();
+          toolFilter = type;
+          this.reload();
+        });
+        chip.addId(active ? "lager-chip-active" : "lager-chip");
+        chip.addId(widthId(text, 6.0F, 14));
+        controls.addEntry(chip);
+      }
+    }
+    bar.addEntry(controls);
+    root.addContent(bar);
+
+    VerticalListWidget<Widget> tools = new VerticalListWidget<>();
+    tools.addId("lager-list");
+    List<Tool> shown = this.lager().tools(toolFilter);
+    if (shown.isEmpty()) {
+      DivWidget emptyPanel = new DivWidget();
+      emptyPanel.addId("lager-empty-panel");
+      ComponentWidget empty = ComponentWidget.component(Component.translatable(
+          "lagermod.empty.tools"));
+      empty.addId("lager-empty");
+      emptyPanel.addChild(empty);
+      tools.addChild(emptyPanel);
+    }
+    for (Tool tool : shown) {
+      tools.addChild(this.toolRow(tool));
+    }
+    ScrollWidget scroll = new ScrollWidget(tools);
+    scroll.addId("lager-scroll");
+    root.addFlexibleContent(scroll);
+  }
+
+  private DivWidget toolRow(Tool tool) {
+    boolean selected = tool.getId().equals(this.selectedToolId);
+    DivWidget row = new DivWidget();
+    row.addId(selected ? "lager-low-row-selected" : "lager-low-row");
+    ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(toolItemId(tool)));
+    icon.addId("lager-card-icon");
+    ComponentWidget name = ComponentWidget.text(tool.displayName());
+    name.addId("lager-card-name");
+    String detail = tool.getEnchantments().isEmpty()
+        ? net.labymod.api.util.I18n.translate("lagermod.tools.no_enchant")
+        : tool.getEnchantments();
+    if (!tool.getPlace().isEmpty()) {
+      detail += "  ·  " + tool.getPlace();
+    }
+    ComponentWidget detailWidget = ComponentWidget.text(detail);
+    detailWidget.addId("lager-card-detail");
+    ComponentWidget amount = ComponentWidget.text(tool.getAmount() + "×");
+    amount.addId("lager-card-amount-ok");
+    row.addChild(icon);
+    row.addChild(name);
+    row.addChild(detailWidget);
+    row.addChild(amount);
+    row.setPressable(() -> {
+      this.keepForm();
+      if (selected) {
+        this.selectedToolId = null;
+        this.keptToolName = "";
+        this.keptToolEnchant = "";
+        this.keptAmount = "";
+      } else {
+        // Zum Ändern oder Entfernen: alles oben in die Felder
+        this.selectedToolId = tool.getId();
+        this.keptToolType = tool.getType();
+        this.keptToolMaterial = tool.getMaterial();
+        this.keptToolName = tool.getName();
+        this.keptToolEnchant = tool.getEnchantments();
+        this.keptToolPlace = tool.getPlace();
+        this.keptAmount = String.valueOf(tool.getAmount());
+      }
+      this.reload();
+    });
+    return row;
+  }
+
+  /** Minecraft-ID fürs Bild, z. B. minecraft:diamond_pickaxe. */
+  private static String toolItemId(Tool tool) {
+    String type = switch (tool.getType()) {
+      case "Spitzhacke" -> "pickaxe";
+      case "Axt" -> "axe";
+      case "Schaufel" -> "shovel";
+      case "Schwert" -> "sword";
+      case "Hacke" -> "hoe";
+      case "Angel" -> "fishing_rod";
+      case "Bogen" -> "bow";
+      case "Schere" -> "shears";
+      default -> null;
+    };
+    if (type == null) {
+      return "minecraft:iron_pickaxe";
+    }
+    if (type.equals("fishing_rod") || type.equals("bow") || type.equals("shears")) {
+      return "minecraft:" + type;
+    }
+    String material = switch (tool.getMaterial()) {
+      case "Holz" -> "wooden";
+      case "Stein" -> "stone";
+      case "Gold" -> "golden";
+      case "Diamant" -> "diamond";
+      case "Netherit" -> "netherite";
+      default -> "iron";
+    };
+    return "minecraft:" + material + "_" + type;
   }
 
   // ----- Bauprojekte -----
@@ -2178,6 +2444,8 @@ public class LagerScreen extends SimpleActivity {
     this.keptNote = textOf(this.noteInput, this.keptNote);
     this.keptProjectName = textOf(this.projectNameInput, this.keptProjectName);
     this.keptNewCategory = textOf(this.newCategoryInput, this.keptNewCategory);
+    this.keptToolName = textOf(this.toolNameInput, this.keptToolName);
+    this.keptToolEnchant = textOf(this.toolEnchantInput, this.keptToolEnchant);
   }
 
   private static String textOf(TextFieldWidget field, String fallback) {
@@ -2189,6 +2457,7 @@ public class LagerScreen extends SimpleActivity {
     this.selectedChestId = null;
     this.selectedPlaceItem = null;
     this.selectedEntryKey = null;
+    this.selectedToolId = null;
     this.confirmToken = null;
   }
 

@@ -896,6 +896,75 @@ public final class LagerService {
     this.changed();
   }
 
+  // ===== Werkzeuge =====
+
+  public static final List<String> TOOL_TYPES = List.of("Spitzhacke", "Axt", "Schaufel",
+      "Schwert", "Hacke", "Angel", "Bogen", "Schere", "Anderes");
+  public static final List<String> TOOL_MATERIALS = List.of("Holz", "Stein", "Eisen", "Gold",
+      "Diamant", "Netherit");
+
+  /** Werkzeuge des aktiven Lagers, nach Art und Name sortiert, optional nach Art gefiltert. */
+  public List<Tool> tools(String type) {
+    List<Tool> result = new ArrayList<>();
+    for (Tool tool : this.activeStorage().getTools()) {
+      if (type == null || type.equalsIgnoreCase(tool.getType())) {
+        result.add(tool);
+      }
+    }
+    result.sort(Comparator.comparingInt((Tool tool) -> {
+      int index = TOOL_TYPES.indexOf(tool.getType());
+      return index < 0 ? TOOL_TYPES.size() : index;
+    }).thenComparing(Tool::displayName, String.CASE_INSENSITIVE_ORDER));
+    return result;
+  }
+
+  public Tool findTool(String id) {
+    for (Tool tool : this.activeStorage().getTools()) {
+      if (tool.getId().equals(id)) {
+        return tool;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Werkzeug eintragen oder ändern.
+   *
+   * @param existing das gewählte Werkzeug zum Ändern, oder null für neu
+   * @return das gespeicherte Werkzeug
+   */
+  public Tool saveTool(Tool existing, String type, String material, String name,
+      String enchantments, String place, int amount) {
+    this.remember();
+    Tool result;
+    if (existing != null) {
+      existing.set(type, material, name, enchantments, place, amount);
+      result = existing;
+    } else {
+      Tool fresh = new Tool(type, material, name, enchantments, place, amount);
+      result = null;
+      for (Tool tool : this.activeStorage().getTools()) {
+        if (tool.sameAs(fresh)) {
+          tool.setAmount(tool.getAmount() + fresh.getAmount());
+          result = tool;
+          break;
+        }
+      }
+      if (result == null) {
+        this.activeStorage().getTools().add(fresh);
+        result = fresh;
+      }
+    }
+    this.changed();
+    return result;
+  }
+
+  public void deleteTool(Tool tool) {
+    this.remember();
+    this.activeStorage().getTools().remove(tool);
+    this.changed();
+  }
+
   // ===== Bauprojekte =====
 
   public List<Project> projects() {

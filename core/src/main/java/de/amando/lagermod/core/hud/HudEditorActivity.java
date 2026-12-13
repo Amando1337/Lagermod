@@ -314,6 +314,8 @@ public class HudEditorActivity extends Activity {
         config.chestMap()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.projects"),
         config.projects()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.tools"),
+        config.tools()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.placeHint"),
         config.placeHint()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.enderStorage"),

@@ -115,7 +115,7 @@
   "lagermod.hud.title": "Kistenlager",
   "lagermod.hud.empty": "Noch keine Items im Lager",
   "lagermod.editor.title": "HUD-Editor",
-  "lagermod.editor.subtitle": "Mausrad scrollt · Titel ziehen verschiebt",
+  "lagermod.editor.subtitle": "Mausrad: scrollen · Titel: ziehen",
   "lagermod.editor.save": "Speichern",
   "lagermod.editor.reset": "Zurücksetzen",
   "lagermod.editor.resetConfirm": "Wirklich?",

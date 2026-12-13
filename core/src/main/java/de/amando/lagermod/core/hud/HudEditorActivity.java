@@ -337,6 +337,10 @@ public class HudEditorActivity extends Activity {
     HudPanel selected = this.panel();
     MutableMouse mouse = context.mouse();
     for (HudPanel other : this.addon.lager().hudPanels()) {
+      if (!other.isVisible()) {
+        // Ausgeschaltete Tafeln sind auch im Editor weg (in der Liste bleiben sie)
+        continue;
+      }
       hud.render(context, other, true);
       if (!hud.wasRenderedRecently(other)) {
         continue;
@@ -377,7 +381,13 @@ public class HudEditorActivity extends Activity {
         TITLE_ICON_SIZE, TITLE_ICON_SIZE, false, COLOR_POSITION);
     canvas.submitComponent(TITLE, titleX, this.panelY + 9.0F, TEXT_COLOR,
         TextRenderingOptions.SHADOW);
-    canvas.submitComponent(SUBTITLE, titleX, this.panelY + 20.0F, SUBTITLE_COLOR,
+    // Untertitel kürzen, damit er nicht über den Rand ragt
+    String subtitle = I18n.translate("lagermod.editor.subtitle");
+    float subtitleMax = this.panelX + PANEL_WIDTH - PADDING - titleX;
+    while (canvas.getTextWidth(subtitle) > subtitleMax && subtitle.length() > 4) {
+      subtitle = subtitle.substring(0, subtitle.length() - 2) + "…";
+    }
+    canvas.submitText(subtitle, titleX, this.panelY + 20.0F, SUBTITLE_COLOR,
         TextRenderingOptions.SHADOW);
     float closeY = this.closeY();
     canvas.submitRelativeRoundedRect(this.closeX(), closeY, CLOSE_SIZE, CLOSE_SIZE,

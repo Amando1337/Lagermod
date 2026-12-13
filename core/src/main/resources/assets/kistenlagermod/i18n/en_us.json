@@ -115,7 +115,7 @@
   "lagermod.hud.title": "Chest Storage",
   "lagermod.hud.empty": "No items in storage yet",
   "lagermod.editor.title": "HUD Editor",
-  "lagermod.editor.subtitle": "Scroll with the wheel · drag the title to move",
+  "lagermod.editor.subtitle": "Wheel: scroll · Title: drag",
   "lagermod.editor.save": "Save",
   "lagermod.editor.reset": "Reset",
   "lagermod.editor.resetConfirm": "Sure?",

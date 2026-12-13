@@ -3,6 +3,7 @@ package de.amando.lagermod.core.hud;
 import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.data.HudPanel;
 import de.amando.lagermod.core.data.ItemSummary;
+import de.amando.lagermod.core.data.Project;
 import de.amando.lagermod.core.data.StackFormat;
 import de.amando.lagermod.core.data.StoredItem;
 import de.amando.lagermod.core.item.ItemNames;
@@ -48,6 +49,7 @@ public class LagerHud {
   private static final int LOW = 0xFFE11D48;
   private static final int WARN = 0xFFEAB308;
   private static final int HINT = 0xFFB4B4C4;
+  private static final int OK = 0xFF22C55E;
 
   private final LagerAddon addon;
   private final Map<Integer, RoundedData> shapes = new HashMap<>();
@@ -195,11 +197,69 @@ public class LagerHud {
           : summary.isNearlyLow() ? WARN : VALUE;
       lines.add(new Line(summary.label(), value, color, icon(summary)));
     }
+    this.addProjectLines(config, lines, max, colors);
     if (lines.isEmpty() && preview) {
       lines.add(new Line(I18n.translate(config.isOnlyPinned()
           ? "lagermod.hud.none_pinned" : "lagermod.hud.empty"), "", HINT, null));
     }
     return lines;
+  }
+
+  /** Projekt der Tafel: die ID, sonst das erste Projekt des Lagers. */
+  public Project projectFor(HudPanel config) {
+    List<Project> projects = this.addon.lager().projects();
+    if (projects.isEmpty()) {
+      return null;
+    }
+    if (config.getProjectId() != null) {
+      for (Project project : projects) {
+        if (project.getId().equals(config.getProjectId())) {
+          return project;
+        }
+      }
+    }
+    return projects.get(0);
+  }
+
+  /** "Haus 3/5" und darunter, was noch fehlt. */
+  private void addProjectLines(HudPanel config, List<Line> lines, int max, boolean colors) {
+    if (!config.isShowProject() || !this.addon.configuration().projects().get()) {
+      return;
+    }
+    Project project = this.projectFor(config);
+    if (project == null) {
+      return;
+    }
+    List<Project.Status> statuses = this.addon.lager().projectStatus(project);
+    int done = 0;
+    for (Project.Status status : statuses) {
+      if (status.enough()) {
+        done++;
+      }
+    }
+    boolean complete = done == statuses.size();
+    lines.add(new Line("▸ " + project.getName(), done + "/" + statuses.size()
+        + (complete && !statuses.isEmpty() ? " ✔" : ""), complete ? OK : ACCENT, null));
+    int shown = 0;
+    for (Project.Status status : statuses) {
+      if (status.enough()) {
+        continue;
+      }
+      if (shown++ >= max) {
+        break;
+      }
+      String label = status.entry().getLabel();
+      label = label.isEmpty() ? label : label.substring(0, 1).toUpperCase(java.util.Locale.ROOT)
+          + label.substring(1);
+      ItemStack icon;
+      try {
+        icon = ItemNames.resolve(status.entry().getKey());
+      } catch (RuntimeException exception) {
+        icon = null;
+      }
+      lines.add(new Line(label, "-" + StackFormat.number(status.missing()),
+          !colors ? VALUE : status.have() > 0 ? WARN : LOW, icon));
+    }
   }
 
   private static ItemStack icon(ItemSummary summary) {

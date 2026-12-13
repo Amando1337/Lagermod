@@ -231,5 +231,8 @@
   "lagermod.project.detail_ok": "Brauche %s · Habe %s · genug da",
   "lagermod.empty.no_projects": "Noch kein Projekt. Gib oben einen Namen ein und klicke „+ Neues Projekt“.",
   "lagermod.empty.project_empty": "Noch nichts eingetragen. Item und Anzahl oben eingeben, dann „Eintragen“.",
-  "lagermod.editor.projects": "Projekte"
+  "lagermod.editor.projects": "Projekte",
+  "lagermod.editor.showProject": "Projekt-Fortschritt zeigen",
+  "lagermod.editor.projectPick": "Projekt: %s  (klicken = nächstes)",
+  "lagermod.editor.projectNone": "Noch kein Projekt (Reiter „Projekte“, F8)"
 }

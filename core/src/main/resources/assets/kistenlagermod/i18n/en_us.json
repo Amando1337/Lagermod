@@ -231,5 +231,8 @@
   "lagermod.project.detail_ok": "Need %s · Have %s · enough",
   "lagermod.empty.no_projects": "No project yet. Enter a name above and click \"+ New project\".",
   "lagermod.empty.project_empty": "Nothing added yet. Enter item and amount above, then \"Add\".",
-  "lagermod.editor.projects": "Projects"
+  "lagermod.editor.projects": "Projects",
+  "lagermod.editor.showProject": "Show project progress",
+  "lagermod.editor.projectPick": "Project: %s  (click = next)",
+  "lagermod.editor.projectNone": "No project yet (\"Projects\" tab, F8)"
 }

@@ -282,6 +282,9 @@ public class HudEditorActivity extends Activity {
         value -> this.panel().setShowStorageName(value)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showStacks"),
         () -> this.panel().isShowStacks(), value -> this.panel().setShowStacks(value)));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showProject"),
+        () -> this.panel().isShowProject(), value -> this.panel().setShowProject(value)));
+    this.rows.add(new ProjectRow());
     this.rows.add(new SliderRow("maxLines", 1, 30, "",
         () -> this.panel().getMaxLines(), value -> this.panel().setMaxLines(value)));
 
@@ -617,6 +620,8 @@ public class HudEditorActivity extends Activity {
           panelRow.click(x, y, this.rowX(), this.rowWidth());
         } else if (row instanceof ColorRow colorRow) {
           colorRow.click(x, this.rowX());
+        } else if (row instanceof ProjectRow) {
+          this.nextProject();
         } else if (row instanceof PresetRow preset) {
           preset.click(x, this.rowX(), this.rowWidth());
         } else if (row instanceof NameRow) {
@@ -967,6 +972,44 @@ public class HudEditorActivity extends Activity {
         canvas.submitText(hint, boxX + boxWidth - canvas.getTextWidth(hint) - 4.0F, textY,
             SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
       }
+    }
+  }
+
+  /** Nächstes Projekt für die Tafel wählen (Klick auf die Projekt-Zeile). */
+  private void nextProject() {
+    java.util.List<de.amando.lagermod.core.data.Project> projects =
+        this.addon.lager().projects();
+    if (projects.isEmpty()) {
+      return;
+    }
+    de.amando.lagermod.core.data.Project current = this.addon.hud().projectFor(this.panel());
+    int index = (projects.indexOf(current) + 1) % projects.size();
+    this.panel().setProjectId(projects.get(index).getId());
+    this.panel().setShowProject(true);
+  }
+
+  /** Zeigt das Projekt der Tafel. Ein Klick nimmt das nächste. */
+  private final class ProjectRow extends Row {
+
+    @Override
+    float height() {
+      return BUTTON_PAIR_HEIGHT;
+    }
+
+    @Override
+    void render(ScreenCanvas canvas, float x, float y, float width) {
+      de.amando.lagermod.core.data.Project project =
+          HudEditorActivity.this.addon.hud().projectFor(HudEditorActivity.this.panel());
+      float buttonHeight = BUTTON_PAIR_HEIGHT - 2.0F;
+      canvas.submitRelativeRoundedRect(x, y, width, buttonHeight, RESET_BACKGROUND, BUTTON_SHAPE);
+      String text = project == null ? I18n.translate("lagermod.editor.projectNone")
+          : I18n.translate("lagermod.editor.projectPick", project.getName());
+      while (canvas.getTextWidth(text) > width - 8.0F && text.length() > 2) {
+        text = text.substring(0, text.length() - 2) + "…";
+      }
+      canvas.submitText(text, x + (width - canvas.getTextWidth(text)) / 2.0F,
+          y + (buttonHeight - canvas.getLineHeight()) / 2.0F + 1.0F,
+          project == null ? SUBTITLE_COLOR : TEXT_COLOR, TextRenderingOptions.SHADOW);
     }
   }
 

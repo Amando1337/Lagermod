@@ -38,6 +38,10 @@ public class HudPanel {
   /** Überschrift farbig (sonst weiß, Linie grau). */
   private boolean titleColored = true;
   private int titleColor = 0xA855F7;
+  /** Fortschritt eines Bauprojekts unter den Items zeigen. */
+  private boolean showProject;
+  /** Welches Projekt (ID), null = das erste. */
+  private String projectId;
 
   public HudPanel() {
   }
@@ -242,6 +246,22 @@ public class HudPanel {
 
   public void setTitleColor(int titleColor) {
     this.titleColor = titleColor & 0xFFFFFF;
+  }
+
+  public boolean isShowProject() {
+    return this.showProject;
+  }
+
+  public void setShowProject(boolean showProject) {
+    this.showProject = showProject;
+  }
+
+  public String getProjectId() {
+    return this.projectId;
+  }
+
+  public void setProjectId(String projectId) {
+    this.projectId = projectId;
   }
 
   public boolean isShowStorageName() {

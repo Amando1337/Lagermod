@@ -421,14 +421,14 @@ public class LagerScreen extends SimpleActivity {
   }
 
   private ButtonWidget chip(Component label, boolean active, String category) {
-    ButtonWidget chip = ButtonWidget.component(label, () -> {
+    ButtonWidget chip = ButtonWidget.component(mark(label, active), () -> {
       this.keepForm();
       categoryFilter = category;
       this.clearSelection();
       this.reload();
     });
     chip.addId(active ? "lager-chip-active" : "lager-chip");
-    chip.addId(widthId(category == null ? net.labymod.api.util.I18n.translate("lagermod.category.all") : "● " + category, 6.0F, 14));
+    chip.addId(widthId(category == null ? net.labymod.api.util.I18n.translate("lagermod.category.all") : "● " + category, 6.0F, 24));
     return chip;
   }
 
@@ -656,7 +656,7 @@ public class LagerScreen extends SimpleActivity {
     row.addId("lager-chip-row");
     for (String job : de.amando.lagermod.core.data.LagerService.JOB_CATEGORIES) {
       boolean active = job.equalsIgnoreCase(chest.getCategory());
-      ButtonWidget chip = ButtonWidget.component(this.categoryLabel(job), () -> {
+      ButtonWidget chip = ButtonWidget.component(mark(this.categoryLabel(job), active), () -> {
         this.keepForm();
         this.lager().setCategory(chest, active ? "" : job);
         this.keptCategory = active ? "" : job;
@@ -666,7 +666,7 @@ public class LagerScreen extends SimpleActivity {
         this.reload();
       });
       chip.addId(active ? "lager-chip-active" : "lager-chip");
-      chip.addId(widthId("● " + job, 6.0F, 14));
+      chip.addId(widthId("● " + job, 6.0F, 24));
       row.addEntry(chip);
     }
     return row;
@@ -1186,7 +1186,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
     copy.addId("lager-chip-sort");
-    copy.addId(widthId(net.labymod.api.util.I18n.translate("lagermod.btn.copy_missing"), 6.0F, 14));
+    copy.addId(widthId(net.labymod.api.util.I18n.translate("lagermod.btn.copy_missing"), 6.0F, 24));
     bar.addEntry(copy);
     root.addContent(bar);
 
@@ -1246,13 +1246,13 @@ public class LagerScreen extends SimpleActivity {
     row.addEntry(this.hint(labelKey));
     for (String value : values) {
       boolean active = value.equalsIgnoreCase(current);
-      ButtonWidget chip = ButtonWidget.component(Component.text(value), () -> {
+      ButtonWidget chip = ButtonWidget.component(mark(Component.text(value), active), () -> {
         this.keepForm();
         pick.accept(active ? "" : value);
         this.reload();
       });
       chip.addId(active ? "lager-chip-active" : "lager-chip");
-      chip.addId(widthId(value, 6.0F, 14));
+      chip.addId(widthId(value, 6.0F, 24));
       row.addEntry(chip);
     }
     form.addContent(row);
@@ -1375,13 +1375,13 @@ public class LagerScreen extends SimpleActivity {
         String text = type == null
             ? net.labymod.api.util.I18n.translate("lagermod.category.all") : type;
         boolean active = java.util.Objects.equals(type, toolFilter);
-        ButtonWidget chip = ButtonWidget.component(Component.text(text), () -> {
+        ButtonWidget chip = ButtonWidget.component(mark(Component.text(text), active), () -> {
           this.keepForm();
           toolFilter = type;
           this.reload();
         });
         chip.addId(active ? "lager-chip-active" : "lager-chip");
-        chip.addId(widthId(text, 6.0F, 14));
+        chip.addId(widthId(text, 6.0F, 24));
         controls.addEntry(chip);
       }
     }
@@ -1638,7 +1638,8 @@ public class LagerScreen extends SimpleActivity {
       if (shown++ >= 6) {
         break;
       }
-      ButtonWidget chip = ButtonWidget.component(Component.text(each.getName()), () -> {
+      ButtonWidget chip = ButtonWidget.component(mark(Component.text(each.getName()),
+          project != null && each.getId().equals(project.getId())), () -> {
         this.keepForm();
         selectedProjectId = each.getId();
         this.selectedEntryKey = null;
@@ -1647,7 +1648,7 @@ public class LagerScreen extends SimpleActivity {
       });
       chip.addId(project != null && each.getId().equals(project.getId()) ? "lager-chip-active"
           : "lager-chip");
-      chip.addId(widthId(each.getName(), 6.0F, 14));
+      chip.addId(widthId(each.getName(), 6.0F, 24));
       controls.addEntry(chip);
     }
     bar.addEntry(controls);
@@ -1953,13 +1954,13 @@ public class LagerScreen extends SimpleActivity {
           inRow = 1;
         }
         boolean active = name.equalsIgnoreCase(this.keptItem);
-        ButtonWidget chip = ButtonWidget.component(Component.text(name), () -> {
+        ButtonWidget chip = ButtonWidget.component(mark(Component.text(name), active), () -> {
           this.keepForm();
           this.keptItem = name;
           this.reload();
         });
         chip.addId(active ? "lager-chip-active" : "lager-chip");
-        chip.addId(widthId(name, 6.0F, 14));
+        chip.addId(widthId(name, 6.0F, 24));
         items.addEntry(chip);
       }
     }
@@ -1986,7 +1987,7 @@ public class LagerScreen extends SimpleActivity {
         }
         boolean active = chest.isAt(this.keptRow, this.keptChest,
             POSITIONS[this.positionIndex]);
-        ButtonWidget chip = ButtonWidget.component(locationLabel(chest), () -> {
+        ButtonWidget chip = ButtonWidget.component(mark(locationLabel(chest), active), () -> {
           this.keepForm();
           this.keptRow = chest.getRow();
           this.keptChest = chest.getNumber();
@@ -1994,7 +1995,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
         chip.addId(active ? "lager-chip-active" : "lager-chip");
-        chip.addId(widthId(chest.getRow() + " " + chest.getNumber() + " oben", 6.0F, 14));
+        chip.addId(widthId(chest.getRow() + " " + chest.getNumber() + " oben", 6.0F, 24));
         chestRow.addEntry(chip);
       }
     }
@@ -2493,6 +2494,15 @@ public class LagerScreen extends SimpleActivity {
    * Feste Breite für einen Knopf aus der Textlänge. "fit-content" misst die Schrift kleiner, als
    * sie gezeichnet wird, deshalb stand sie links über.
    */
+  /** Gewählter Knopf: grünes ✔ davor, denn das Design färbt Knöpfe nicht sichtbar um. */
+  private static Component mark(Component label, boolean active) {
+    if (!active) {
+      return label;
+    }
+    return Component.text("✔ ").color(
+        net.labymod.api.client.component.format.TextColor.color(0x22C55E)).append(label);
+  }
+
   private static String widthId(String text, float perChar, int extra) {
     int width = Math.round((text == null ? 0 : text.length()) * perChar) + extra;
     width = Math.max(30, Math.min(200, (width + 9) / 10 * 10));

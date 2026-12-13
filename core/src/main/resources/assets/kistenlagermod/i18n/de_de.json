@@ -254,5 +254,6 @@
   "lagermod.category.contents": "Das liegt schon in %s",
   "lagermod.category.content_row": "%s  in %s",
   "lagermod.empty.category": "Hier liegt noch nichts. Item, Anzahl und Kiste oben eintragen, dann „Einlagern“.",
-  "lagermod.feedback.stored": "✔ %s× %s in %s eingelagert."
+  "lagermod.feedback.stored": "✔ %s× %s in %s eingelagert.",
+  "lagermod.feedback.other_category": " Die Kiste gehört zu %s, ihre Kategorie bleibt."
 }

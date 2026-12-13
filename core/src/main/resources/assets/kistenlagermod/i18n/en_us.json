@@ -254,5 +254,6 @@
   "lagermod.category.contents": "Already in %s",
   "lagermod.category.content_row": "%s  in %s",
   "lagermod.empty.category": "Nothing here yet. Enter item, amount and chest above, then \"Store\".",
-  "lagermod.feedback.stored": "✔ Stored %s× %s in %s."
+  "lagermod.feedback.stored": "✔ Stored %s× %s in %s.",
+  "lagermod.feedback.other_category": " This chest belongs to %s, its category stays."
 }

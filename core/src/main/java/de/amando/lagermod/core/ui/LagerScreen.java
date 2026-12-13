@@ -1629,9 +1629,16 @@ public class LagerScreen extends SimpleActivity {
     List<String> suggestions = this.lager().categoryItemSuggestions(category);
     if (!suggestions.isEmpty()) {
       form.addContent(this.hint("lagermod.category.pick_item"));
-      HorizontalListWidget items = new HorizontalListWidget();
-      items.addId("lager-chip-row");
+      HorizontalListWidget items = null;
+      int inRow = 0;
       for (String name : suggestions) {
+        // Höchstens 5 pro Zeile, damit lange Namen nicht aus dem Fenster laufen
+        if (items == null || inRow++ >= 5) {
+          items = new HorizontalListWidget();
+          items.addId("lager-chip-row");
+          form.addContent(items);
+          inRow = 1;
+        }
         boolean active = name.equalsIgnoreCase(this.keptItem);
         ButtonWidget chip = ButtonWidget.component(Component.text(name), () -> {
           this.keepForm();
@@ -1641,7 +1648,6 @@ public class LagerScreen extends SimpleActivity {
         chip.addId(active ? "lager-chip-active" : "lager-chip");
         items.addEntry(chip);
       }
-      form.addContent(items);
     }
     this.itemInput = this.field("lagermod.placeholder.item", "lager-field", this.keptItem);
     this.amountInput = this.field("lagermod.placeholder.amount", "lager-field-amount",
@@ -1653,12 +1659,16 @@ public class LagerScreen extends SimpleActivity {
     List<StorageChest> chests = this.lager().chestsIn(category);
     if (!chests.isEmpty()) {
       form.addContent(this.hint("lagermod.category.pick_chest"));
-      HorizontalListWidget chestRow = new HorizontalListWidget();
-      chestRow.addId("lager-chip-row");
+      HorizontalListWidget chestRow = null;
       int shown = 0;
       for (StorageChest chest : chests) {
-        if (shown++ >= 10) {
+        if (shown >= 12) {
           break;
+        }
+        if (shown++ % 6 == 0) {
+          chestRow = new HorizontalListWidget();
+          chestRow.addId("lager-chip-row");
+          form.addContent(chestRow);
         }
         boolean active = chest.isAt(this.keptRow, this.keptChest,
             POSITIONS[this.positionIndex]);
@@ -1672,7 +1682,6 @@ public class LagerScreen extends SimpleActivity {
         chip.addId(active ? "lager-chip-active" : "lager-chip");
         chestRow.addEntry(chip);
       }
-      form.addContent(chestRow);
     }
     this.rowInput = this.field("lagermod.placeholder.row", "lager-field", this.keptRow);
     this.chestInput = this.field("lagermod.placeholder.chest", "lager-field", this.keptChest);
@@ -1779,13 +1788,20 @@ public class LagerScreen extends SimpleActivity {
     if (result.success()) {
       StorageChest chest = this.lager().activeStorage().findChest(this.keptRow, this.keptChest,
           position);
-      if (chest != null && !category.equalsIgnoreCase(chest.getCategory())) {
+      String other = chest == null ? null : chest.getCategory();
+      if (chest != null && other == null) {
         this.lager().assignCategory(chest, category);
       }
-      this.say(Component.translatable("lagermod.feedback.stored",
+      Component stored = Component.translatable("lagermod.feedback.stored",
           Component.text(StackFormat.number(result.amount())),
           Component.text(capitalize(this.keptItem)),
-          chest == null ? Component.text("") : locationLabel(chest)), false);
+          chest == null ? Component.text("") : locationLabel(chest));
+      if (other != null && !other.equalsIgnoreCase(category)) {
+        // Kiste gehört schon zu einer anderen Kategorie: nicht still umhängen
+        stored = Component.empty().append(stored).append(Component.translatable(
+            "lagermod.feedback.other_category", Component.text(other)));
+      }
+      this.say(stored, false);
       this.keptAmount = "";
       this.keptItem = "";
     } else {

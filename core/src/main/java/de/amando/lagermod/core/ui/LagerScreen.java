@@ -1010,6 +1010,7 @@ public class LagerScreen extends SimpleActivity {
   private void buildMapView(FlexibleContentWidget root) {
     this.list = null;
     this.addFeedback(root);
+    this.addStaleHint(root);
     root.addContent(this.buildListBar());
     ComponentWidget legend = ComponentWidget.component(Component.translatable(
         "lagermod.map.legend"));

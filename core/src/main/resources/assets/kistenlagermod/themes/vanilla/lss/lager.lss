@@ -813,7 +813,7 @@
 
 /* Sortier-Knopf fest breit, damit die Schrift nicht übersteht */
 .lager-list-bar-controls .lager-chip-sort {
-    width: 84;
+    width: 100;
 }
 
 /* ===== Kategorien im Reiter "Lager" ===== */

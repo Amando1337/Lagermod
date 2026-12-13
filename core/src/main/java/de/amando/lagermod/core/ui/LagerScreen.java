@@ -403,6 +403,7 @@ public class LagerScreen extends SimpleActivity {
       this.reload();
     });
     chip.addId(active ? "lager-chip-active" : "lager-chip");
+    chip.addId(widthId(category == null ? net.labymod.api.util.I18n.translate("lagermod.category.all") : "● " + category, 6.0F, 14));
     return chip;
   }
 
@@ -640,6 +641,7 @@ public class LagerScreen extends SimpleActivity {
         this.reload();
       });
       chip.addId(active ? "lager-chip-active" : "lager-chip");
+      chip.addId(widthId("● " + job, 6.0F, 14));
       row.addEntry(chip);
     }
     return row;
@@ -1158,6 +1160,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
     copy.addId("lager-chip-sort");
+    copy.addId(widthId(net.labymod.api.util.I18n.translate("lagermod.btn.copy_missing"), 6.0F, 14));
     bar.addEntry(copy);
     root.addContent(bar);
 
@@ -1371,6 +1374,7 @@ public class LagerScreen extends SimpleActivity {
       });
       chip.addId(project != null && each.getId().equals(project.getId()) ? "lager-chip-active"
           : "lager-chip");
+      chip.addId(widthId(each.getName(), 6.0F, 14));
       controls.addEntry(chip);
     }
     bar.addEntry(controls);
@@ -1655,6 +1659,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
     back.addId("lager-btn-small");
+    back.addId(widthId(net.labymod.api.util.I18n.translate("lagermod.btn.back"), 7.0F, 18));
     ComponentWidget title = ComponentWidget.component(Component.translatable(
         "lagermod.category.page_title", this.categoryDotLabel(category)));
     title.addId("lager-form-title");
@@ -1681,6 +1686,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
         chip.addId(active ? "lager-chip-active" : "lager-chip");
+        chip.addId(widthId(name, 6.0F, 14));
         items.addEntry(chip);
       }
     }
@@ -1715,6 +1721,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
         chip.addId(active ? "lager-chip-active" : "lager-chip");
+        chip.addId(widthId(chest.getRow() + " " + chest.getNumber() + " oben", 6.0F, 14));
         chestRow.addEntry(chip);
       }
     }
@@ -2205,6 +2212,16 @@ public class LagerScreen extends SimpleActivity {
   // =====================================================================================
   // Bausteine
   // =====================================================================================
+
+  /**
+   * Feste Breite für einen Knopf aus der Textlänge. "fit-content" misst die Schrift kleiner, als
+   * sie gezeichnet wird, deshalb stand sie links über.
+   */
+  private static String widthId(String text, float perChar, int extra) {
+    int width = Math.round((text == null ? 0 : text.length()) * perChar) + extra;
+    width = Math.max(30, Math.min(200, (width + 9) / 10 * 10));
+    return "lager-w" + width;
+  }
 
   private TextFieldWidget field(String placeholderKey, String id, String text) {
     TextFieldWidget field = new TextFieldWidget();

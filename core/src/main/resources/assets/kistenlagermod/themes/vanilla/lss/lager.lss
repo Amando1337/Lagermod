@@ -840,3 +840,77 @@
     font-size: 0.7;
     shadow: false;
 }
+
+/* ===== Feste Knopf-Breiten (widthId) ===== */
+.lager-w30 {
+    width: 30;
+}
+
+.lager-w40 {
+    width: 40;
+}
+
+.lager-w50 {
+    width: 50;
+}
+
+.lager-w60 {
+    width: 60;
+}
+
+.lager-w70 {
+    width: 70;
+}
+
+.lager-w80 {
+    width: 80;
+}
+
+.lager-w90 {
+    width: 90;
+}
+
+.lager-w100 {
+    width: 100;
+}
+
+.lager-w110 {
+    width: 110;
+}
+
+.lager-w120 {
+    width: 120;
+}
+
+.lager-w130 {
+    width: 130;
+}
+
+.lager-w140 {
+    width: 140;
+}
+
+.lager-w150 {
+    width: 150;
+}
+
+.lager-w160 {
+    width: 160;
+}
+
+.lager-w170 {
+    width: 170;
+}
+
+.lager-w180 {
+    width: 180;
+}
+
+.lager-w190 {
+    width: 190;
+}
+
+.lager-w200 {
+    width: 200;
+}
+

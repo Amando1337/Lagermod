@@ -210,5 +210,6 @@
   "lagermod.scan.ender_hint": "Goes into its own storage \"Ender chest\", separate from the main storage.",
   "lagermod.editor.chestMap": "Chest map",
   "lagermod.editor.placeHint": "\"Fits in\" for items",
-  "lagermod.editor.enderStorage": "Ender chest as own storage"
+  "lagermod.editor.enderStorage": "Ender chest as own storage",
+  "lagermod.editor.panelNameHint": "Type a name"
 }

@@ -948,8 +948,14 @@ public class HudEditorActivity extends Activity {
       while (canvas.getTextWidth(shown) > boxWidth - 8.0F && shown.length() > 2) {
         shown = shown.substring(1);
       }
-      canvas.submitText(shown, boxX + 4.0F, textY, editing ? TEXT_COLOR : VALUE_COLOR,
-          TextRenderingOptions.SHADOW);
+      if (editing && name.isEmpty()) {
+        // Leeres Feld: grauer Hinweis, verschwindet beim Tippen
+        canvas.submitText(I18n.translate("lagermod.editor.panelNameHint") + (blink ? "_" : ""),
+            boxX + 4.0F, textY, SUBTITLE_COLOR, TextRenderingOptions.SHADOW);
+      } else {
+        canvas.submitText(shown, boxX + 4.0F, textY, editing ? TEXT_COLOR : VALUE_COLOR,
+            TextRenderingOptions.SHADOW);
+      }
       if (!editing) {
         String hint = "✎";
         canvas.submitText(hint, boxX + boxWidth - canvas.getTextWidth(hint) - 4.0F, textY,

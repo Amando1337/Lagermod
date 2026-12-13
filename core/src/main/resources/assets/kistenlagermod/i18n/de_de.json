@@ -210,5 +210,6 @@
   "lagermod.scan.ender_hint": "Kommt ins eigene Lager „Endertruhe“, getrennt vom Hauptlager.",
   "lagermod.editor.chestMap": "Kisten-Karte",
   "lagermod.editor.placeHint": "„Passt in“ beim Item",
-  "lagermod.editor.enderStorage": "Endertruhe als eigenes Lager"
+  "lagermod.editor.enderStorage": "Endertruhe als eigenes Lager",
+  "lagermod.editor.panelNameHint": "Name eingeben"
 }

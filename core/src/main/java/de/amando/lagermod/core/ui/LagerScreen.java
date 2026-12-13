@@ -1031,10 +1031,24 @@ public class LagerScreen extends SimpleActivity {
 
   /** "2" vor "10": Zahlen werden als Zahlen verglichen. */
   private static int naturalCompare(String a, String b) {
+    Integer numberA = parseNumber(a);
+    Integer numberB = parseNumber(b);
+    if (numberA != null && numberB != null) {
+      int result = Integer.compare(numberA, numberB);
+      return result != 0 ? result : a.trim().compareToIgnoreCase(b.trim());
+    }
+    if (numberA != null || numberB != null) {
+      // Reine Zahlen zuerst, dann Text: eine feste Reihenfolge, auch bei gemischten Werten
+      return numberA != null ? -1 : 1;
+    }
+    return a.trim().compareToIgnoreCase(b.trim());
+  }
+
+  private static Integer parseNumber(String value) {
     try {
-      return Integer.compare(Integer.parseInt(a.trim()), Integer.parseInt(b.trim()));
+      return Integer.parseInt(value.trim());
     } catch (NumberFormatException e) {
-      return a.compareToIgnoreCase(b);
+      return null;
     }
   }
 

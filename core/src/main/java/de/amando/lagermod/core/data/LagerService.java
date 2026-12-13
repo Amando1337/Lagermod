@@ -216,7 +216,7 @@ public final class LagerService {
       String number, ChestPosition position, Map<String, ScannedItem> contents, int slots,
       int usedSlots) {
     this.remember();
-    if (location != null && this.activeStorage().isEnder()) {
+    if (!this.applyingEnder && this.activeStorage().isEnder()) {
       // Normale Kiste gescannt, während die Endertruhe offen war: zurück ins Hauptlager
       this.store.setActiveStorage(this.scanStorage().getId());
     }
@@ -486,6 +486,9 @@ public final class LagerService {
   // ===== Endertruhe =====
 
   public static final String ENDER_ROW = "Ender";
+  /** Lager, das vor dem Endertruhen-Scan aktiv war. */
+  private String beforeEnderId;
+  private boolean applyingEnder;
 
   /** Das Lager der Endertruhe; wird beim ersten Mal angelegt. */
   public Storage enderStorage() {
@@ -509,6 +512,10 @@ public final class LagerService {
     Storage active = this.activeStorage();
     if (!active.isEnder()) {
       return active;
+    }
+    Storage before = this.store.findStorage(this.beforeEnderId);
+    if (before != null && !before.isEnder()) {
+      return before;
     }
     for (Storage storage : this.store.getStorages()) {
       if (!storage.isEnder()) {
@@ -534,9 +541,18 @@ public final class LagerService {
   public StorageChest applyEnderScan(Map<String, ScannedItem> contents, int slots,
       int usedSlots) {
     Storage ender = this.enderStorage();
+    if (!this.activeStorage().isEnder()) {
+      this.beforeEnderId = this.activeStorage().getId();
+    }
     this.store.setActiveStorage(ender.getId());
-    StorageChest chest = this.applyScan(ender.findChest(ENDER_ROW, "1", ChestPosition.NONE),
-        null, ENDER_ROW, "1", ChestPosition.NONE, contents, slots, usedSlots);
+    this.applyingEnder = true;
+    StorageChest chest;
+    try {
+      chest = this.applyScan(ender.findChest(ENDER_ROW, "1", ChestPosition.NONE),
+          null, ENDER_ROW, "1", ChestPosition.NONE, contents, slots, usedSlots);
+    } finally {
+      this.applyingEnder = false;
+    }
     if (chest.getName() == null) {
       chest.setName("Endertruhe");
     }

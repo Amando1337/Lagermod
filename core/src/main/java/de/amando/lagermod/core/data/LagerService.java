@@ -901,7 +901,7 @@ public final class LagerService {
   public static final List<String> TOOL_TYPES = List.of("Spitzhacke", "Axt", "Schaufel",
       "Schwert", "Hacke", "Angel", "Bogen", "Schere", "Anderes");
   public static final List<String> TOOL_MATERIALS = List.of("Holz", "Stein", "Kupfer", "Eisen", "Gold",
-      "Diamant", "Netherit", "OP-Item");
+      "Diamant", "Netherit", "Opitem", "Custom-Item");
 
   /** Werkzeuge des aktiven Lagers, nach Art und Name sortiert, optional nach Art gefiltert. */
   public List<Tool> tools(String type) {

@@ -57,8 +57,9 @@ public class Tool {
       return this.type;
     }
     // OP-Items vom Server: Material unbekannt
-    if (this.material.startsWith("OP")) {
-      return "OP-" + this.type;
+    if (this.material.equalsIgnoreCase("Opitem")
+        || this.material.equalsIgnoreCase("Custom-Item")) {
+      return this.type + " (" + this.material + ")";
     }
     return this.material + "-" + this.type;
   }

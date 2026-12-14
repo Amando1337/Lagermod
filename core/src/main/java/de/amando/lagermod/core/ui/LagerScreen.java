@@ -1602,11 +1602,11 @@ public class LagerScreen extends SimpleActivity {
       boolean active = chest.getId().equals(this.selectedSignChestId);
       DivWidget row = new DivWidget();
       row.addId(active ? "lager-place-selected" : "lager-place");
-      List<String> lines = this.signLines(chest);
+      List<String> rowLines = this.signLines(chest);
       ComponentWidget label = ComponentWidget.component(Component.empty()
           .append(locationLabel(chest))
-          .append(Component.text(lines.size() > 1
-              ? "  ·  " + String.join(" · ", lines.subList(1, lines.size())) : "")));
+          .append(Component.text(rowLines.size() > 1
+              ? "  ·  " + String.join(" · ", rowLines.subList(1, rowLines.size())) : "")));
       label.addId("lager-place-label");
       ComponentWidget state = ComponentWidget.component(Component.translatable(
           chest.isSignDone() ? "lagermod.signs.done" : "lagermod.signs.open"));

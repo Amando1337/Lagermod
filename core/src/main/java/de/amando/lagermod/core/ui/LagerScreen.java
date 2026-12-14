@@ -2465,13 +2465,21 @@ public class LagerScreen extends SimpleActivity {
     this.positionButton = ButtonWidget.component(this.positionLabel(), this::cyclePosition);
     this.positionButton.addId("lager-btn-position");
     this.nameInput = this.field("lagermod.placeholder.chest_name", "lager-field", this.keptName);
-    this.categoryInput = this.field("lagermod.placeholder.category", "lager-field",
+    this.categoryInput = this.field("lagermod.placeholder.category_new", "lager-field",
         this.keptCategory);
     form.addContent(this.row("lager-form-row", this.column(this.rowInput),
         this.column(this.chestInput), this.column(this.positionButton)));
     if (this.addon.configuration().categories().get()) {
-      form.addContent(this.row("lager-form-row", this.column(this.nameInput),
-          this.column(this.categoryInput)));
+      form.addContent(this.row("lager-form-row", this.column(this.nameInput)));
+      // Kategorie anklicken statt eintippen: Werkzeug, Jobs, dann eigene (max. 7 pro Zeile)
+      List<String> all = this.lager().categories();
+      for (int start = 0; start < all.size(); start += 7) {
+        this.addPickRow(form, start == 0 ? "lagermod.scan.category_pick"
+                : "lagermod.scan.category_more",
+            all.subList(start, Math.min(all.size(), start + 7)), this.keptCategory,
+            value -> this.keptCategory = value);
+      }
+      form.addContent(this.row("lager-form-row", this.column(this.categoryInput)));
     } else {
       this.categoryInput = null;
       form.addContent(this.row("lager-form-row", this.column(this.nameInput)));

@@ -640,7 +640,7 @@ public final class LagerService {
 
   /** OPSUCHT-Jobs, immer als Kategorien zum Auswählen da. */
   public static final List<String> JOB_CATEGORIES =
-      List.of("Miner", "Holzfäller", "Gräber", "Fischer", "Farmer");
+      List.of("Werkzeug", "Miner", "Holzfäller", "Gräber", "Fischer", "Farmer");
 
   /** Job-Kategorien zuerst, dann die eigenen Kategorien der Kisten, alphabetisch. */
   public List<String> categories() {

@@ -1423,7 +1423,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptChest = chest.getNumber() == null ? "" : chest.getNumber();
     this.keptName = chest.getName() == null ? "" : chest.getName();
     this.keptCategory = chest.getCategory() == null ? "" : chest.getCategory();
-    this.keptSignBlock = chest.getBlockType() == null ? "Kiste" : chest.getBlockType();
+    this.keptSignBlock = chest.getBlockType() == null ? "" : chest.getBlockType();
     this.setPositionIndex(chest.getPosition());
   }
 
@@ -1516,8 +1516,19 @@ public class LagerScreen extends SimpleActivity {
           StorageChest saved = this.lager().saveSignChest(current, this.keptRow,
               this.keptChest, POSITIONS[this.positionIndex], this.keptSignBlock,
               this.keptCategory, this.keptName);
-          this.selectedSignChestId = saved.getId();
-          this.loadedSignChestId = saved.getId();
+          if (saved == null) {
+            this.say(Component.translatable("lagermod.feedback.sign_place_taken"), true);
+            this.reload();
+            return;
+          }
+          if (current == null) {
+            // Neues Schild eingetragen: gleich das nächste mit der nächsten Nummer anbieten
+            this.selectedSignChestId = null;
+            this.loadedSignChestId = null;
+          } else {
+            this.selectedSignChestId = saved.getId();
+            this.loadedSignChestId = saved.getId();
+          }
           this.say(Component.translatable("lagermod.feedback.sign_saved", chestLabel(saved)),
               false);
           this.reload();

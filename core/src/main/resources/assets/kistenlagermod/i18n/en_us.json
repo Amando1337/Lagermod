@@ -316,5 +316,6 @@
   "lagermod.btn.sign_save_new": "Add",
   "lagermod.btn.sign_save": "Save",
   "lagermod.btn.sign_new": "＋ New sign",
-  "lagermod.feedback.sign_saved": "Saved: %s"
+  "lagermod.feedback.sign_saved": "Saved: %s",
+  "lagermod.feedback.sign_place_taken": "Another chest is already at this place."
 }

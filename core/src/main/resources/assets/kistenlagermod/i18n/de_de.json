@@ -316,5 +316,6 @@
   "lagermod.btn.sign_save_new": "Eintragen",
   "lagermod.btn.sign_save": "Speichern",
   "lagermod.btn.sign_new": "＋ Neues Schild",
-  "lagermod.feedback.sign_saved": "Eingetragen: %s"
+  "lagermod.feedback.sign_saved": "Eingetragen: %s",
+  "lagermod.feedback.sign_place_taken": "An diesem Platz steht schon eine andere Kiste."
 }

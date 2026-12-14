@@ -898,6 +898,28 @@ public final class LagerService {
 
   // ===== Schilder =====
 
+  /** Kiste im Schilder-Reiter von Hand eintragen oder ändern (ohne Scan). */
+  public StorageChest saveSignChest(StorageChest existing, String row, String number,
+      ChestPosition position, String block, String category, String name) {
+    this.remember();
+    StorageChest chest = existing;
+    if (chest != null) {
+      chest.moveTo(row, number, position);
+    } else {
+      Storage storage = this.activeStorage();
+      chest = storage.findChest(row, number, position);
+      if (chest == null) {
+        chest = new StorageChest(row, number, position);
+        storage.getChests().add(chest);
+      }
+    }
+    chest.setBlockType(block);
+    chest.setCategory(category);
+    chest.setName(name);
+    this.changed();
+    return chest;
+  }
+
   public void setSignDone(StorageChest chest, boolean done) {
     chest.setSignDone(done);
     this.changed();

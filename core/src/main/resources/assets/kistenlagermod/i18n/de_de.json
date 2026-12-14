@@ -309,5 +309,12 @@
   "lagermod.signs.done": "✔ Schild steht",
   "lagermod.signs.open": "noch kein Schild",
   "lagermod.empty.signs": "Noch keine Kisten. Scanne zuerst eine Kiste.",
-  "lagermod.feedback.sign_line_copied": "Zeile „%s“ kopiert."
+  "lagermod.feedback.sign_line_copied": "Zeile „%s“ kopiert.",
+  "lagermod.signs.title_new": "Neues Schild eintragen",
+  "lagermod.signs.block": "Block:",
+  "lagermod.placeholder.sign_content": "Was drin ist, für Zeile 4 (z. B. Diamant)",
+  "lagermod.btn.sign_save_new": "Eintragen",
+  "lagermod.btn.sign_save": "Speichern",
+  "lagermod.btn.sign_new": "＋ Neues Schild",
+  "lagermod.feedback.sign_saved": "Eingetragen: %s"
 }

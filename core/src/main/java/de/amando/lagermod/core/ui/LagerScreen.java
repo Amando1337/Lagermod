@@ -125,6 +125,10 @@ public class LagerScreen extends SimpleActivity {
   private String keptToolEnchant = "";
   private String selectedToolId;
   private String selectedSignChestId;
+  private String loadedSignChestId;
+  private String keptSignBlock = "Kiste";
+  private static final List<String> SIGN_BLOCKS = List.of("Kiste", "Fass", "Shulkerbox",
+      "Endertruhe", "Redstone-Kiste", "Kupferkiste");
   private String selectedEntryKey;
   private int positionIndex;
   private String selectedKey;
@@ -1376,6 +1380,10 @@ public class LagerScreen extends SimpleActivity {
         && chest.getCategory() != null) {
       lines.add(chest.getCategory());
     }
+    if (config.signItems().get() && chest.getItems().isEmpty() && chest.getName() != null) {
+      // Von Hand eingetragen: was drin ist, steht im Namen der Kiste
+      lines.add(chest.getName());
+    }
     if (config.signItems().get() && !chest.getItems().isEmpty()) {
       List<StoredItem> items = new ArrayList<>(chest.getItems());
       items.sort(Comparator.comparingInt(StoredItem::getAmount).reversed());
@@ -1398,54 +1406,144 @@ public class LagerScreen extends SimpleActivity {
     return result;
   }
 
+  /** Schild-Formular mit den Daten einer Kiste füllen, oder leeren für eine neue. */
+  private void loadSignForm(StorageChest chest) {
+    if (chest == null) {
+      this.keptRow = "";
+      this.keptChest = "";
+      this.keptName = "";
+      this.keptCategory = "";
+      this.keptSignBlock = "Kiste";
+      this.positionIndex = 0;
+      return;
+    }
+    this.keptRow = chest.getRow() == null ? "" : chest.getRow();
+    this.keptChest = chest.getNumber() == null ? "" : chest.getNumber();
+    this.keptName = chest.getName() == null ? "" : chest.getName();
+    this.keptCategory = chest.getCategory() == null ? "" : chest.getCategory();
+    this.keptSignBlock = chest.getBlockType() == null ? "Kiste" : chest.getBlockType();
+    this.setPositionIndex(chest.getPosition());
+  }
+
   private void buildSignView(FlexibleContentWidget root) {
     this.list = null;
     List<StorageChest> chests = this.lager().chests(this.searchQuery);
     StorageChest selected = this.selectedSignChestId == null ? null
         : this.lager().activeStorage().findChestById(this.selectedSignChestId);
-    if (selected == null && !chests.isEmpty()) {
-      selected = chests.get(0);
-    }
     this.selectedSignChestId = selected == null ? null : selected.getId();
+    // Formular mit der gewählten Kiste füllen, sobald eine andere gewählt wurde
+    String loadId = selected == null ? "" : selected.getId();
+    if (!loadId.equals(this.loadedSignChestId)) {
+      this.loadedSignChestId = loadId;
+      this.loadSignForm(selected);
+    }
 
     FlexibleContentWidget form = new FlexibleContentWidget();
     form.orientation().set(FlexibleContentOrientation.VERTICAL);
     form.addId("lager-form");
     ComponentWidget title = ComponentWidget.component(selected == null
-        ? Component.translatable("lagermod.signs.title_none")
+        ? Component.translatable("lagermod.signs.title_new")
         : Component.translatable("lagermod.signs.title", chestLabel(selected)));
     title.addId("lager-form-title");
     form.addContent(title);
 
+    // Eingabe: Reihe, Kiste, Position, Block, Kategorie, Inhalt (Zeile 4)
+    this.rowInput = this.field("lagermod.placeholder.row", "lager-field", this.keptRow);
+    this.chestInput = this.field("lagermod.placeholder.chest", "lager-field", this.keptChest);
+    this.positionButton = ButtonWidget.component(this.positionLabel(), () -> {
+      this.keepForm();
+      this.positionIndex = (this.positionIndex + 1) % POSITIONS.length;
+      this.reload();
+    });
+    this.positionButton.addId("lager-btn-position");
+    form.addContent(this.row("lager-form-row", this.column(this.rowInput),
+        this.column(this.chestInput), this.column(this.positionButton)));
+    this.addPickRow(form, "lagermod.signs.block", SIGN_BLOCKS, this.keptSignBlock,
+        value -> this.keptSignBlock = value);
+    if (this.addon.configuration().categories().get()) {
+      List<String> all = this.lager().categories();
+      for (int start = 0; start < all.size(); start += 7) {
+        this.addPickRow(form, start == 0 ? "lagermod.scan.category_pick"
+                : "lagermod.scan.category_more",
+            all.subList(start, Math.min(all.size(), start + 7)), this.keptCategory,
+            value -> this.keptCategory = value);
+      }
+    }
+    this.nameInput = this.field("lagermod.placeholder.sign_content", "lager-field",
+        this.keptName);
+    form.addContent(this.row("lager-form-row", this.column(this.nameInput)));
+
+    // Vorschau aus dem Formular (ändert sich bei jedem Klick)
+    StorageChest preview = new StorageChest(this.keptRow, this.keptChest,
+        POSITIONS[this.positionIndex]);
+    preview.setBlockType(this.keptSignBlock);
+    preview.setCategory(this.keptCategory);
+    preview.setName(this.keptName);
     if (selected != null) {
-      StorageChest chest = selected;
-      List<String> lines = this.signLines(chest);
-      FlexibleContentWidget sign = new FlexibleContentWidget();
-      sign.orientation().set(FlexibleContentOrientation.VERTICAL);
-      sign.addId("lager-sign");
-      for (String line : lines) {
-        // Klick auf eine Zeile kopiert nur diese Zeile (zum Einfügen ins Schild)
-        ButtonWidget lineWidget = ButtonWidget.component(Component.text(line), () -> {
-          this.addon.labyAPI().minecraft().setClipboard(line);
-          this.say(Component.translatable("lagermod.feedback.sign_line_copied",
-              Component.text(line)), false);
+      preview.getItems().addAll(selected.getItems());
+    }
+    List<String> lines = this.signLines(preview);
+    FlexibleContentWidget sign = new FlexibleContentWidget();
+    sign.orientation().set(FlexibleContentOrientation.VERTICAL);
+    sign.addId("lager-sign");
+    for (String line : lines) {
+      // Klick auf eine Zeile kopiert nur diese Zeile (zum Einfügen ins Schild)
+      ButtonWidget lineWidget = ButtonWidget.component(Component.text(line), () -> {
+        this.keepForm();
+        this.addon.labyAPI().minecraft().setClipboard(line);
+        this.say(Component.translatable("lagermod.feedback.sign_line_copied",
+            Component.text(line)), false);
+        this.reload();
+      });
+      lineWidget.addId("lager-sign-line");
+      sign.addContent(lineWidget);
+    }
+    form.addContent(sign);
+    form.addContent(this.hint("lagermod.signs.hint"));
+
+    ButtonWidget save = ButtonWidget.component(Component.translatable(selected == null
+        ? "lagermod.btn.sign_save_new" : "lagermod.btn.sign_save"), () -> {
+          this.keepForm();
+          if (this.keptRow.isBlank() && this.keptChest.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.scan_needs_place"), true);
+            this.reload();
+            return;
+          }
+          StorageChest current = this.selectedSignChestId == null ? null
+              : this.lager().activeStorage().findChestById(this.selectedSignChestId);
+          StorageChest saved = this.lager().saveSignChest(current, this.keptRow,
+              this.keptChest, POSITIONS[this.positionIndex], this.keptSignBlock,
+              this.keptCategory, this.keptName);
+          this.selectedSignChestId = saved.getId();
+          this.loadedSignChestId = saved.getId();
+          this.say(Component.translatable("lagermod.feedback.sign_saved", chestLabel(saved)),
+              false);
           this.reload();
         });
-        lineWidget.addId("lager-sign-line");
-        sign.addContent(lineWidget);
-      }
-      form.addContent(sign);
-      form.addContent(this.hint("lagermod.signs.hint"));
+    save.addId("lager-btn-add");
+    ButtonWidget fresh = ButtonWidget.component(Component.translatable("lagermod.btn.sign_new"),
+        () -> {
+          this.selectedSignChestId = null;
+          this.loadedSignChestId = null;
+          this.feedback = null;
+          this.reload();
+        });
+    fresh.addId("lager-btn-position");
+    ButtonWidget copy = ButtonWidget.component(Component.translatable("lagermod.btn.sign_copy"),
+        () -> {
+          this.keepForm();
+          this.addon.labyAPI().minecraft().setClipboard(String.join("\n", lines));
+          this.say(Component.translatable("lagermod.feedback.sign_copied"), false);
+          this.reload();
+        });
+    copy.addId("lager-btn-position");
+    form.addContent(this.row("lager-form-row", save, fresh, copy));
 
-      ButtonWidget copy = ButtonWidget.component(Component.translatable("lagermod.btn.sign_copy"),
-          () -> {
-            this.addon.labyAPI().minecraft().setClipboard(String.join("\n", lines));
-            this.say(Component.translatable("lagermod.feedback.sign_copied"), false);
-            this.reload();
-          });
-      copy.addId("lager-btn-add");
+    if (selected != null) {
+      StorageChest chest = selected;
       ButtonWidget done = ButtonWidget.component(Component.translatable(chest.isSignDone()
           ? "lagermod.btn.sign_undone" : "lagermod.btn.sign_done"), () -> {
+            this.keepForm();
             this.lager().setSignDone(chest, !chest.isSignDone());
             this.reload();
           });
@@ -1462,15 +1560,15 @@ public class LagerScreen extends SimpleActivity {
                 break;
               }
             }
-            if (following == null) {
+            if (following == null && !chests.isEmpty()) {
               following = chests.get((index + 1) % chests.size());
             }
-            this.selectedSignChestId = following.getId();
+            this.selectedSignChestId = following == null ? null : following.getId();
             this.feedback = null;
             this.reload();
           });
       next.addId("lager-btn-position");
-      form.addContent(this.row("lager-form-row", copy, done, next));
+      form.addContent(this.row("lager-form-row", done, next));
     }
     root.addContent(form);
     this.addFeedback(root);

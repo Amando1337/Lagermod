@@ -309,5 +309,12 @@
   "lagermod.signs.done": "✔ Sign placed",
   "lagermod.signs.open": "no sign yet",
   "lagermod.empty.signs": "No chests yet. Scan a chest first.",
-  "lagermod.feedback.sign_line_copied": "Copied line \"%s\"."
+  "lagermod.feedback.sign_line_copied": "Copied line \"%s\".",
+  "lagermod.signs.title_new": "Add a new sign",
+  "lagermod.signs.block": "Block:",
+  "lagermod.placeholder.sign_content": "What is inside, for line 4 (e.g. Diamond)",
+  "lagermod.btn.sign_save_new": "Add",
+  "lagermod.btn.sign_save": "Save",
+  "lagermod.btn.sign_new": "＋ New sign",
+  "lagermod.feedback.sign_saved": "Saved: %s"
 }

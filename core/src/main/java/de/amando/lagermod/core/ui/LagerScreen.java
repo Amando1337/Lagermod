@@ -1353,7 +1353,7 @@ public class LagerScreen extends SimpleActivity {
   private List<String> signLines(StorageChest chest) {
     LagerConfig config = this.addon.configuration();
     List<String> lines = new ArrayList<>();
-    lines.add("Reihe " + chest.getRow() + " · Kiste " + chest.getNumber());
+    lines.add("Reihe " + chest.getRow() + " Kiste " + chest.getNumber());
     String position = chest.getPosition() == ChestPosition.NONE ? ""
         : net.labymod.api.util.I18n.translate(chest.getPosition().translationKey())
             .toUpperCase(java.util.Locale.ROOT);
@@ -1372,7 +1372,8 @@ public class LagerScreen extends SimpleActivity {
       List<StoredItem> items = new ArrayList<>(chest.getItems());
       items.sort(Comparator.comparingInt(StoredItem::getAmount).reversed());
       StringBuilder text = new StringBuilder();
-      for (int i = 0; i < Math.min(2, items.size()); i++) {
+      // Ein Schild hat nur etwa 15 Zeichen pro Zeile: das häufigste Item
+      for (int i = 0; i < Math.min(1, items.size()); i++) {
         if (i > 0) {
           text.append(", ");
         }
@@ -1380,7 +1381,11 @@ public class LagerScreen extends SimpleActivity {
       }
       lines.add(text.toString());
     }
-    return lines.size() > 4 ? lines.subList(0, 4) : lines;
+    List<String> result = new ArrayList<>();
+    for (String line : lines.size() > 4 ? lines.subList(0, 4) : lines) {
+      result.add(line.length() > 15 ? line.substring(0, 15) : line);
+    }
+    return result;
   }
 
   private void buildSignView(FlexibleContentWidget root) {
@@ -1409,7 +1414,13 @@ public class LagerScreen extends SimpleActivity {
       sign.orientation().set(FlexibleContentOrientation.VERTICAL);
       sign.addId("lager-sign");
       for (String line : lines) {
-        ComponentWidget lineWidget = ComponentWidget.text(line);
+        // Klick auf eine Zeile kopiert nur diese Zeile (zum Einfügen ins Schild)
+        ButtonWidget lineWidget = ButtonWidget.component(Component.text(line), () -> {
+          this.addon.labyAPI().minecraft().setClipboard(line);
+          this.say(Component.translatable("lagermod.feedback.sign_line_copied",
+              Component.text(line)), false);
+          this.reload();
+        });
         lineWidget.addId("lager-sign-line");
         sign.addContent(lineWidget);
       }

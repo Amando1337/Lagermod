@@ -296,7 +296,7 @@
   "lagermod.empty.stock": "No items yet. Scan a chest or add items.",
   "lagermod.signs.title": "Sign for %s",
   "lagermod.signs.title_none": "Signs",
-  "lagermod.signs.hint": "Write this on the sign. You place the sign yourself.",
+  "lagermod.signs.hint": "Click a line to copy just that line. You place the sign yourself.",
   "lagermod.btn.sign_copy": "Copy text",
   "lagermod.btn.sign_done": "✔ Sign placed",
   "lagermod.btn.sign_undone": "Sign not placed yet",
@@ -305,5 +305,6 @@
   "lagermod.signs.list": "All signs · %s chests, %s done",
   "lagermod.signs.done": "✔ Sign placed",
   "lagermod.signs.open": "no sign yet",
-  "lagermod.empty.signs": "No chests yet. Scan a chest first."
+  "lagermod.empty.signs": "No chests yet. Scan a chest first.",
+  "lagermod.feedback.sign_line_copied": "Copied line \"%s\"."
 }

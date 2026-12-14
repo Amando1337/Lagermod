@@ -296,7 +296,7 @@
   "lagermod.empty.stock": "Noch keine Items. Scanne eine Kiste oder trag Items ein.",
   "lagermod.signs.title": "Schild für %s",
   "lagermod.signs.title_none": "Schilder",
-  "lagermod.signs.hint": "So schreibst du es auf das Schild. Das Schild stellst du selbst auf.",
+  "lagermod.signs.hint": "Klick auf eine Zeile kopiert nur diese Zeile. Das Schild stellst du selbst auf.",
   "lagermod.btn.sign_copy": "Text kopieren",
   "lagermod.btn.sign_done": "✔ Schild steht",
   "lagermod.btn.sign_undone": "Schild steht noch nicht",
@@ -305,5 +305,6 @@
   "lagermod.signs.list": "Alle Schilder · %s Kisten, %s fertig",
   "lagermod.signs.done": "✔ Schild steht",
   "lagermod.signs.open": "noch kein Schild",
-  "lagermod.empty.signs": "Noch keine Kisten. Scanne zuerst eine Kiste."
+  "lagermod.empty.signs": "Noch keine Kisten. Scanne zuerst eine Kiste.",
+  "lagermod.feedback.sign_line_copied": "Zeile „%s“ kopiert."
 }

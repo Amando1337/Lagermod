@@ -798,7 +798,8 @@ public final class LagerService {
       }
     }
     if (newest == null) {
-      return null;
+      // Noch keine Kiste: mit Reihe 1, Kiste 1 anfangen
+      return new String[] {"1", "1"};
     }
     int highest = 0;
     for (StorageChest chest : this.activeStorage().getChests()) {
@@ -910,6 +911,7 @@ public final class LagerService {
       chest = storage.findChest(row, number, position);
       if (chest == null) {
         chest = new StorageChest(row, number, position);
+        chest.touch();
         storage.getChests().add(chest);
       }
     }

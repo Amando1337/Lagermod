@@ -1409,8 +1409,10 @@ public class LagerScreen extends SimpleActivity {
   /** Schild-Formular mit den Daten einer Kiste füllen, oder leeren für eine neue. */
   private void loadSignForm(StorageChest chest) {
     if (chest == null) {
-      this.keptRow = "";
-      this.keptChest = "";
+      // Nächste freie Nummer schon ausfüllen
+      String[] next = this.lager().suggestNextChest();
+      this.keptRow = next == null ? "" : next[0];
+      this.keptChest = next == null ? "" : next[1];
       this.keptName = "";
       this.keptCategory = "";
       this.keptSignBlock = "Kiste";

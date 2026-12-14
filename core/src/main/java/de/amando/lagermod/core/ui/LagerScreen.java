@@ -303,7 +303,7 @@ public class LagerScreen extends SimpleActivity {
     HorizontalListWidget tabs = new HorizontalListWidget();
     tabs.addId("lager-tabs");
     if (this.tab == Tab.MAP && !this.addon.configuration().chestMap().get()) {
-      this.tab = this.addon.configuration().chestsTab().get() ? Tab.CHESTS : Tab.ITEMS;
+      this.tab = Tab.ITEMS;
     }
     if (this.tab == Tab.PROJECTS && !this.addon.configuration().projects().get()) {
       this.tab = Tab.ITEMS;
@@ -334,7 +334,7 @@ public class LagerScreen extends SimpleActivity {
         continue;
       }
       // Reiter "Kisten" nur mit Schalter; über Karte oder Scan kommt man trotzdem hin
-      if (value == Tab.CHESTS && !this.addon.configuration().chestsTab().get()
+      if (value == Tab.CHESTS
           && this.tab != Tab.CHESTS) {
         continue;
       }

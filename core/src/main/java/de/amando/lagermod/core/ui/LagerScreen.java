@@ -1353,7 +1353,15 @@ public class LagerScreen extends SimpleActivity {
   private List<String> signLines(StorageChest chest) {
     LagerConfig config = this.addon.configuration();
     List<String> lines = new ArrayList<>();
-    lines.add("Reihe " + chest.getRow() + " Kiste " + chest.getNumber());
+    // Erste Zeile wird nie abgeschnitten: bei langen Nummern kürzer schreiben
+    String first = "Reihe " + chest.getRow() + " Kiste " + chest.getNumber();
+    if (first.length() > 15) {
+      first = chest.getRow() + " / Kiste " + chest.getNumber();
+    }
+    if (first.length() > 15) {
+      first = chest.getRow() + " / " + chest.getNumber();
+    }
+    lines.add(first);
     String position = chest.getPosition() == ChestPosition.NONE ? ""
         : net.labymod.api.util.I18n.translate(chest.getPosition().translationKey())
             .toUpperCase(java.util.Locale.ROOT);
@@ -1382,8 +1390,10 @@ public class LagerScreen extends SimpleActivity {
       lines.add(text.toString());
     }
     List<String> result = new ArrayList<>();
-    for (String line : lines.size() > 4 ? lines.subList(0, 4) : lines) {
-      result.add(line.length() > 15 ? line.substring(0, 15) : line);
+    List<String> four = lines.size() > 4 ? lines.subList(0, 4) : lines;
+    for (int i = 0; i < four.size(); i++) {
+      String line = four.get(i);
+      result.add(i > 0 && line.length() > 15 ? line.substring(0, 15) : line);
     }
     return result;
   }

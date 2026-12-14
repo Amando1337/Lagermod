@@ -42,6 +42,10 @@ public class HudPanel {
   private boolean showProject;
   /** Welches Projekt (ID), null = das erste. */
   private String projectId;
+  /** Uhrzeit/Datum als erste Zeile. */
+  private boolean showClock;
+  /** Nur die Uhr zeigen, keine Items (eigenes kleines Feld). */
+  private boolean clockOnly;
 
   public HudPanel() {
   }
@@ -254,6 +258,22 @@ public class HudPanel {
 
   public void setShowProject(boolean showProject) {
     this.showProject = showProject;
+  }
+
+  public boolean isShowClock() {
+    return this.showClock;
+  }
+
+  public void setShowClock(boolean showClock) {
+    this.showClock = showClock;
+  }
+
+  public boolean isClockOnly() {
+    return this.clockOnly;
+  }
+
+  public void setClockOnly(boolean clockOnly) {
+    this.clockOnly = clockOnly;
   }
 
   public String getProjectId() {

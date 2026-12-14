@@ -317,5 +317,12 @@
   "lagermod.btn.sign_save": "Speichern",
   "lagermod.btn.sign_new": "＋ Neues Schild",
   "lagermod.feedback.sign_saved": "Eingetragen: %s",
-  "lagermod.feedback.sign_place_taken": "An diesem Platz steht schon eine andere Kiste."
+  "lagermod.feedback.sign_place_taken": "An diesem Platz steht schon eine andere Kiste.",
+  "lagermod.editor.showClock": "Uhrzeit & Datum auf dieser Tafel",
+  "lagermod.editor.clockOnly": "Nur Uhr (eigenes kleines Feld)",
+  "lagermod.editor.clockTime": "Uhr: Uhrzeit",
+  "lagermod.editor.clockSeconds": "Uhr: mit Sekunden",
+  "lagermod.editor.clockDate": "Uhr: Datum",
+  "lagermod.editor.clockWeekday": "Uhr: mit Wochentag",
+  "lagermod.editor.clockYear": "Uhr: mit Jahr"
 }

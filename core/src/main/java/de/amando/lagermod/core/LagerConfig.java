@@ -71,6 +71,12 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> signBlock = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> signCategory = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> signItems = new ConfigProperty<>(true);
+  /** Uhrzeit und Datum im HUD: was angezeigt wird. */
+  private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> clockWeekday = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> clockYear = new ConfigProperty<>(false);
+  private final ConfigProperty<Boolean> clockSeconds = new ConfigProperty<>(false);
   /** "Passt in: …" beim gewählten Item. */
   private final ConfigProperty<Boolean> placeHint = new ConfigProperty<>(true);
   /** Endertruhe beim Scannen in ein eigenes Lager. */
@@ -206,6 +212,26 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> signItems() {
     return this.signItems;
+  }
+
+  public ConfigProperty<Boolean> clockTime() {
+    return this.clockTime;
+  }
+
+  public ConfigProperty<Boolean> clockDate() {
+    return this.clockDate;
+  }
+
+  public ConfigProperty<Boolean> clockWeekday() {
+    return this.clockWeekday;
+  }
+
+  public ConfigProperty<Boolean> clockYear() {
+    return this.clockYear;
+  }
+
+  public ConfigProperty<Boolean> clockSeconds() {
+    return this.clockSeconds;
   }
 
   public ConfigProperty<Boolean> tools() {

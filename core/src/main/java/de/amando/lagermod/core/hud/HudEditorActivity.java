@@ -285,6 +285,10 @@ public class HudEditorActivity extends Activity {
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showProject"),
         () -> this.panel().isShowProject(), value -> this.panel().setShowProject(value)));
     this.rows.add(new ProjectRow());
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.showClock"),
+        () -> this.panel().isShowClock(), value -> this.panel().setShowClock(value)));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockOnly"),
+        () -> this.panel().isClockOnly(), value -> this.panel().setClockOnly(value)));
     this.rows.add(new SliderRow("maxLines", 1, 30, "",
         () -> this.panel().getMaxLines(), value -> this.panel().setMaxLines(value)));
 
@@ -324,6 +328,16 @@ public class HudEditorActivity extends Activity {
         config.signCategory()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signItems"),
         config.signItems()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockTime"),
+        config.clockTime()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockSeconds"),
+        config.clockSeconds()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockDate"),
+        config.clockDate()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockWeekday"),
+        config.clockWeekday()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockYear"),
+        config.clockYear()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.placeHint"),
         config.placeHint()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.enderStorage"),

@@ -50,6 +50,8 @@ public class LagerHud {
   private static final int WARN = 0xFFEAB308;
   private static final int HINT = 0xFFB4B4C4;
   private static final int OK = 0xFF22C55E;
+  private static final int CLOCK = 0xFF22D3EE;
+  private static final String[] DAYS = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
 
   private final LagerAddon addon;
   private final Map<Integer, RoundedData> shapes = new HashMap<>();
@@ -145,7 +147,7 @@ public class LagerHud {
           canvas.submitItem(line.icon, Math.round(PADDING), Math.round(cursorY + 1.0F));
           textX += ICON_SPACE;
         }
-        canvas.submitText(line.label, textX, textY, line.value.isEmpty() ? HINT : TEXT,
+        canvas.submitText(line.label, textX, textY, line.value.isEmpty() ? line.color : TEXT,
             TextRenderingOptions.SHADOW);
         if (!line.value.isEmpty()) {
           canvas.submitText(line.value, width - PADDING - canvas.getTextWidth(line.value), textY,
@@ -169,6 +171,15 @@ public class LagerHud {
 
   private List<Line> lines(HudPanel config, boolean preview) {
     List<Line> lines = new ArrayList<>();
+    if (config.isShowClock()) {
+      String clock = this.clockText();
+      if (!clock.isEmpty()) {
+        lines.add(new Line(clock, "", CLOCK, null));
+      }
+    }
+    if (config.isShowClock() && config.isClockOnly()) {
+      return lines;
+    }
     boolean stacks = config.isShowStacks();
     int max = Math.max(1, config.getMaxLines());
     boolean colors = config.isLowColors();
@@ -203,6 +214,30 @@ public class LagerHud {
           ? "lagermod.hud.none_pinned" : "lagermod.hud.empty"), "", HINT, null));
     }
     return lines;
+  }
+
+  /** Uhrzeit und Datum vom PC, je nach Schaltern im HUD-Editor. */
+  private String clockText() {
+    var config = this.addon.configuration();
+    java.time.LocalDateTime now = java.time.LocalDateTime.now();
+    StringBuilder text = new StringBuilder();
+    if (config.clockTime().get()) {
+      text.append(String.format(config.clockSeconds().get() ? "%02d:%02d:%02d" : "%02d:%02d",
+          now.getHour(), now.getMinute(), now.getSecond()));
+    }
+    if (config.clockDate().get()) {
+      if (text.length() > 0) {
+        text.append(" · ");
+      }
+      if (config.clockWeekday().get()) {
+        text.append(DAYS[now.getDayOfWeek().getValue() - 1]).append(' ');
+      }
+      text.append(String.format("%02d.%02d.", now.getDayOfMonth(), now.getMonthValue()));
+      if (config.clockYear().get()) {
+        text.append(now.getYear());
+      }
+    }
+    return text.toString();
   }
 
   /** Projekt der Tafel: die ID, sonst das erste Projekt des Lagers. */

@@ -317,5 +317,12 @@
   "lagermod.btn.sign_save": "Save",
   "lagermod.btn.sign_new": "＋ New sign",
   "lagermod.feedback.sign_saved": "Saved: %s",
-  "lagermod.feedback.sign_place_taken": "Another chest is already at this place."
+  "lagermod.feedback.sign_place_taken": "Another chest is already at this place.",
+  "lagermod.editor.showClock": "Time & date on this panel",
+  "lagermod.editor.clockOnly": "Clock only (own small box)",
+  "lagermod.editor.clockTime": "Clock: time",
+  "lagermod.editor.clockSeconds": "Clock: seconds",
+  "lagermod.editor.clockDate": "Clock: date",
+  "lagermod.editor.clockWeekday": "Clock: weekday",
+  "lagermod.editor.clockYear": "Clock: year"
 }

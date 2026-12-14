@@ -6,7 +6,7 @@ plugins {
 val versions = providers.gradleProperty("net.labymod.minecraft-versions").get().split(";")
 
 group = "de.amando"
-version = providers.environmentVariable("VERSION").getOrElse("2.11.0-beta.1")
+version = providers.environmentVariable("VERSION").getOrElse("2.11.0-beta.2")
 
 labyMod {
     defaultPackageName = "de.amando.lagermod"
@@ -26,7 +26,7 @@ labyMod {
         displayName = "LagerMod"
         author = "Amando"
         description = "Lagerverwaltung für OPSUCHT: Kisten eintragen, Items finden, Bestand im Blick / Storage manager for OPSUCHT"
-        minecraftVersion = "1.21.11<26.3"
+        minecraftVersion = "1.21.11<26.4"
         version = rootProject.version.toString()
     }
 }

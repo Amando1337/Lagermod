@@ -914,3 +914,23 @@
     width: 200;
 }
 
+
+/* ===== Schild-Vorschau ===== */
+.lager-sign {
+    width: 200;
+    height: fit-content;
+    box-sizing: border-box;
+    padding: 6 6 6 6;
+    border-radius: 3;
+    background-color: #8B6B3D;
+    space-between-entries: 3;
+}
+
+.lager-sign-line {
+    width: 100%;
+    height: fit-content;
+    text-color: #1B1B1B;
+    font-size: 0.9;
+    shadow: false;
+    text-alignment-x: center;
+}

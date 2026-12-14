@@ -65,6 +65,8 @@ public class ScanController {
   private ChestLocation openedAt;
   /** Die offene Kiste ist eine Endertruhe (und sie soll ins eigene Lager). */
   private boolean ender;
+  /** Art des geöffneten Blocks (Kiste, Fass, ...), null = unbekannt. */
+  private String blockKind;
   private float barX;
   private float barY;
   private float barWidth;
@@ -88,6 +90,7 @@ public class ScanController {
       if (candidate != null && isStorageContainer(this.containerSlotCount(candidate))) {
         this.view = candidate;
         this.openedAt = this.lookedAtBlock();
+        this.blockKind = this.openedAt == null ? null : blockKind(this.openedAt);
         if (this.openedAt != null && !isStorageBlock(this.openedAt)) {
           // Menü (z. B. /jobs) beim Anschauen eines anderen Blocks: keine Kiste
           this.openedAt = null;
@@ -218,7 +221,7 @@ public class ScanController {
     List<ScanSession.ScannedStack> items = new ArrayList<>(merged.values());
     items.sort((a, b) -> Integer.compare(b.amount(), a.amount()));
     ScanSession session = new ScanSession(items, this.ender ? null : this.openedAt,
-        this.knownChest(), slots, usedSlots, this.ender);
+        this.knownChest(), slots, usedSlots, this.ender, this.blockKind);
     this.view = null;
     this.addon.labyAPI().minecraft().executeOnRenderThread(() ->
         this.addon.labyAPI().minecraft().minecraftWindow()
@@ -287,6 +290,40 @@ public class ScanController {
       return path.endsWith("chest") || path.equals("barrel") || path.endsWith("shulker_box");
     } catch (RuntimeException e) {
       return true;
+    }
+  }
+
+  /** "Kiste", "Fass", "Shulkerbox", ... aus der Block-ID, nur gelesen. */
+  private static String blockKind(ChestLocation location) {
+    try {
+      ClientWorld world = Laby.labyAPI().minecraft().clientWorld();
+      if (world == null) {
+        return null;
+      }
+      ResourceLocation id = world.getBlockState(location.getX(), location.getY(), location.getZ())
+          .block().id();
+      if (id == null) {
+        return null;
+      }
+      String path = id.getPath();
+      if (path.endsWith("shulker_box")) {
+        return "Shulkerbox";
+      }
+      if (path.equals("barrel")) {
+        return "Fass";
+      }
+      if (path.equals("ender_chest")) {
+        return "Endertruhe";
+      }
+      if (path.equals("trapped_chest")) {
+        return "Redstone-Kiste";
+      }
+      if (path.contains("copper_chest")) {
+        return "Kupferkiste";
+      }
+      return path.endsWith("chest") ? "Kiste" : null;
+    } catch (RuntimeException e) {
+      return null;
     }
   }
 

@@ -896,6 +896,13 @@ public final class LagerService {
     this.changed();
   }
 
+  // ===== Schilder =====
+
+  public void setSignDone(StorageChest chest, boolean done) {
+    chest.setSignDone(done);
+    this.changed();
+  }
+
   // ===== Werkzeuge =====
 
   public static final List<String> TOOL_TYPES = List.of("Spitzhacke", "Axt", "Schaufel",

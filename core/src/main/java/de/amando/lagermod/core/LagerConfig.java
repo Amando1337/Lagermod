@@ -64,6 +64,13 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> chestsTab = new ConfigProperty<>(false);
   /** Reiter "Werkzeuge". */
   private final ConfigProperty<Boolean> tools = new ConfigProperty<>(true);
+  /** Reiter "Bestand": jedes Item mit allen Kisten. */
+  private final ConfigProperty<Boolean> stockTab = new ConfigProperty<>(true);
+  /** Reiter "Schilder" und was auf dem Schild steht. */
+  private final ConfigProperty<Boolean> signsTab = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> signBlock = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> signCategory = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> signItems = new ConfigProperty<>(true);
   /** "Passt in: …" beim gewählten Item. */
   private final ConfigProperty<Boolean> placeHint = new ConfigProperty<>(true);
   /** Endertruhe beim Scannen in ein eigenes Lager. */
@@ -179,6 +186,26 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> chestMap() {
     return this.chestMap;
+  }
+
+  public ConfigProperty<Boolean> stockTab() {
+    return this.stockTab;
+  }
+
+  public ConfigProperty<Boolean> signsTab() {
+    return this.signsTab;
+  }
+
+  public ConfigProperty<Boolean> signBlock() {
+    return this.signBlock;
+  }
+
+  public ConfigProperty<Boolean> signCategory() {
+    return this.signCategory;
+  }
+
+  public ConfigProperty<Boolean> signItems() {
+    return this.signItems;
   }
 
   public ConfigProperty<Boolean> tools() {

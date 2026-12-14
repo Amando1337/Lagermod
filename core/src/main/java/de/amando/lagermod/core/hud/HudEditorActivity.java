@@ -316,6 +316,16 @@ public class HudEditorActivity extends Activity {
         config.projects()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.tools"),
         config.tools()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.stockTab"),
+        config.stockTab()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signsTab"),
+        config.signsTab()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signBlock"),
+        config.signBlock()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signCategory"),
+        config.signCategory()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signItems"),
+        config.signItems()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.placeHint"),
         config.placeHint()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.enderStorage"),

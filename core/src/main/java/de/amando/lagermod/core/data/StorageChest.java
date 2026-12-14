@@ -24,6 +24,10 @@ public class StorageChest {
   /** Belegte Slots beim letzten Scan. */
   private int usedSlots;
   private List<StoredItem> items = new ArrayList<>();
+  /** Art des Blocks beim Scan: Kiste, Fass, Shulkerbox, ... null = unbekannt. */
+  private String blockType;
+  /** Schild an der Kiste steht schon (selbst abgehakt). */
+  private boolean signDone;
 
   public StorageChest() {
   }
@@ -88,6 +92,24 @@ public class StorageChest {
 
   public void setName(String name) {
     this.name = name == null || name.isBlank() ? null : name.trim();
+  }
+
+  public String getBlockType() {
+    return this.blockType;
+  }
+
+  public void setBlockType(String blockType) {
+    if (blockType != null && !blockType.isBlank()) {
+      this.blockType = blockType;
+    }
+  }
+
+  public boolean isSignDone() {
+    return this.signDone;
+  }
+
+  public void setSignDone(boolean signDone) {
+    this.signDone = signDone;
   }
 
   public void setCategory(String category) {

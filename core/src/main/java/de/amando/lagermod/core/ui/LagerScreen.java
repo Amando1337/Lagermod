@@ -102,6 +102,9 @@ public class LagerScreen extends SimpleActivity {
   /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
   private static String openCategory;
   private static String toolFilter;
+  /** Kurze Hilfe: 0 = zu, sonst Schritt 1 bis HELP_STEPS. */
+  private static int helpStep;
+  private static final int HELP_STEPS = 4;
 
   private final LagerAddon addon;
   private ScanSession scan;
@@ -185,6 +188,17 @@ public class LagerScreen extends SimpleActivity {
     return this.addon.lager();
   }
 
+  /** Beim allerersten Öffnen die kurze Hilfe zeigen, danach nie wieder von selbst. */
+  private void maybeStartHelp() {
+    LagerConfig config = this.addon.configuration();
+    if (this.scan != null || !config.firstStartHelp().get() || config.helpSeen().get()) {
+      return;
+    }
+    config.helpSeen().set(true);
+    this.addon.saveConfiguration();
+    helpStep = 1;
+  }
+
   // =====================================================================================
   // Aufbau
   // =====================================================================================
@@ -203,6 +217,7 @@ public class LagerScreen extends SimpleActivity {
     root.orientation().set(FlexibleContentOrientation.VERTICAL);
     root.addId("lager-root");
 
+    this.maybeStartHelp();
     root.addContent(this.buildHeader());
 
     DivWidget headerLine = new DivWidget();
@@ -213,7 +228,9 @@ public class LagerScreen extends SimpleActivity {
       this.buildScanView(root);
     } else {
       root.addContent(this.buildTabs());
-      switch (this.tab) {
+      if (helpStep > 0) {
+        this.buildHelpView(root);
+      } else switch (this.tab) {
         case ITEMS, CHESTS -> this.buildStockView(root);
         case MAP -> this.buildMapView(root);
         case LOW -> this.buildLowView(root);
@@ -295,6 +312,16 @@ public class LagerScreen extends SimpleActivity {
       actions.addEntry(badge);
     }
 
+    if (this.scan == null && this.addon.configuration().helpButton().get()) {
+      ButtonWidget help = ButtonWidget.component(Component.text("?"), () -> {
+        this.keepForm();
+        helpStep = helpStep > 0 ? 0 : 1;
+        this.reload();
+      });
+      help.addId(helpStep > 0 ? "lager-btn-help-active" : "lager-btn-help");
+      actions.addEntry(help);
+    }
+
     ButtonWidget close = ButtonWidget.component(Component.text("×"), this::closeLagerUi);
     close.addId("lager-btn-close");
     actions.addEntry(close);
@@ -358,16 +385,113 @@ public class LagerScreen extends SimpleActivity {
       }
       ButtonWidget button = ButtonWidget.component(label, () -> {
         this.keepForm();
+        helpStep = 0;
         openCategory = null;
         this.tab = value;
         this.clearSelection();
         this.feedback = null;
         this.reload();
       });
-      button.addId(value == this.tab ? "lager-tab-active" : "lager-tab");
+      if (helpStep > 0 && this.helpShowsTab(value)) {
+        button.addId("lager-tab-help");
+      } else {
+        button.addId(value == this.tab && helpStep == 0 ? "lager-tab-active" : "lager-tab");
+      }
       tabs.addEntry(button);
     }
     return tabs;
+  }
+
+  // ----- Kurze Hilfe -----
+
+  /** Welche Reiter der aktuelle Hilfe-Schritt hell markiert. */
+  private boolean helpShowsTab(Tab value) {
+    return switch (helpStep) {
+      case 1 -> value == Tab.STORAGES;
+      case 2 -> value == Tab.ITEMS || value == Tab.STOCK;
+      case 3 -> value == Tab.MAP || value == Tab.LOW || value == Tab.PROJECTS
+          || value == Tab.TOOLS || value == Tab.SIGNS || value == Tab.SCHEMATICS;
+      default -> false;
+    };
+  }
+
+  private void buildHelpView(FlexibleContentWidget root) {
+    int step = Math.max(1, Math.min(HELP_STEPS, helpStep));
+    DivWidget area = new DivWidget();
+    area.addId("lager-help-area");
+
+    FlexibleContentWidget box = new FlexibleContentWidget();
+    box.orientation().set(FlexibleContentOrientation.VERTICAL);
+    box.addId("lager-help-box");
+
+    ComponentWidget title = ComponentWidget.component(step == 1
+        ? Component.translatable("lagermod.help.welcome")
+        : Component.translatable("lagermod.help.title"));
+    title.addId("lager-help-title");
+    box.addContent(title);
+
+    String editorKey = this.keyName(this.addon.configuration().hudEditorKey().get());
+    String openKey = this.keyName(this.addon.configuration().openKey().get());
+    ComponentWidget stepLabel = ComponentWidget.component(Component.translatable(
+        "lagermod.help.step", Component.text(step), Component.text(HELP_STEPS),
+        Component.translatable("lagermod.help.step" + step + ".name",
+            Component.text(editorKey))));
+    stepLabel.addId("lager-help-step");
+    box.addContent(stepLabel);
+
+    for (int line = 1; line <= 3; line++) {
+      ComponentWidget text = ComponentWidget.component(Component.translatable(
+          "lagermod.help.step" + step + ".line" + line,
+          Component.text(editorKey), Component.text(openKey)));
+      text.addId("lager-help-text");
+      box.addContent(text);
+    }
+
+    StringBuilder dots = new StringBuilder();
+    for (int i = 1; i <= HELP_STEPS; i++) {
+      dots.append(i == step ? "●" : "○");
+      if (i < HELP_STEPS) {
+        dots.append(' ');
+      }
+    }
+    ComponentWidget dotWidget = ComponentWidget.component(Component.text(dots.toString()));
+    dotWidget.addId("lager-help-dots");
+    box.addContent(dotWidget);
+
+    HorizontalListWidget buttons = new HorizontalListWidget();
+    buttons.addId("lager-help-buttons");
+    ButtonWidget skip = ButtonWidget.component(Component.translatable("lagermod.help.skip"),
+        () -> {
+          helpStep = 0;
+          this.reload();
+        });
+    skip.addId("lager-help-btn");
+    buttons.addEntry(skip);
+    if (step > 1) {
+      ButtonWidget back = ButtonWidget.component(Component.translatable("lagermod.help.back"),
+          () -> {
+            helpStep = step - 1;
+            this.reload();
+          });
+      back.addId("lager-help-btn");
+      buttons.addEntry(back);
+    }
+    ButtonWidget next = ButtonWidget.component(step < HELP_STEPS
+        ? Component.translatable("lagermod.help.next")
+        : Component.translatable("lagermod.help.done"), () -> {
+          helpStep = step < HELP_STEPS ? step + 1 : 0;
+          this.reload();
+        });
+    next.addId("lager-help-btn-main");
+    buttons.addEntry(next);
+    box.addContent(buttons);
+
+    area.addChild(box);
+    root.addFlexibleContent(area);
+  }
+
+  private String keyName(Key key) {
+    return key == null || key == Key.NONE ? "-" : key.getName();
   }
 
   // ----- Items und Kisten -----

@@ -332,6 +332,10 @@ public class HudEditorActivity extends Activity {
         config.schematicsTab()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImages"),
         config.schematicImages()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.firstStartHelp"),
+        config.firstStartHelp()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.helpButton"),
+        config.helpButton()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockTime"),
         config.clockTime()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockSeconds"),

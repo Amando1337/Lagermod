@@ -74,6 +74,11 @@ public class LagerConfig extends AddonConfig {
   /** Reiter "Schematics" und ob die Bilder geladen werden. */
   private final ConfigProperty<Boolean> schematicsTab = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> schematicImages = new ConfigProperty<>(true);
+  /** Kurze Hilfe beim ersten Öffnen und der "?"-Knopf oben. */
+  private final ConfigProperty<Boolean> firstStartHelp = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> helpButton = new ConfigProperty<>(true);
+  /** Merkt sich, dass die Hilfe schon einmal gezeigt wurde (kein Schalter). */
+  private final ConfigProperty<Boolean> helpSeen = new ConfigProperty<>(false);
   /** Uhrzeit und Datum im HUD: was angezeigt wird. */
   private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
@@ -223,6 +228,18 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> schematicImages() {
     return this.schematicImages;
+  }
+
+  public ConfigProperty<Boolean> firstStartHelp() {
+    return this.firstStartHelp;
+  }
+
+  public ConfigProperty<Boolean> helpButton() {
+    return this.helpButton;
+  }
+
+  public ConfigProperty<Boolean> helpSeen() {
+    return this.helpSeen;
   }
 
   public ConfigProperty<Boolean> clockTime() {

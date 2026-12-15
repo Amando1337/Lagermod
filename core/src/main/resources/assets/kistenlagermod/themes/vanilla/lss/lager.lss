@@ -1008,3 +1008,125 @@
     width: 80;
     height: 18;
 }
+
+/* ===== Kurze Hilfe ===== */
+.lager-tab-help {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: 64;
+    height: 18;
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 4;
+    font-size: 0.85;
+    background-color: #22D3EE;
+    text-color: #120E1C;
+}
+
+.lager-btn-help,
+.lager-btn-help-active {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: 18;
+    height: 18;
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 4;
+    background-color: #2A2835;
+    text-color: #E0E0EA;
+    font-size: 1;
+}
+
+.lager-btn-help:hover {
+    background-color: #A855F7;
+}
+
+.lager-btn-help-active {
+    background-color: #22D3EE;
+    text-color: #120E1C;
+}
+
+.lager-help-area {
+    width: 100%;
+    height: 100%;
+}
+
+.lager-help-box {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: 330;
+    height: 128;
+    box-sizing: border-box;
+    background-color: rgba(34, 28, 48, 0.95);
+    border-radius: 6;
+    padding: 10 14 10 14;
+    space-between-entries: 4;
+}
+
+.lager-help-title {
+    width: 100%;
+    height: 14;
+    text-color: #FFFFFF;
+    font-size: 1.15;
+    shadow: false;
+}
+
+.lager-help-step {
+    width: 100%;
+    height: 11;
+    text-color: #22D3EE;
+    font-size: 0.85;
+    shadow: false;
+}
+
+.lager-help-text {
+    width: 100%;
+    height: 10;
+    text-color: #E0E0EA;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-help-dots {
+    width: 100%;
+    height: 9;
+    text-color: #A855F7;
+    font-size: 0.75;
+    shadow: false;
+}
+
+.lager-help-buttons {
+    width: 100%;
+    height: 18;
+    layout: stack;
+    space-between-entries: 6;
+}
+
+.lager-help-btn,
+.lager-help-btn-main {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    width: 80;
+    height: 18;
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 4;
+    font-size: 0.8;
+    background-color: #2A2835;
+    text-color: #E0E0EA;
+}
+
+.lager-help-btn:hover {
+    background-color: #3A3648;
+}
+
+.lager-help-btn-main {
+    background-color: #A855F7;
+    text-color: #FFFFFF;
+}
+
+.lager-help-btn-main:hover {
+    background-color: #9333EA;
+}

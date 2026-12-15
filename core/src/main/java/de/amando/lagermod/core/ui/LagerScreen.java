@@ -1715,6 +1715,11 @@ public class LagerScreen extends SimpleActivity {
       emptyPanel.addChild(empty);
       rows.addChild(emptyPanel);
     }
+    Map<String, Integer> sameName = new java.util.HashMap<>();
+    for (java.nio.file.Path file : files) {
+      sameName.merge(SchematicLibrary.displayName(file).toLowerCase(java.util.Locale.ROOT), 1,
+          Integer::sum);
+    }
     for (java.nio.file.Path file : files) {
       DivWidget row = new DivWidget();
       row.addId("lager-schem-row");
@@ -1734,13 +1739,22 @@ public class LagerScreen extends SimpleActivity {
           row.addChild(none);
         }
       }
-      ComponentWidget label = ComponentWidget.component(Component.text(
-          SchematicLibrary.displayName(file)));
+      String shown = SchematicLibrary.displayName(file);
+      if (sameName.getOrDefault(shown.toLowerCase(java.util.Locale.ROOT), 0) > 1) {
+        // Gleicher Name, andere Endung: Endung dazuschreiben
+        shown += " (" + file.getFileName().toString().substring(
+            SchematicLibrary.baseName(file).length()) + ")";
+      }
+      ComponentWidget label = ComponentWidget.component(Component.text(shown));
       label.addId("lager-schem-label");
       ComponentWidget info = ComponentWidget.component(Component.text(this.schematicInfo(file)));
       info.addId("lager-schem-info");
       row.addChild(label);
       row.addChild(info);
+      ButtonWidget save = ButtonWidget.component(Component.translatable(
+          "lagermod.btn.schematic_save"), () -> this.exportSchematic(file));
+      save.addId("lager-schem-save");
+      row.addChild(save);
       row.setPressable(() -> {
         selectedSchematic = file.toAbsolutePath().toString();
         this.feedback = null;
@@ -1830,7 +1844,10 @@ public class LagerScreen extends SimpleActivity {
     if (this.addon.configuration().projects().get()) {
       side.addContent(this.row("lager-form-row", toProject));
     }
-    side.addContent(this.row("lager-form-row", image, open, back));
+    ButtonWidget save = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_save"), () -> this.exportSchematic(file));
+    save.addId("lager-btn-position");
+    side.addContent(this.row("lager-form-row", save, image, open, back));
     top.addEntry(side);
     root.addContent(top);
     this.addFeedback(root);
@@ -1900,6 +1917,17 @@ public class LagerScreen extends SimpleActivity {
       // Name unbekannt
     }
     return id.substring(id.indexOf(':') + 1).replace('_', ' ');
+  }
+
+  private void exportSchematic(java.nio.file.Path file) {
+    try {
+      java.nio.file.Path saved = SchematicLibrary.export(file);
+      this.say(Component.translatable("lagermod.schematics.saved",
+          Component.text(saved.toString())), false);
+    } catch (Exception e) {
+      this.say(Component.translatable("lagermod.schematics.save_error"), true);
+    }
+    this.reload();
   }
 
   private void openSchematicFolder() {

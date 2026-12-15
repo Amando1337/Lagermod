@@ -329,7 +329,7 @@
   "lagermod.editor.schematicsTab": "“Schematics” tab",
   "lagermod.editor.schematicImages": "Schematics: show pictures",
   "lagermod.schematics.title": "Your schematics (.litematic, .schematic, .schem)",
-  "lagermod.btn.schematic_add": "+ Add schematic",
+  "lagermod.btn.schematic_add": "Load (choose file)",
   "lagermod.btn.schematic_folder": "Open folder",
   "lagermod.btn.schematic_refresh": "⟳ Reload",
   "lagermod.btn.schematic_project": "+ Create project",
@@ -354,5 +354,8 @@
   "lagermod.schematics.added": "Added: %s",
   "lagermod.schematics.wrong_file": "Only .litematic, .schematic and .schem files work.",
   "lagermod.schematics.image_set": "Picture saved.",
-  "lagermod.schematics.wrong_image": "Only .png or .jpg pictures work."
+  "lagermod.schematics.wrong_image": "Only .png or .jpg pictures work.",
+  "lagermod.btn.schematic_save": "Save",
+  "lagermod.schematics.saved": "Saved: %s",
+  "lagermod.schematics.save_error": "Could not save the schematic."
 }

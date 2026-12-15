@@ -117,7 +117,7 @@ public final class SchematicLibrary {
     return counts;
   }
 
-  /** Kopiert eine gewählte Schematic in den Ordner. Gibt die neue Datei zurück. */
+  /** Kopiert eine gewählte Schematic (und ein Bild mit gleichem Namen daneben) in den Ordner. */
   public static Path importSchematic(Path source) throws IOException {
     if (!isSchematic(source)) {
       throw new IOException("Nur .litematic und .schematic");
@@ -135,6 +135,16 @@ public final class SchematicLibrary {
       target = folder().resolve(base + "_" + i + extension);
     }
     Files.copy(source, target);
+    // Liegt beim Original ein Bild mit gleichem Namen, kommt es mit
+    Path image = imageFor(source);
+    if (image != null) {
+      String imageName = image.getFileName().toString();
+      Path imageTarget = folder().resolve(baseName(target)
+          + imageName.substring(baseName(image).length()));
+      if (!Files.exists(imageTarget)) {
+        Files.copy(image, imageTarget);
+      }
+    }
     return target;
   }
 
@@ -149,6 +159,36 @@ public final class SchematicLibrary {
     Files.copy(image, target, StandardCopyOption.REPLACE_EXISTING);
     if (old != null && !old.equals(target)) {
       Files.deleteIfExists(old);
+    }
+    return target;
+  }
+
+  /** Ordner für gespeicherte Schematics: Downloads\LagerMod-Schematics. */
+  public static Path exportFolder() {
+    Path home = Paths.get(System.getProperty("user.home", "."));
+    Path downloads = home.resolve("Downloads");
+    return (Files.isDirectory(downloads) ? downloads : home).resolve("LagerMod-Schematics");
+  }
+
+  /** Kopiert die Schematic (und ihr Bild) in den Speichern-Ordner. Nichts wird überschrieben. */
+  public static Path export(Path schematic) throws IOException {
+    Path folder = exportFolder();
+    Files.createDirectories(folder);
+    String base = baseName(schematic);
+    String extension = schematic.getFileName().toString().substring(base.length());
+    Path image = imageFor(schematic);
+    String imageExtension = image == null ? "" : image.getFileName().toString()
+        .substring(baseName(image).length());
+    String name = base;
+    for (int i = 2; (Files.exists(folder.resolve(name + extension))
+        || (image != null && Files.exists(folder.resolve(name + imageExtension)))) && i < 1000;
+        i++) {
+      name = base + "_" + i;
+    }
+    Path target = folder.resolve(name + extension);
+    Files.copy(schematic, target);
+    if (image != null) {
+      Files.copy(image, folder.resolve(name + imageExtension));
     }
     return target;
   }

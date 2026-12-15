@@ -329,7 +329,7 @@
   "lagermod.editor.schematicsTab": "Reiter „Schematics“",
   "lagermod.editor.schematicImages": "Schematics: Bilder zeigen",
   "lagermod.schematics.title": "Deine Schematics (.litematic, .schematic, .schem)",
-  "lagermod.btn.schematic_add": "+ Schematic hinzufügen",
+  "lagermod.btn.schematic_add": "Laden (Datei wählen)",
   "lagermod.btn.schematic_folder": "Ordner öffnen",
   "lagermod.btn.schematic_refresh": "⟳ Neu laden",
   "lagermod.btn.schematic_project": "+ Als Projekt übernehmen",
@@ -354,5 +354,8 @@
   "lagermod.schematics.added": "Hinzugefügt: %s",
   "lagermod.schematics.wrong_file": "Nur .litematic-, .schematic- und .schem-Dateien gehen.",
   "lagermod.schematics.image_set": "Bild gespeichert.",
-  "lagermod.schematics.wrong_image": "Nur .png- oder .jpg-Bilder gehen."
+  "lagermod.schematics.wrong_image": "Nur .png- oder .jpg-Bilder gehen.",
+  "lagermod.btn.schematic_save": "Speichern",
+  "lagermod.schematics.saved": "Gespeichert: %s",
+  "lagermod.schematics.save_error": "Konnte die Schematic nicht speichern."
 }

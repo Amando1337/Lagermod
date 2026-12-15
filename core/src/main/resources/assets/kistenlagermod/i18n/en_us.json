@@ -328,7 +328,7 @@
   "lagermod.tab.schematics": "Schematics",
   "lagermod.editor.schematicsTab": "“Schematics” tab",
   "lagermod.editor.schematicImages": "Schematics: show pictures",
-  "lagermod.schematics.title": "Your schematics (.litematic and .schematic)",
+  "lagermod.schematics.title": "Your schematics (.litematic, .schematic, .schem)",
   "lagermod.btn.schematic_add": "+ Add schematic",
   "lagermod.btn.schematic_folder": "Open folder",
   "lagermod.btn.schematic_refresh": "⟳ Reload",
@@ -348,11 +348,11 @@
   "lagermod.schematics.folder_error": "Could not open the folder: %s",
   "lagermod.schematics.dialog_error": "The file picker did not open. Use “Open folder”.",
   "lagermod.schematics.pick_title": "Choose a schematic",
-  "lagermod.schematics.pick_description": "Schematics (.litematic, .schematic)",
+  "lagermod.schematics.pick_description": "Schematics (.litematic, .schematic, .schem)",
   "lagermod.schematics.image_title": "Choose a picture for the schematic",
   "lagermod.schematics.image_description": "Pictures (.png, .jpg)",
   "lagermod.schematics.added": "Added: %s",
-  "lagermod.schematics.wrong_file": "Only .litematic and .schematic files work.",
+  "lagermod.schematics.wrong_file": "Only .litematic, .schematic and .schem files work.",
   "lagermod.schematics.image_set": "Picture saved.",
   "lagermod.schematics.wrong_image": "Only .png or .jpg pictures work."
 }

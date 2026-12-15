@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  */
 public final class SchematicLibrary {
 
-  public static final List<String> EXTENSIONS = List.of(".litematic", ".schematic");
+  public static final List<String> EXTENSIONS = List.of(".litematic", ".schematic", ".schem");
   private static final List<String> IMAGE_EXTENSIONS = List.of(".png", ".jpg", ".jpeg");
 
   private static final Path FOLDER = Paths.get("schematics");
@@ -124,9 +124,17 @@ public final class SchematicLibrary {
     }
     Files.createDirectories(folder());
     Path target = folder().resolve(source.getFileName().toString());
-    if (!source.toAbsolutePath().normalize().equals(target)) {
-      Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+    if (source.toAbsolutePath().normalize().equals(target)) {
+      return target;
     }
+    // Gleicher Name schon da: nicht überschreiben, sondern "_2", "_3" ... anhängen
+    String base = baseName(source);
+    String name = source.getFileName().toString();
+    String extension = name.substring(base.length());
+    for (int i = 2; Files.exists(target) && i < 1000; i++) {
+      target = folder().resolve(base + "_" + i + extension);
+    }
+    Files.copy(source, target);
     return target;
   }
 

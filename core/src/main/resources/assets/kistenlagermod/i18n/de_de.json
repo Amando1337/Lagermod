@@ -328,7 +328,7 @@
   "lagermod.tab.schematics": "Schematics",
   "lagermod.editor.schematicsTab": "Reiter „Schematics“",
   "lagermod.editor.schematicImages": "Schematics: Bilder zeigen",
-  "lagermod.schematics.title": "Deine Schematics (.litematic und .schematic)",
+  "lagermod.schematics.title": "Deine Schematics (.litematic, .schematic, .schem)",
   "lagermod.btn.schematic_add": "+ Schematic hinzufügen",
   "lagermod.btn.schematic_folder": "Ordner öffnen",
   "lagermod.btn.schematic_refresh": "⟳ Neu laden",
@@ -348,11 +348,11 @@
   "lagermod.schematics.folder_error": "Konnte den Ordner nicht öffnen: %s",
   "lagermod.schematics.dialog_error": "Die Datei-Auswahl ging nicht auf. Nimm „Ordner öffnen“.",
   "lagermod.schematics.pick_title": "Schematic auswählen",
-  "lagermod.schematics.pick_description": "Schematics (.litematic, .schematic)",
+  "lagermod.schematics.pick_description": "Schematics (.litematic, .schematic, .schem)",
   "lagermod.schematics.image_title": "Bild für die Schematic auswählen",
   "lagermod.schematics.image_description": "Bilder (.png, .jpg)",
   "lagermod.schematics.added": "Hinzugefügt: %s",
-  "lagermod.schematics.wrong_file": "Nur .litematic- und .schematic-Dateien gehen.",
+  "lagermod.schematics.wrong_file": "Nur .litematic-, .schematic- und .schem-Dateien gehen.",
   "lagermod.schematics.image_set": "Bild gespeichert.",
   "lagermod.schematics.wrong_image": "Nur .png- oder .jpg-Bilder gehen."
 }

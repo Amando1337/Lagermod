@@ -1935,7 +1935,7 @@ public class LagerScreen extends SimpleActivity {
   }
 
   private void pickSchematic() {
-    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic"},
+    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic", "*.schem"},
         "lagermod.schematics.pick_description", path -> {
           try {
             java.nio.file.Path copied = SchematicLibrary.importSchematic(path);

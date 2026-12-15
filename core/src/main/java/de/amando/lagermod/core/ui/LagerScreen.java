@@ -1791,7 +1791,7 @@ public class LagerScreen extends SimpleActivity {
     side.addContent(this.hintText(this.schematicInfo(file)));
     side.addContent(this.hintText(error != null
         ? I18n.translate("lagermod.schematics.read_error", error)
-        : I18n.translate("lagermod.schematics.total", StackFormat.number(total),
+        : I18n.translate("lagermod.schematics.total", StackFormat.number((int) Math.min(Integer.MAX_VALUE, total)),
             StackFormat.number(counts.size()))));
 
     ButtonWidget toProject = ButtonWidget.component(Component.translatable(
@@ -1859,8 +1859,9 @@ public class LagerScreen extends SimpleActivity {
       ComponentWidget label = ComponentWidget.text(this.itemLabel(entry.getKey()));
       label.addId("lager-place-label");
       String text = I18n.translate("lagermod.schematics.row",
-          StackFormat.number(entry.getValue()), StackFormat.number(have))
-          + (missing > 0 ? "   -" + StackFormat.number(missing) : "   ✔");
+          StackFormat.number(entry.getValue()),
+          StackFormat.number((int) Math.min(Integer.MAX_VALUE, have)))
+          + (missing > 0 ? "   -" + StackFormat.number((int) Math.min(Integer.MAX_VALUE, missing)) : "   ✔");
       ComponentWidget amount = ComponentWidget.text(text);
       amount.addId(missing > 0 ? "lager-place-amount-down" : "lager-place-amount-up");
       row.addChild(icon);

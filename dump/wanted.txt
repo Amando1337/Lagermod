@@ -1,2 +1,13 @@
-net.labymod.api.client.world.item.StoredContents$Entry
-net.labymod.api.client.world.item.StoredContents$Kind
+net.labymod.api.client.gui.icon.Icon
+net.labymod.api.client.os.OperatingSystemAccessor
+net.labymod.api.client.resources.texture.TextureRepository
+net.labymod.api.client.resources.texture.GameImage
+net.labymod.api.client.resources.texture.GameImageProvider
+net.labymod.api.client.resources.texture.DynamicTexture
+net.labymod.api.client.resources.texture.Texture
+net.labymod.api.client.resources.ResourceLocation
+net.labymod.api.client.resources.ResourceLocationFactory
+net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget
+net.labymod.api.Laby
+net.labymod.api.LabyAPI
+net.labymod.api.client.gui.screen.state.ScreenCanvas

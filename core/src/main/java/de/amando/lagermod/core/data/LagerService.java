@@ -1021,6 +1021,22 @@ public final class LagerService {
     return project;
   }
 
+  /** Neues Projekt mit fertiger Materialliste, z. B. aus einer Schematic. */
+  public Project createProjectFromItems(String name, Map<String, Integer> amounts,
+      Map<String, String> labels) {
+    this.remember();
+    Project project = new Project(name == null || name.isBlank() ? "Projekt" : name.trim());
+    for (Map.Entry<String, Integer> entry : amounts.entrySet()) {
+      if (entry.getValue() != null && entry.getValue() > 0) {
+        project.getEntries().add(new Project.Entry(entry.getKey(),
+            labels.getOrDefault(entry.getKey(), entry.getKey()), entry.getValue()));
+      }
+    }
+    this.activeStorage().getProjects().add(project);
+    this.changed();
+    return project;
+  }
+
   public void renameProject(Project project, String name) {
     this.remember();
     project.setName(name);

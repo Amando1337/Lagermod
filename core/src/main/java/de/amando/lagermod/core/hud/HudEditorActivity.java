@@ -328,6 +328,10 @@ public class HudEditorActivity extends Activity {
         config.signCategory()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.signItems"),
         config.signItems()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicsTab"),
+        config.schematicsTab()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImages"),
+        config.schematicImages()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockTime"),
         config.clockTime()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockSeconds"),

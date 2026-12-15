@@ -71,6 +71,9 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> signBlock = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> signCategory = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> signItems = new ConfigProperty<>(true);
+  /** Reiter "Schematics" und ob die Bilder geladen werden. */
+  private final ConfigProperty<Boolean> schematicsTab = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> schematicImages = new ConfigProperty<>(true);
   /** Uhrzeit und Datum im HUD: was angezeigt wird. */
   private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
@@ -212,6 +215,14 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> signItems() {
     return this.signItems;
+  }
+
+  public ConfigProperty<Boolean> schematicsTab() {
+    return this.schematicsTab;
+  }
+
+  public ConfigProperty<Boolean> schematicImages() {
+    return this.schematicImages;
   }
 
   public ConfigProperty<Boolean> clockTime() {

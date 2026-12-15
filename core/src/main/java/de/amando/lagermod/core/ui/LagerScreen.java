@@ -18,6 +18,7 @@ import net.labymod.api.client.world.item.ItemStack;
 import de.amando.lagermod.core.item.ItemNames;
 import de.amando.lagermod.core.marker.MarkerController;
 import de.amando.lagermod.core.scan.ScanSession;
+import de.amando.lagermod.core.schematic.SchematicLibrary;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -68,6 +69,7 @@ public class LagerScreen extends SimpleActivity {
     PROJECTS("lagermod.tab.projects"),
     TOOLS("lagermod.tab.tools"),
     SIGNS("lagermod.tab.signs"),
+    SCHEMATICS("lagermod.tab.schematics"),
     STORAGES("lagermod.tab.storages");
 
     private final String key;
@@ -95,6 +97,8 @@ public class LagerScreen extends SimpleActivity {
   private static Sort sort = Sort.NAME;
   private static String categoryFilter;
   private static String selectedProjectId;
+  /** Gewählte Schematic (Pfad), null = Liste. */
+  private static String selectedSchematic;
   /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
   private static String openCategory;
   private static String toolFilter;
@@ -217,6 +221,7 @@ public class LagerScreen extends SimpleActivity {
         case TOOLS -> this.buildToolView(root);
         case STOCK -> this.buildStockOverview(root);
         case SIGNS -> this.buildSignView(root);
+        case SCHEMATICS -> this.buildSchematicView(root);
         case STORAGES -> {
           if (openCategory != null && this.categoryPagesOn()) {
             this.buildCategoryPage(root, openCategory);
@@ -317,6 +322,9 @@ public class LagerScreen extends SimpleActivity {
     if (this.tab == Tab.SIGNS && !this.addon.configuration().signsTab().get()) {
       this.tab = Tab.ITEMS;
     }
+    if (this.tab == Tab.SCHEMATICS && !this.addon.configuration().schematicsTab().get()) {
+      this.tab = Tab.ITEMS;
+    }
     for (Tab value : Tab.values()) {
       if (value == Tab.MAP && !this.addon.configuration().chestMap().get()) {
         continue;
@@ -331,6 +339,9 @@ public class LagerScreen extends SimpleActivity {
         continue;
       }
       if (value == Tab.SIGNS && !this.addon.configuration().signsTab().get()) {
+        continue;
+      }
+      if (value == Tab.SCHEMATICS && !this.addon.configuration().schematicsTab().get()) {
         continue;
       }
       // Reiter "Kisten" nur mit Schalter; über Karte oder Scan kommt man trotzdem hin
@@ -1636,6 +1647,316 @@ public class LagerScreen extends SimpleActivity {
     ScrollWidget scroll = new ScrollWidget(rows);
     scroll.addId("lager-scroll");
     root.addFlexibleContent(scroll);
+  }
+
+  // ----- Schematics -----
+
+  private void buildSchematicView(FlexibleContentWidget root) {
+    this.list = null;
+    java.nio.file.Path selected = selectedSchematic == null ? null
+        : java.nio.file.Paths.get(selectedSchematic);
+    if (selected != null && !java.nio.file.Files.isRegularFile(selected)) {
+      selected = null;
+      selectedSchematic = null;
+    }
+    if (selected != null) {
+      this.buildSchematicDetail(root, selected);
+      return;
+    }
+    List<java.nio.file.Path> files = SchematicLibrary.list();
+    String query = this.searchQuery == null ? "" : this.searchQuery.trim()
+        .toLowerCase(java.util.Locale.ROOT);
+    if (!query.isEmpty()) {
+      files.removeIf(file -> !file.getFileName().toString().toLowerCase(java.util.Locale.ROOT)
+          .contains(query));
+    }
+
+    FlexibleContentWidget form = new FlexibleContentWidget();
+    form.orientation().set(FlexibleContentOrientation.VERTICAL);
+    form.addId("lager-form");
+    ComponentWidget title = ComponentWidget.component(Component.translatable(
+        "lagermod.schematics.title"));
+    title.addId("lager-form-title");
+    form.addContent(title);
+    ButtonWidget add = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_add"), this::pickSchematic);
+    add.addId("lager-btn-add");
+    ButtonWidget open = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_folder"), this::openSchematicFolder);
+    open.addId("lager-btn-position");
+    ButtonWidget refresh = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_refresh"), () -> {
+          this.feedback = null;
+          this.reload();
+        });
+    refresh.addId("lager-btn-position");
+    form.addContent(this.row("lager-form-row", add, open, refresh));
+    form.addContent(this.hint("lagermod.schematics.hint"));
+    root.addContent(form);
+    this.addFeedback(root);
+
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
+    ComponentWidget barTitle = ComponentWidget.component(Component.translatable(
+        "lagermod.schematics.list", Component.text(files.size())));
+    barTitle.addId("lager-list-bar-title");
+    bar.addEntry(barTitle);
+    root.addContent(bar);
+
+    boolean images = this.addon.configuration().schematicImages().get();
+    VerticalListWidget<Widget> rows = new VerticalListWidget<>();
+    rows.addId("lager-list");
+    if (files.isEmpty()) {
+      DivWidget emptyPanel = new DivWidget();
+      emptyPanel.addId("lager-empty-panel");
+      ComponentWidget empty = ComponentWidget.component(Component.translatable(
+          "lagermod.empty.schematics"));
+      empty.addId("lager-empty");
+      emptyPanel.addChild(empty);
+      rows.addChild(emptyPanel);
+    }
+    for (java.nio.file.Path file : files) {
+      DivWidget row = new DivWidget();
+      row.addId("lager-schem-row");
+      if (images) {
+        net.labymod.api.client.gui.icon.Icon icon = SchematicImages.icon(
+            SchematicLibrary.imageFor(file));
+        if (icon != null) {
+          net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget thumb =
+              new net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget(icon);
+          thumb.setCleanupOnDispose(false);
+          thumb.addId("lager-schem-thumb");
+          row.addChild(thumb);
+        } else {
+          ComponentWidget none = ComponentWidget.component(Component.translatable(
+              "lagermod.schematics.no_image"));
+          none.addId("lager-schem-thumb-empty");
+          row.addChild(none);
+        }
+      }
+      ComponentWidget label = ComponentWidget.component(Component.text(
+          SchematicLibrary.displayName(file)));
+      label.addId("lager-schem-label");
+      ComponentWidget info = ComponentWidget.component(Component.text(this.schematicInfo(file)));
+      info.addId("lager-schem-info");
+      row.addChild(label);
+      row.addChild(info);
+      row.setPressable(() -> {
+        selectedSchematic = file.toAbsolutePath().toString();
+        this.feedback = null;
+        this.reload();
+      });
+      rows.addChild(row);
+    }
+    ScrollWidget scroll = new ScrollWidget(rows);
+    scroll.addId("lager-scroll");
+    root.addFlexibleContent(scroll);
+  }
+
+  private void buildSchematicDetail(FlexibleContentWidget root, java.nio.file.Path file) {
+    Map<String, Integer> counts;
+    String error = null;
+    try {
+      counts = SchematicLibrary.counts(file);
+    } catch (Exception e) {
+      counts = Map.of();
+      error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+    }
+    Map<String, Integer> materials = counts;
+    long total = 0;
+    for (int amount : counts.values()) {
+      total += amount;
+    }
+
+    HorizontalListWidget top = new HorizontalListWidget();
+    top.addId("lager-schem-top");
+    if (this.addon.configuration().schematicImages().get()) {
+      net.labymod.api.client.gui.icon.Icon icon = SchematicImages.icon(
+          SchematicLibrary.imageFor(file));
+      if (icon != null) {
+        net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget picture =
+            new net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget(icon);
+        picture.setCleanupOnDispose(false);
+        picture.addId("lager-schem-image");
+        top.addEntry(picture);
+      }
+    }
+    FlexibleContentWidget side = new FlexibleContentWidget();
+    side.orientation().set(FlexibleContentOrientation.VERTICAL);
+    side.addId("lager-form");
+    ComponentWidget title = ComponentWidget.component(Component.text(
+        SchematicLibrary.displayName(file)));
+    title.addId("lager-form-title");
+    side.addContent(title);
+    side.addContent(this.hintText(this.schematicInfo(file)));
+    side.addContent(this.hintText(error != null
+        ? I18n.translate("lagermod.schematics.read_error", error)
+        : I18n.translate("lagermod.schematics.total", StackFormat.number(total),
+            StackFormat.number(counts.size()))));
+
+    ButtonWidget toProject = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_project"), () -> {
+          if (materials.isEmpty()) {
+            this.say(Component.translatable("lagermod.schematics.nothing"), true);
+            this.reload();
+            return;
+          }
+          Map<String, String> labels = new LinkedHashMap<>();
+          for (String id : materials.keySet()) {
+            labels.put(id, this.itemLabel(id));
+          }
+          Project project = this.lager().createProjectFromItems(
+              SchematicLibrary.displayName(file), materials, labels);
+          selectedProjectId = project.getId();
+          this.say(Component.translatable("lagermod.schematics.project_created",
+              Component.text(project.getName())), false);
+          this.tab = Tab.PROJECTS;
+          this.reload();
+        });
+    toProject.addId("lager-btn-add");
+    ButtonWidget image = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_image"), () -> this.pickSchematicImage(file));
+    image.addId("lager-btn-position");
+    ButtonWidget open = ButtonWidget.component(Component.translatable(
+        "lagermod.btn.schematic_folder"), this::openSchematicFolder);
+    open.addId("lager-btn-position");
+    ButtonWidget back = ButtonWidget.component(Component.translatable("lagermod.btn.back"),
+        () -> {
+          selectedSchematic = null;
+          this.feedback = null;
+          this.reload();
+        });
+    back.addId("lager-btn-position");
+    if (this.addon.configuration().projects().get()) {
+      side.addContent(this.row("lager-form-row", toProject));
+    }
+    side.addContent(this.row("lager-form-row", image, open, back));
+    top.addEntry(side);
+    root.addContent(top);
+    this.addFeedback(root);
+
+    HorizontalListWidget bar = new HorizontalListWidget();
+    bar.addId("lager-list-bar");
+    ComponentWidget barTitle = ComponentWidget.component(Component.translatable(
+        "lagermod.schematics.materials"));
+    barTitle.addId("lager-list-bar-title");
+    bar.addEntry(barTitle);
+    root.addContent(bar);
+
+    Map<String, Long> stock = new java.util.HashMap<>();
+    for (ItemSummary summary : this.lager().summaries("")) {
+      stock.merge(summary.key(), (long) summary.total(), Long::sum);
+    }
+    VerticalListWidget<Widget> rows = new VerticalListWidget<>();
+    rows.addId("lager-list");
+    for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+      long have = stock.getOrDefault(entry.getKey(), 0L);
+      long missing = Math.max(0, entry.getValue() - have);
+      DivWidget row = new DivWidget();
+      row.addId("lager-place");
+      ItemStackWidget icon = new ItemStackWidget(ItemNames.resolve(entry.getKey()));
+      icon.addId("lager-place-icon");
+      ComponentWidget label = ComponentWidget.text(this.itemLabel(entry.getKey()));
+      label.addId("lager-place-label");
+      String text = I18n.translate("lagermod.schematics.row",
+          StackFormat.number(entry.getValue()), StackFormat.number(have))
+          + (missing > 0 ? "   -" + StackFormat.number(missing) : "   ✔");
+      ComponentWidget amount = ComponentWidget.text(text);
+      amount.addId(missing > 0 ? "lager-place-amount-down" : "lager-place-amount-up");
+      row.addChild(icon);
+      row.addChild(label);
+      row.addChild(amount);
+      rows.addChild(row);
+    }
+    ScrollWidget scroll = new ScrollWidget(rows);
+    scroll.addId("lager-scroll");
+    root.addFlexibleContent(scroll);
+  }
+
+  private String schematicInfo(java.nio.file.Path file) {
+    long size = SchematicLibrary.size(file);
+    String sizeText = size >= 1024 * 1024
+        ? String.format(java.util.Locale.GERMANY, "%.1f MB", size / (1024.0 * 1024.0))
+        : Math.max(1, size / 1024) + " KB";
+    String date = new java.text.SimpleDateFormat("dd.MM.yyyy").format(
+        new java.util.Date(SchematicLibrary.modified(file)));
+    return file.getFileName() + " · " + sizeText + " · " + date;
+  }
+
+  private ComponentWidget hintText(String text) {
+    ComponentWidget hint = ComponentWidget.component(Component.text(text));
+    hint.addId("lager-chip-label");
+    return hint;
+  }
+
+  private String itemLabel(String id) {
+    try {
+      String name = ItemNames.readableName(ItemNames.resolve(id));
+      if (name != null && !name.isBlank()) {
+        return name;
+      }
+    } catch (RuntimeException ignored) {
+      // Name unbekannt
+    }
+    return id.substring(id.indexOf(':') + 1).replace('_', ' ');
+  }
+
+  private void openSchematicFolder() {
+    try {
+      SchematicLibrary.openFolder();
+      this.say(Component.translatable("lagermod.schematics.folder_opened",
+          Component.text(SchematicLibrary.folder().toString())), false);
+    } catch (Exception e) {
+      this.say(Component.translatable("lagermod.schematics.folder_error",
+          Component.text(SchematicLibrary.folder().toString())), true);
+    }
+    this.reload();
+  }
+
+  /** Datei-Auswahl von LabyMod; die Antwort kommt evtl. auf einem anderen Thread. */
+  private void pickFile(String titleKey, String[] patterns, String descriptionKey,
+      java.util.function.Consumer<java.nio.file.Path> picked) {
+    try {
+      net.labymod.api.Laby.references().fileDialogs().open(I18n.translate(titleKey),
+          SchematicLibrary.folder(), I18n.translate(descriptionKey), patterns, false, paths -> {
+            if (paths == null || paths.length == 0 || paths[0] == null) {
+              return;
+            }
+            this.addon.labyAPI().minecraft().executeOnRenderThread(() -> {
+              picked.accept(paths[0]);
+              this.reload();
+            });
+          });
+    } catch (Exception | LinkageError e) {
+      this.say(Component.translatable("lagermod.schematics.dialog_error"), true);
+      this.reload();
+    }
+  }
+
+  private void pickSchematic() {
+    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic"},
+        "lagermod.schematics.pick_description", path -> {
+          try {
+            java.nio.file.Path copied = SchematicLibrary.importSchematic(path);
+            selectedSchematic = copied.toAbsolutePath().toString();
+            this.say(Component.translatable("lagermod.schematics.added",
+                Component.text(copied.getFileName().toString())), false);
+          } catch (Exception e) {
+            this.say(Component.translatable("lagermod.schematics.wrong_file"), true);
+          }
+        });
+  }
+
+  private void pickSchematicImage(java.nio.file.Path file) {
+    this.pickFile("lagermod.schematics.image_title", new String[] {"*.png", "*.jpg", "*.jpeg"},
+        "lagermod.schematics.image_description", path -> {
+          try {
+            SchematicLibrary.setImage(file, path);
+            this.say(Component.translatable("lagermod.schematics.image_set"), false);
+          } catch (Exception e) {
+            this.say(Component.translatable("lagermod.schematics.wrong_image"), true);
+          }
+        });
   }
 
   // ----- Werkzeuge -----

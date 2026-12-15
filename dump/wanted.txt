@@ -1,3 +1,4 @@
 net.labymod.api.generated.ReferenceStorage
-net.labymod.api.util.OperatingSystem
+net.labymod.api.util.FileDialogs
+net.labymod.api.util.AbstractFileDialogs
 net.labymod.api.client.resources.texture.TextureRepository$TextureRegistrationCallback

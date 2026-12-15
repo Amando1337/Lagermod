@@ -1090,7 +1090,6 @@ public abstract class net.labymod.api.client.gui.screen.activity.Activity extend
   public boolean renderBackground(net.labymod.api.client.gui.screen.ScreenContext);
   public void renderOverlay(net.labymod.api.client.gui.screen.ScreenContext);
   public void renderHoverComponent(net.labymod.api.client.gui.screen.ScreenContext);
-  public void resize(int, int);
   public void onOpenScreen();
   public void onCloseScreen();
   public void suspendOnClose();

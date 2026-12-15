@@ -1,18 +1,447 @@
-=== net.labymod.api.client.world.item.StoredContents$Entry
-Compiled from "StoredContents.java"
-public final class net.labymod.api.client.world.item.StoredContents$Entry extends java.lang.Record {
-  public net.labymod.api.client.world.item.StoredContents$Entry(int, net.labymod.api.client.world.item.ItemStack);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public int slot();
-  public net.labymod.api.client.world.item.ItemStack itemStack();
+=== net.labymod.api.client.gui.icon.Icon
+Compiled from "Icon.java"
+public class net.labymod.api.client.gui.icon.Icon {
+  public int getSpriteWidth();
+  public int getSpriteHeight();
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float);
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, boolean);
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, boolean, int);
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float);
+  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float);
+  public void render(net.labymod.api.client.render.matrix.Stack, net.labymod.api.util.bounds.Rectangle);
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int);
+  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int);
+  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String);
+  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>);
+  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon url(java.lang.String, net.labymod.api.client.resources.ResourceLocation, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>);
+  public static net.labymod.api.client.gui.icon.Icon animatedUrl(java.lang.String);
+  public static net.labymod.api.client.gui.icon.Icon svg(net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon svg(net.labymod.api.client.resources.ResourceLocation, int);
+  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float);
+  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, boolean);
+  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, boolean, int);
+  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, float);
+  public void render(net.labymod.api.client.render.batch.ResourceRenderContext, float, float, float, float, boolean, int);
+  public net.labymod.api.client.gui.icon.Icon setHoverOffset(int, int);
+  public net.labymod.api.client.gui.icon.Icon setHoverSprite(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
+  public static net.labymod.api.client.gui.icon.Icon completable(net.labymod.api.client.resources.CompletableResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon completable(java.util.function.Supplier<net.labymod.api.client.resources.CompletableResourceLocation>);
+  public static net.labymod.api.client.gui.icon.Icon head(java.lang.String);
+  public void setResourceLocationSupplier(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
+  public static net.labymod.api.client.gui.icon.Icon head(java.util.UUID);
+  public static net.labymod.api.client.gui.icon.Icon head(java.util.UUID, boolean);
+  public net.labymod.api.client.gui.icon.Icon hatConsumer(net.labymod.api.client.gui.icon.Icon$HatConsumer);
+  public net.labymod.api.client.gui.icon.Icon enableHat();
+  public net.labymod.api.client.gui.icon.Icon resourceLocation(net.labymod.api.client.resources.ResourceLocation);
+  public net.labymod.api.client.gui.icon.Icon aspectRatio(float);
+  public net.labymod.api.client.gui.icon.Icon spritePosition(int, int);
+  public net.labymod.api.client.gfx.pipeline.texture.data.Sprite sprite();
+  public net.labymod.api.client.gui.icon.Icon spriteSize(int, int);
+  public net.labymod.api.client.gui.icon.Icon aspectRatio(int, int);
+  public boolean isLoading();
+  public java.lang.String getUrl();
+  public float getAspectRatio();
+  public int getResolutionWidth();
+  public int getResolutionHeight();
+  public net.labymod.api.client.resources.ResourceLocation resourceLocation();
+  public net.labymod.api.client.resources.ResourceLocation getResourceLocation();
+  public boolean isPixelSizeDependent();
+  public void prepareRender(float, float, float);
+  public float getDrawWidth();
+  public float getDrawHeight();
+  public float getDrawPixelsPerUnit();
+  public static float pixelsPerUnit(org.joml.Matrix4f);
+  public net.labymod.api.client.gui.icon.Icon resolution(int, int);
+  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.mojang.GameProfile);
+  public static net.labymod.api.client.gui.icon.Icon texture(net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon texture(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>);
+  public static net.labymod.api.client.gui.icon.Icon currentServer();
+  public static net.labymod.api.client.gui.icon.Icon defaultServer();
+  public static net.labymod.api.client.gui.icon.Icon server(java.lang.String);
+  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon head(net.labymod.api.client.resources.CompletableResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon head(java.util.function.Supplier<net.labymod.api.client.resources.CompletableResourceLocation>);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public net.labymod.api.client.gui.icon.Icon ignoreResolutionExtraction();
+  public net.labymod.api.client.gui.icon.Icon makeBlurry();
+  public void render(net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
+  public void render(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.render.matrix.Stack, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
+  public static net.labymod.api.client.gui.icon.Icon spriteCoordinates(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.texture.ThemeTextureLocation, int, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.resources.ResourceLocation, int, int, int, int, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite);
+  public static net.labymod.api.client.gui.icon.Icon themeGuiSprite(net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon lazyThemeGuiSprite(net.labymod.api.client.resources.ResourceLocation);
+  public static net.labymod.api.client.gui.icon.Icon sprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite, float, float);
+  public static net.labymod.api.client.gui.icon.Icon sprite(java.util.function.Supplier<net.labymod.api.client.resources.ResourceLocation>, int, int, int, int, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite8(net.labymod.api.client.resources.ResourceLocation, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite16(net.labymod.api.client.resources.ResourceLocation, int, int);
+  public static net.labymod.api.client.gui.icon.Icon sprite32(net.labymod.api.client.resources.ResourceLocation, int, int);
+  public void setBorderRadius(net.labymod.api.client.gui.screen.widget.attributes.BorderRadius);
+  public net.labymod.api.client.gui.screen.widget.attributes.BorderRadius getBorderRadius();
+  public void setUpdateListener(java.lang.String, java.lang.Runnable);
+  public net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite getTextureSprite(boolean);
+  public int getSpriteHoverOffsetX();
+  public int getSpriteHoverOffsetY();
+  public boolean isPlayerHead();
+  public boolean isWearingHat();
 }
-=== net.labymod.api.client.world.item.StoredContents$Kind
-Compiled from "StoredContents.java"
-public final class net.labymod.api.client.world.item.StoredContents$Kind extends java.lang.Enum<net.labymod.api.client.world.item.StoredContents$Kind> {
-  public static final net.labymod.api.client.world.item.StoredContents$Kind CONTAINER;
-  public static final net.labymod.api.client.world.item.StoredContents$Kind BUNDLE;
-  public static net.labymod.api.client.world.item.StoredContents$Kind[] values();
-  public static net.labymod.api.client.world.item.StoredContents$Kind valueOf(java.lang.String);
+=== net.labymod.api.client.os.OperatingSystemAccessor
+Compiled from "OperatingSystemAccessor.java"
+public interface net.labymod.api.client.os.OperatingSystemAccessor {
+  public abstract void copyToClipboard(net.labymod.api.client.resources.texture.GameImage);
+  public abstract net.labymod.api.client.resources.texture.GameImage getImageInClipboard();
+  public abstract void setWindowIcon(long, java.io.InputStream);
+}
+=== net.labymod.api.client.resources.texture.TextureRepository
+Compiled from "TextureRepository.java"
+public interface net.labymod.api.client.resources.texture.TextureRepository {
+  public default net.labymod.api.client.resources.CompletableResourceLocation getOrRegisterTexture(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.ResourceLocation, java.lang.String, net.labymod.api.client.resources.texture.GameImageProcessor, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>);
+  public abstract net.labymod.api.client.resources.CompletableResourceLocation getOrRegisterTexture(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.ResourceLocation, java.lang.String, net.labymod.api.client.resources.texture.GameImageProcessor, java.util.function.Consumer<net.labymod.api.client.resources.texture.Texture>, java.util.function.Consumer<net.labymod.api.client.resources.CompletableResourceLocation>);
+  public abstract net.labymod.api.client.resources.CompletableResourceLocation getOrRegisterTexture(net.labymod.api.client.resources.texture.TextureDetails);
+  public abstract boolean hasResource(net.labymod.api.client.resources.ResourceLocation);
+  public abstract void unloadNamespace(java.lang.String);
+  public abstract void unloadAll();
+  public abstract net.labymod.api.client.resources.CompletableResourceLocation loadCacheResourceAsync(java.lang.String, java.lang.String, java.lang.String, net.labymod.api.client.resources.ResourceLocation);
+  public default net.labymod.api.client.resources.ResourceLocation loadCacheResource(java.lang.String, java.lang.String, java.lang.String) throws java.io.IOException;
+  public abstract net.labymod.api.client.resources.ResourceLocation loadCacheResource(java.lang.String, java.lang.String, java.lang.String, java.util.function.Consumer<net.labymod.api.client.resources.ResourceLocation>) throws java.io.IOException;
+  public abstract void loadCacheImage(java.lang.String, java.lang.String, net.labymod.api.client.resources.ResourceLocation, java.util.function.Consumer<net.labymod.api.client.resources.texture.GameImage>) throws java.io.IOException;
+  public abstract void loadCacheImage(java.lang.String, net.labymod.api.util.function.ThrowableSupplier<net.labymod.api.client.resources.texture.TextureImage, java.io.IOException>, java.util.function.Consumer<net.labymod.api.client.resources.texture.GameImage>) throws java.io.IOException;
+  public abstract void purgeMemoryCache();
+  public abstract void purgeStorageCache() throws java.io.IOException;
+  public abstract void invalidateRemoteTextures(java.util.function.Predicate<java.lang.String>);
+  public abstract void invalidateRemoteTextures(java.util.function.BiPredicate<java.lang.String, net.labymod.api.client.resources.CompletableResourceLocation>);
+  public abstract void invalidateRemoteTexturesByLocation(java.util.function.Predicate<net.labymod.api.client.resources.ResourceLocation>);
+  public default void register(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.Texture);
+  public abstract void register(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.Texture, net.labymod.api.client.resources.texture.TextureRepository$TextureRegistrationCallback);
+  public abstract void preloadTexture(net.labymod.api.client.resources.ResourceLocation);
+  public default void registerAndRelease(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.Texture);
+  public abstract void registerAndRelease(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.Texture, net.labymod.api.client.resources.texture.TextureRepository$TextureRegistrationCallback);
+  public default void releaseTexture(net.labymod.api.client.resources.ResourceLocation);
+  public abstract void releaseTexture(net.labymod.api.client.resources.ResourceLocation, java.lang.Runnable);
+  public abstract void queueTextureRelease(net.labymod.api.client.resources.ResourceLocation);
+  public abstract boolean executeTextureLoader(java.lang.String, net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.CompletableTextureImage);
+  public default boolean executeTextureLoader(java.lang.String, net.labymod.api.client.resources.texture.CompletableTextureImage);
+  public abstract void registerTextureLoader(int, net.labymod.api.client.resources.texture.TextureLoader);
+  public abstract net.labymod.api.client.resources.texture.Texture getTexture(net.labymod.api.client.resources.ResourceLocation);
+  public abstract net.labymod.api.client.resources.texture.Texture getOrCreateTexture(net.labymod.api.client.resources.ResourceLocation);
+  public default net.labymod.api.client.resources.texture.GameImage getImageFromTexture(net.labymod.api.client.resources.ResourceLocation);
+  public default net.labymod.api.client.resources.texture.GameImage getImageFromTexture(net.labymod.api.client.resources.texture.Texture);
+}
+=== net.labymod.api.client.resources.texture.GameImage
+Compiled from "GameImage.java"
+public interface net.labymod.api.client.resources.texture.GameImage {
+  public static final net.labymod.api.client.resources.texture.GameImageProvider IMAGE_PROVIDER;
+  public abstract int getWidth();
+  public abstract int getHeight();
+  public abstract int getRGBA(int, int);
+  public abstract void setRGBA(int, int, int);
+  public abstract void setARGB(int, int, int);
+  public abstract int getARGB(int, int);
+  public default void setNoAlpha(int, int);
+  public default void setNoAlpha(int, int, int, int);
+  public default void blendPixel(int, int, int);
+  public default void drawImage(net.labymod.api.client.resources.texture.GameImage, int, int, int, int, int, int);
+  public default void copyFrom(net.labymod.api.client.resources.texture.GameImage);
+  public default void fillRect(int, int, int, int, int);
+  public default void copyRect(int, int, int, int, int, int, boolean, boolean);
+  public default void copyRect(net.labymod.api.client.resources.texture.GameImage, int, int, int, int, int, int, boolean, boolean);
+  public default void drawImageOverlay(net.labymod.api.client.resources.texture.GameImage, int, int, int, int, int, int);
+  public default void flipHorizontally(int, int, int, int);
+  public default void swap(int, int, int, int, int, int);
+  public abstract net.labymod.api.client.resources.texture.GameImage getSubImage(int, int, int, int);
+  public default net.labymod.api.client.resources.texture.GameImage scale(int, int);
+  public default net.labymod.api.client.resources.texture.GameImage scale(net.labymod.api.client.resources.texture.scaler.ImageScaler, int, int);
+  public abstract void write(java.lang.String, java.nio.file.Path) throws java.io.IOException;
+  public abstract void write(java.lang.String, java.io.OutputStream) throws java.io.IOException;
+  public abstract net.labymod.api.client.resources.texture.GameImage resize(int, int, int, int);
+  public abstract java.awt.image.BufferedImage getImage();
+  public default boolean isFreed();
+  public abstract void close();
+  public default void uploadTextureAt(net.labymod.api.client.resources.ResourceLocation);
+}
+=== net.labymod.api.client.resources.texture.GameImageProvider
+Compiled from "GameImageProvider.java"
+public interface net.labymod.api.client.resources.texture.GameImageProvider {
+  public default net.labymod.api.client.resources.texture.GameImage getImage(net.labymod.api.client.resources.ResourceLocation) throws java.io.IOException;
+  public abstract net.labymod.api.client.resources.texture.GameImage getImage(java.io.InputStream) throws java.io.IOException;
+  public abstract net.labymod.api.client.resources.texture.GameImage createImage(int, int);
+  public abstract net.labymod.api.client.resources.texture.GameImage getImage(java.awt.image.BufferedImage);
+  public abstract net.labymod.api.client.resources.texture.GameImage getImage(java.awt.image.BufferedImage, net.labymod.api.client.resources.texture.BufferedImageProcessor);
+}
+=== net.labymod.api.client.resources.texture.DynamicTexture
+Compiled from "DynamicTexture.java"
+public class net.labymod.api.client.resources.texture.DynamicTexture extends net.labymod.api.client.resources.texture.LabyTexture {
+  public net.labymod.api.client.resources.texture.DynamicTexture(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.GameImage, net.labymod.laby3d.api.textures.SamplerDescription);
+  public net.labymod.api.client.resources.texture.DynamicTexture(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.GameImage);
+  public net.labymod.api.client.resources.texture.DynamicTexture(net.labymod.api.client.resources.ResourceLocation, int, int, net.labymod.laby3d.api.textures.SamplerDescription);
+  public net.labymod.api.client.resources.texture.DynamicTexture(net.labymod.api.client.resources.ResourceLocation, int, int);
+  public static java.util.List<net.labymod.api.client.resources.texture.DynamicTexture> getLiveTextures();
+  public void export(java.nio.file.Path) throws java.io.IOException;
+  public void upload();
+  public void setImageAndUpload(net.labymod.api.client.resources.texture.GameImage);
+  public void setImage(net.labymod.api.client.resources.texture.GameImage);
+  public net.labymod.api.client.resources.texture.GameImage getImage();
+  public void close();
+}
+=== net.labymod.api.client.resources.texture.Texture
+Compiled from "Texture.java"
+public interface net.labymod.api.client.resources.texture.Texture {
+  public abstract net.labymod.laby3d.api.textures.DeviceTexture deviceTexture();
+  public abstract net.labymod.laby3d.api.textures.DeviceTextureView deviceTextureView();
+  public default void bindTo(net.labymod.api.client.resources.ResourceLocation);
+  public default void bindTo(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.texture.TextureRepository$TextureRegistrationCallback);
+}
+=== net.labymod.api.client.resources.ResourceLocation
+Compiled from "ResourceLocation.java"
+public interface net.labymod.api.client.resources.ResourceLocation extends net.labymod.api.metadata.MetadataExtension {
+  public static final java.util.function.Function<net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.resources.CompletableResourceLocation> MEMOIZED_LOCATION;
+  public static net.labymod.api.client.resources.ResourceLocation create(java.lang.String, java.lang.String);
+  public static net.labymod.api.client.resources.ResourceLocation labymod(java.lang.String);
+  public static net.labymod.api.client.resources.ResourceLocation$Namespaced namespaced(java.lang.String);
+  public static net.labymod.api.client.resources.ResourceLocation parse(java.lang.String);
+  public abstract <T> T getMinecraftLocation();
+  public abstract java.lang.String getNamespace();
+  public abstract java.lang.String getPath();
+  public abstract java.io.InputStream openStream() throws java.io.IOException;
+  public abstract boolean exists();
+  public default net.labymod.api.client.resources.CompletableResourceLocation toCompletableResourceLocation();
+  public default net.labymod.api.client.resources.ResourceLocation transformPath(java.util.function.UnaryOperator<java.lang.String>);
+}
+=== net.labymod.api.client.resources.ResourceLocationFactory
+Compiled from "ResourceLocationFactory.java"
+public interface net.labymod.api.client.resources.ResourceLocationFactory {
+  public default net.labymod.api.client.resources.ResourceLocation createMinecraft(java.lang.String);
+  public default net.labymod.api.client.resources.ResourceLocation createLabyMod(java.lang.String);
+  public default net.labymod.api.client.resources.ResourceLocation parse(java.lang.String);
+  public abstract net.labymod.api.client.resources.ResourceLocation create(java.lang.String, java.lang.String);
+  public default net.labymod.api.client.resources.ResourceLocation create(net.labymod.api.client.gui.screen.theme.Theme, java.lang.String, java.lang.String);
+  public abstract net.labymod.api.client.resources.ResourceLocation createPath(java.nio.file.Path, java.lang.String, java.lang.String);
+  public abstract net.labymod.api.client.resources.AnimatedResourceLocation$Builder builder();
+  public default net.labymod.api.client.resources.AnimatedResourceLocation createAnimated(java.lang.String, java.lang.String, java.io.InputStream, int, int, long);
+  public abstract net.labymod.api.client.resources.AnimatedResourceLocation createAnimated(java.lang.String, java.lang.String, java.io.InputStream, int, int, long, java.lang.Runnable);
+  public abstract net.labymod.api.client.resources.ThemeResourceLocation createThemeResource(java.lang.String);
+  public abstract net.labymod.api.client.resources.texture.ThemeTextureLocation createThemeTexture(java.lang.String, int, int);
+  public abstract net.labymod.api.client.resources.ThemeResourceLocation createThemeResource(java.lang.String, java.lang.String);
+  public abstract net.labymod.api.client.resources.texture.ThemeTextureLocation createThemeTexture(java.lang.String, java.lang.String, int, int);
+  public abstract java.util.Map<java.lang.String, net.labymod.api.client.resources.ResourceLocation> getCachedResourceLocations();
+  public default net.labymod.api.client.resources.texture.ThemeTextureLocation createThemeResource(java.lang.String, int, int);
+  public default net.labymod.api.client.resources.texture.ThemeTextureLocation createThemeResource(java.lang.String, java.lang.String, int, int);
+}
+=== net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget
+Compiled from "IconWidget.java"
+public class net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget extends net.labymod.api.client.gui.screen.widget.SimpleWidget {
+  public net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget(net.labymod.api.client.gui.icon.Icon);
+  public void dispose();
+  public void handleAttributes();
+  public float getContentWidth(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
+  public float getContentHeight(net.labymod.api.client.gui.screen.widget.attributes.bounds.BoundsType);
+  public void renderWidget(net.labymod.api.client.gui.screen.ScreenContext);
+  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.icon.Icon> icon();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Integer> color();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> colorTransitionDuration();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Long> fadeInDuration();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> clickable();
+  public net.labymod.api.client.gui.lss.property.LssProperty<net.labymod.api.client.gui.screen.widget.attributes.ObjectFitType> objectFit();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> cleanupOnDispose();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Float> zoom();
+  public net.labymod.api.client.gui.lss.property.LssProperty<java.lang.Boolean> blurry();
+  public net.labymod.api.client.gui.screen.widget.attributes.ObjectPosition objectPosition();
+  public boolean isCleanupOnDispose();
+  public net.labymod.api.client.gui.screen.widget.widgets.renderer.IconWidget setCleanupOnDispose(boolean);
+  public net.labymod.api.util.bounds.Rectangle iconBounds();
+}
+=== net.labymod.api.Laby
+Compiled from "Laby.java"
+public final class net.labymod.api.Laby {
+  public net.labymod.api.Laby();
+  public static void setInitialized();
+  public static net.labymod.api.LabyAPI labyAPI();
+  public static <T extends net.labymod.api.event.Event> void fireEventNextTick(T);
+  public static <T extends net.labymod.api.event.Event> void fireEventNextTick(T, java.util.function.Consumer<T>);
+  public static <T extends net.labymod.api.event.Event> T fireEvent(T);
+  public static net.labymod.api.client.gfx.GFXBridge gfx();
+  public static net.labymod.api.generated.ReferenceStorage references();
+  public static boolean isInitialized();
+}
+=== net.labymod.api.LabyAPI
+Compiled from "LabyAPI.java"
+public interface net.labymod.api.LabyAPI {
+  public static final java.lang.String DEFAULT_NAMESPACE;
+  public static final java.lang.String FLUX_NAMESPACE;
+  public abstract net.labymod.api.modloader.ModLoaderRegistry modLoaderRegistry();
+  public abstract net.labymod.api.addon.AddonService addonService();
+  public abstract net.labymod.api.client.chat.ChatProvider chatProvider();
+  public abstract net.labymod.api.event.EventBus eventBus();
+  public abstract net.labymod.api.client.Minecraft minecraft();
+  public abstract net.labymod.accountmanager.AsyncAccountManager getAccountManager();
+  public abstract net.labymod.api.loader.LabyModLoader labyModLoader();
+  public abstract net.labymod.api.client.gui.screen.ScreenService screenService();
+  public abstract net.labymod.api.client.gui.screen.activity.overlay.IngameActivityOverlay ingameOverlay();
+  public abstract net.labymod.api.client.gui.navigation.NavigationRegistry navigationService();
+  public abstract net.labymod.api.client.gui.screen.theme.ThemeService themeService();
+  public abstract net.labymod.api.configuration.settings.widget.WidgetRegistry widgetRegistry();
+  public default net.labymod.api.client.gui.screen.widget.window.ScreenWindowManagement screenWindowManagement();
+  public abstract net.labymod.api.client.gui.screen.widget.overlay.ScreenOverlayHandler screenOverlayHandler();
+  public abstract net.labymod.api.configuration.labymod.WidgetConfigAccessor widgetConfig();
+  public abstract boolean saveWidgetConfig();
+  public abstract net.labymod.api.util.concurrent.task.TaskExecutor taskExecutor();
+  public abstract net.labymod.api.localization.Internationalization internationalization();
+  public abstract net.labymod.api.client.entity.player.tag.TagRegistry tagRegistry();
+  public abstract net.labymod.api.client.network.server.ServerController serverController();
+  public abstract net.labymod.api.user.permission.PermissionRegistry permissionRegistry();
+  public abstract net.labymod.api.configuration.labymod.main.LabyConfig config();
+  public abstract net.labymod.api.labyconnect.LabyConnect labyConnect();
+  public abstract net.labymod.api.client.gui.screen.activity.overlay.OverlayRegistry activityOverlayRegistry();
+  public abstract net.labymod.api.client.gui.hud.HudWidgetRegistry hudWidgetRegistry();
+  public abstract net.labymod.api.feature.FeatureRegistry featureRegistry();
+  public abstract java.lang.String getNamespace(java.lang.Object);
+  public abstract java.lang.String getNamespace(java.lang.Class<?>);
+  public default java.lang.String getDisplayName(java.lang.Object);
+  public abstract java.lang.String getDisplayName(java.lang.Class<?>);
+  public abstract net.labymod.api.configuration.settings.type.AbstractSettingRegistry coreSettingRegistry();
+  public abstract java.util.UUID getUniqueId();
+  public abstract java.lang.String getName();
+  public abstract net.labymod.api.client.render.RenderPipeline renderPipeline();
+  public abstract net.labymod.api.client.gfx.pipeline.GFXRenderPipeline gfxRenderPipeline();
+  public abstract net.labymod.api.client.gui.lss.style.StyleHelper styleHelper();
+  public abstract java.lang.String getVersion();
+  public abstract java.lang.String getBranchName();
+  public abstract net.labymod.api.client.chat.command.CommandService commandService();
+  public abstract net.labymod.api.client.entity.player.interaction.InteractionMenuRegistry interactionMenuRegistry();
+  public abstract boolean isFullyInitialized();
+  public abstract net.labymod.api.labynet.LabyNetController labyNetController();
+  public abstract net.labymod.api.client.gui.lss.injector.LssInjector lssInjector();
+  public abstract net.labymod.api.notification.NotificationController notificationController();
+  public abstract net.labymod.api.client.os.OperatingSystemAccessor operatingSystemAccessor();
+  public abstract net.labymod.api.thirdparty.ThirdPartyService thirdPartyService();
+  public abstract void showSetting(net.labymod.api.configuration.settings.Setting);
+  public abstract long startupTime();
+  public abstract void refresh();
+  public default java.lang.String getNiceNamespace(java.lang.String);
+  public default net.labymod.api.user.GameUserService gameUserService();
+}
+=== net.labymod.api.client.gui.screen.state.ScreenCanvas
+Compiled from "ScreenCanvas.java"
+public class net.labymod.api.client.gui.screen.state.ScreenCanvas implements net.labymod.api.client.gui.screen.state.LayeredComponent {
+  public net.labymod.api.client.gui.screen.state.ScreenCanvas(net.labymod.api.client.gui.screen.ScreenContext);
+  public void nextLayer();
+  public void up();
+  public void down();
+  public void selectLayer(int);
+  public void insertLayer(int);
+  public void deselectLayer();
+  public int layerCount();
+  public void setPose(org.joml.Matrix4f);
+  public void submitState(java.util.function.BiFunction<org.joml.Matrix4f, net.labymod.api.client.gui.screen.util.scissor.ScissorArea, net.labymod.api.client.gui.screen.state.GuiComponent>);
+  public void submitState(net.labymod.api.client.gui.screen.state.GuiComponent);
+  public long composedCount();
+  public boolean hasComposedSince(long, net.labymod.api.util.bounds.Rectangle);
+  public void submitComponent(net.labymod.api.client.gui.screen.state.GuiComponent);
+  public void submitClearColor(float, float, float, float);
+  public void submitClearDepth(float);
+  public void pushClipShape(net.labymod.api.client.gui.screen.state.ClipShape);
+  public void popClipShape();
+  public void submitClear(float, float, float, float, float, int);
+  public void submitPushDebugGroup(java.lang.String);
+  public void submitPopDebugGroup();
+  public void submitDynamicOffscreen(float, float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
+  public void submitDynamicOffscreen(net.labymod.api.util.bounds.Rectangle, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
+  public void submitModelRender(net.labymod.api.client.gui.screen.state.offscreen.OffscreenStrategy, net.labymod.api.util.bounds.Rectangle, float, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.state.offscreen.DynamicOffscreenRenderState$DynamicRenderer);
+  public void submitRect(net.labymod.api.util.bounds.Rectangle, int);
+  public void submitAbsoluteRect(float, float, float, float, int);
+  public void submitRelativeRect(float, float, float, float, int);
+  public void submitOutlineRect(net.labymod.api.util.bounds.Rectangle, float, int, int);
+  public void submitAbsoluteOutlineRect(float, float, float, float, float, int, int);
+  public void submitRelativeOutlineRect(float, float, float, float, float, int, int);
+  public void submitGradientRect(net.labymod.api.util.color.GradientDirection, net.labymod.api.util.bounds.Rectangle, int, int);
+  public void submitAbsoluteGradientRect(net.labymod.api.util.color.GradientDirection, float, float, float, float, int, int);
+  public void submitRelativeGradientRect(net.labymod.api.util.color.GradientDirection, float, float, float, float, int, int);
+  public void submitGuiRect(net.labymod.api.util.bounds.Rectangle, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
+  public void submitGuiRect(float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
+  public void submitGuiRect(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiRectangleRenderState$RectConfig);
+  public void submitRoundedRect(net.labymod.api.util.bounds.Rectangle, int, net.labymod.api.client.gui.screen.state.RoundedData);
+  public void submitAbsoluteRoundedRect(float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
+  public void submitRelativeRoundedRect(float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
+  public void submitRelativeInsetShadowRect(float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, int, float, float, float, float, float);
+  public void submitRelativeOuterShadowRect(float, float, float, float, net.labymod.api.client.gui.screen.state.RoundedData, int, float, float, float, float);
+  public void submitCircle(float, float, float, int);
+  public void submitCircle(float, float, float, float, int);
+  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, int);
+  public void submitCircle(float, float, float, float, float, float, int);
+  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, float, float, int);
+  public void submitCircle(float, float, float, float, float, float, float, int);
+  public void submitCircle(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, float, float, float, int);
+  public void submitIcon(net.labymod.api.client.gui.icon.Icon, net.labymod.api.util.bounds.Rectangle);
+  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float);
+  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float, boolean, int);
+  public void submitIcon(net.labymod.api.client.gui.icon.Icon, float, float, float, float, boolean, int, net.labymod.api.util.bounds.Rectangle);
+  public void beginSpriteBatch();
+  public void endSpriteBatch();
+  public void submitGuiSprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.resources.ResourceLocation, float, float, float, float, int);
+  public void submitGuiSprite(net.labymod.api.client.resources.ResourceLocation, net.labymod.api.client.gfx.pipeline.texture.atlas.TextureSprite, float, float, float, float, int);
+  public void submitGuiSprite(net.labymod.api.client.gfx.pipeline.texture.atlas.TextureAtlas, net.labymod.api.client.resources.ResourceLocation, int, int, int, int, int, int, int, int, int);
+  public void submitPlayerFace(net.labymod.api.mojang.GameProfile, float, float, float, float, int, boolean);
+  public void submitPlayerFace(java.util.UUID, float, float, float, float, int, boolean);
+  public void submitPlayerFace(net.labymod.api.client.resources.ResourceLocation, float, float, float, float, int, boolean);
+  public void submitItem(net.labymod.api.client.world.item.ItemStack, int, int);
+  public void submitItem(net.labymod.api.client.world.item.ItemStack, int, int, boolean);
+  public void submitGuiBlit(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.gui.screen.state.states.GuiTextureSet, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, net.labymod.api.util.bounds.Rectangle, net.labymod.api.client.gui.screen.state.UVCoordinates, int);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.UVCoordinates, int, net.labymod.api.client.gui.screen.state.RoundedData);
+  public void submitGuiBlit(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.api.client.gui.screen.state.states.GuiTextureSet, float, float, float, float, float, float, float, float, int);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.util.scissor.ScissorArea);
+  public void submitGuiBlit(net.labymod.api.laby3d.pipeline.material.Material, org.joml.Matrix4f, float, float, float, float, float, float, float, float, int, net.labymod.api.client.gui.screen.state.RoundedData, net.labymod.api.client.gui.screen.util.scissor.ScissorArea);
+  public net.labymod.api.client.gui.screen.state.TextSubmitter textSubmitter();
+  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
+  public void submitText(java.lang.String, float, float, int, int, float, int);
+  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, float, int);
+  public void submitRenderableComponent(net.labymod.api.client.render.font.RenderableComponent, float, float, int, int);
+  public void submitText(java.lang.String, float, float, int, int);
+  public void submitText(java.lang.String, float, float, int, float, int);
+  public void submitText(java.lang.String, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
+  public void submitText(java.lang.String, float, float, int, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
+  public void submitText(java.lang.String, float, float, int, int, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, float, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, float, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, net.labymod.api.client.render.font.FontSize$PredefinedFontSize, int);
+  public void submitComponent(net.labymod.api.client.component.Component, float, float, int, int, int);
+  public void submitTriangle(float, float, float, float, float, float, int);
+  public void submitTrapezoid(float, float, float, float, float, float, float, float, int);
+  public void submitLine(float, float, float, float, int);
+  public void submitLine(float, float, float, float, float, int);
+  public void submitLineGradient(float, float, float, float, int, int);
+  public void submitLineGradient(float, float, float, float, float, int, int);
+  public void submitBlitRenderTarget(float, float, float, float, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget...);
+  public void submitPostProcessing(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
+  public void submitPostProcessing(net.labymod.laby3d.api.pipeline.RenderState, net.labymod.laby3d.api.pipeline.target.RenderTarget, net.labymod.laby3d.api.pipeline.target.RenderTarget, float, float, float, float, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
+  public void submitCustomGeometry(net.labymod.laby3d.api.pipeline.RenderState, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
+  public void submitCustomGeometry(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer);
+  public void submitCustomGeometry(net.labymod.api.laby3d.pipeline.material.Material, float, float, float, float, net.labymod.api.client.gui.screen.state.states.GuiCustomGeometryRenderState$GeometryRenderer, java.util.function.Consumer<net.labymod.laby3d.api.pipeline.pass.CommandBuffer>);
+  public void submitTask(java.lang.Runnable);
+  public void submitDeferred(java.util.function.Consumer<net.labymod.api.client.gui.screen.state.ScreenCanvas>);
+  public void flushDeferred();
+  public float getLineHeight();
+  public float getTextWidth(java.lang.String);
+  public float getTextWidth(net.labymod.api.client.component.Component);
+  public float getTextWidth(net.labymod.api.client.gfx.pipeline.renderer.text.FormattedTextLayout);
+  public void forEachItem(net.labymod.api.client.gui.screen.state.LayeredElementConsumer);
+  public boolean hasPendingComponents();
+  public java.util.List<net.labymod.api.client.gui.screen.state.CanvasSnapshot> captureSnapshot();
+  public void reset();
+  public net.labymod.api.client.gui.screen.util.scissor.Scissor scissor();
+  public void enableScissor();
+  public void disableScissor();
+  public net.labymod.api.client.gui.screen.util.scissor.ScissorArea getScissorArea();
+  public org.joml.Matrix4f currentPose();
+  public final void markPreparation();
+  public final void finishPreparation();
 }

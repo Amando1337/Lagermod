@@ -97,6 +97,8 @@ public class LagerScreen extends SimpleActivity {
   private static Sort sort = Sort.NAME;
   private static String categoryFilter;
   private static String selectedProjectId;
+  /** Nach dem Löschen: bewusst kein Projekt gewählt, bis man eins anklickt. */
+  private static boolean noProjectSelected;
   /** Gewählte Schematic (Pfad), null = Liste. */
   private static String selectedSchematic;
   /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
@@ -1946,6 +1948,7 @@ public class LagerScreen extends SimpleActivity {
           Project project = this.lager().createProjectFromItems(
               SchematicLibrary.displayName(file), materials, labels);
           selectedProjectId = project.getId();
+          noProjectSelected = false;
           this.say(Component.translatable("lagermod.schematics.project_created",
               Component.text(project.getName())), false);
           this.tab = Tab.PROJECTS;
@@ -2366,7 +2369,7 @@ public class LagerScreen extends SimpleActivity {
     List<Project> projects = this.lager().projects();
     Project project = selectedProjectId == null ? null
         : this.lager().activeStorage().findProject(selectedProjectId);
-    if (project == null && !projects.isEmpty()) {
+    if (project == null && !projects.isEmpty() && !noProjectSelected) {
       project = projects.get(0);
     }
     selectedProjectId = project == null ? null : project.getId();
@@ -2396,6 +2399,7 @@ public class LagerScreen extends SimpleActivity {
           } else {
             Project created = this.lager().createProject(this.keptProjectName);
             selectedProjectId = created.getId();
+            noProjectSelected = false;
             this.selectedEntryKey = null;
             this.keptProjectName = "";
             this.say(Component.translatable("lagermod.feedback.project_created",
@@ -2473,10 +2477,13 @@ public class LagerScreen extends SimpleActivity {
               this.confirmToken = token;
             } else {
               this.confirmToken = null;
+              String deletedName = project.getName();
               this.lager().deleteProject(project);
               selectedProjectId = null;
+              noProjectSelected = true;
               this.selectedEntryKey = null;
-              this.say(Component.translatable("lagermod.feedback.project_deleted"), false);
+              this.say(Component.translatable("lagermod.feedback.project_deleted",
+                  Component.text(deletedName)), false);
             }
             this.reload();
           });
@@ -2519,6 +2526,7 @@ public class LagerScreen extends SimpleActivity {
           project != null && each.getId().equals(project.getId())), () -> {
         this.keepForm();
         selectedProjectId = each.getId();
+        noProjectSelected = false;
         this.selectedEntryKey = null;
         this.confirmToken = null;
         this.reload();
@@ -2537,7 +2545,8 @@ public class LagerScreen extends SimpleActivity {
       DivWidget emptyPanel = new DivWidget();
       emptyPanel.addId("lager-empty-panel");
       ComponentWidget empty = ComponentWidget.component(Component.translatable(
-          project == null ? "lagermod.empty.no_projects" : "lagermod.empty.project_empty"));
+          project == null ? (this.lager().projects().isEmpty() ? "lagermod.empty.no_projects"
+              : "lagermod.empty.pick_project") : "lagermod.empty.project_empty"));
       empty.addId("lager-empty");
       emptyPanel.addChild(empty);
       entries.addChild(emptyPanel);

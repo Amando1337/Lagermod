@@ -226,7 +226,7 @@
   "lagermod.btn.delete_project": "Projekt löschen",
   "lagermod.feedback.project_created": "Projekt %s angelegt. Trage jetzt ein, was du brauchst.",
   "lagermod.feedback.project_entry": "%s× %s eingetragen.",
-  "lagermod.feedback.project_deleted": "Projekt gelöscht.",
+  "lagermod.feedback.project_deleted": "Projekt „%s“ gelöscht.",
   "lagermod.feedback.project_complete": "Alles da, dem Projekt fehlt nichts.",
   "lagermod.section.projects": "Projekte",
   "lagermod.project.progress": "%s: %s von %s fertig",
@@ -382,5 +382,6 @@
   "lagermod.help.skip": "Überspringen",
   "lagermod.help.back": "◀ Zurück",
   "lagermod.help.next": "Weiter ▶",
-  "lagermod.help.done": "Los geht's ✔"
+  "lagermod.help.done": "Los geht's ✔",
+  "lagermod.empty.pick_project": "Kein Projekt ausgewählt. Klick rechts auf ein Projekt oder leg oben ein neues an."
 }

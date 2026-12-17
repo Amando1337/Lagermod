@@ -226,7 +226,7 @@
   "lagermod.btn.delete_project": "Delete project",
   "lagermod.feedback.project_created": "Project %s created. Now add what you need.",
   "lagermod.feedback.project_entry": "Added %s× %s.",
-  "lagermod.feedback.project_deleted": "Project deleted.",
+  "lagermod.feedback.project_deleted": "Project “%s” deleted.",
   "lagermod.feedback.project_complete": "Everything is there, nothing missing.",
   "lagermod.section.projects": "Projects",
   "lagermod.project.progress": "%s: %s of %s done",
@@ -382,5 +382,6 @@
   "lagermod.help.skip": "Skip",
   "lagermod.help.back": "◀ Back",
   "lagermod.help.next": "Next ▶",
-  "lagermod.help.done": "Let's go ✔"
+  "lagermod.help.done": "Let's go ✔",
+  "lagermod.empty.pick_project": "No project selected. Click a project on the right or create a new one above."
 }

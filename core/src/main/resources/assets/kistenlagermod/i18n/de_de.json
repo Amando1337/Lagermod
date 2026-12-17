@@ -340,7 +340,7 @@
   "lagermod.schematics.no_image": "kein Bild",
   "lagermod.schematics.total": "Insgesamt %s Blöcke, %s Arten",
   "lagermod.schematics.read_error": "Konnte die Datei nicht lesen: %s",
-  "lagermod.schematics.nothing": "In dieser Schematic wurden keine Blöcke gefunden.",
+  "lagermod.schematics.nothing": "Die Schematic ist leer (nur Luft). Speichere sie in Litematica neu und wähle dabei den Bereich aus.",
   "lagermod.schematics.project_created": "Projekt „%s“ angelegt.",
   "lagermod.schematics.materials": "Materialliste · Brauchst / Im Lager · Fehlt",
   "lagermod.schematics.row": "%s / %s",

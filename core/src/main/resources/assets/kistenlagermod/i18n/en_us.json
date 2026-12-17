@@ -340,7 +340,7 @@
   "lagermod.schematics.no_image": "no picture",
   "lagermod.schematics.total": "%s blocks in total, %s kinds",
   "lagermod.schematics.read_error": "Could not read the file: %s",
-  "lagermod.schematics.nothing": "No blocks found in this schematic.",
+  "lagermod.schematics.nothing": "The schematic is empty (only air). Save it again in Litematica with the area selected.",
   "lagermod.schematics.project_created": "Project “%s” created.",
   "lagermod.schematics.materials": "Materials · Needed / In storage · Missing",
   "lagermod.schematics.row": "%s / %s",

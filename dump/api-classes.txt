@@ -568,6 +568,7 @@ net/labymod/api/client/gui/screen/state/retained/RetainedFrameTime.class
 net/labymod/api/client/gui/screen/state/retained/RetainedGui.class
 net/labymod/api/client/gui/screen/state/retained/RetainedGuiCache.class
 net/labymod/api/client/gui/screen/state/retained/RetainedGuiKey.class
+net/labymod/api/client/gui/screen/state/retained/RetainedGuiProbe.class
 net/labymod/api/client/gui/screen/state/retained/RetainedMeshRecording.class
 net/labymod/api/client/gui/screen/state/states/AbstractGuiRenderState.class
 net/labymod/api/client/gui/screen/state/states/GuiBlitBatchRenderState.class

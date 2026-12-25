@@ -359,7 +359,7 @@
   "lagermod.schematics.saved": "Saved: %s",
   "lagermod.schematics.save_error": "Could not save the schematic.",
   "lagermod.editor.firstStartHelp": "Help on first start",
-  "lagermod.editor.helpButton": "Show “?” button (help again)",
+  "lagermod.editor.helpButton": "Show “?” button",
   "lagermod.help.welcome": "👋 Welcome to LagerMod!",
   "lagermod.help.title": "Quick help",
   "lagermod.help.step": "Step %s of %s · %s",
@@ -384,7 +384,7 @@
   "lagermod.help.next": "Next ▶",
   "lagermod.help.done": "Let's go ✔",
   "lagermod.empty.pick_project": "No project selected. Click a project on the right or create a new one above.",
-  "lagermod.editor.cbTag": "Show CB on chests and items (remembered on scan)",
+  "lagermod.editor.cbTag": "Show CB on chests and items",
   "lagermod.editor.cbOwnColor": "Colour for your CB:",
   "lagermod.editor.cbOtherColor": "Colour for other CBs:",
   "lagermod.cb.filter": "CB: %s"

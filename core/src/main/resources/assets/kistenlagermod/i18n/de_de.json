@@ -359,7 +359,7 @@
   "lagermod.schematics.saved": "Gespeichert: %s",
   "lagermod.schematics.save_error": "Konnte die Schematic nicht speichern.",
   "lagermod.editor.firstStartHelp": "Hilfe beim ersten Start",
-  "lagermod.editor.helpButton": "„?“-Knopf zeigen (Hilfe wieder ansehen)",
+  "lagermod.editor.helpButton": "„?“-Knopf zeigen",
   "lagermod.help.welcome": "👋 Willkommen beim LagerMod!",
   "lagermod.help.title": "Kurze Hilfe",
   "lagermod.help.step": "Schritt %s von %s · %s",
@@ -384,7 +384,7 @@
   "lagermod.help.next": "Weiter ▶",
   "lagermod.help.done": "Los geht's ✔",
   "lagermod.empty.pick_project": "Kein Projekt ausgewählt. Klick rechts auf ein Projekt oder leg oben ein neues an.",
-  "lagermod.editor.cbTag": "CB bei Kisten und Items zeigen (beim Scannen merken)",
+  "lagermod.editor.cbTag": "CB bei Kisten und Items zeigen",
   "lagermod.editor.cbOwnColor": "Farbe für deinen CB:",
   "lagermod.editor.cbOtherColor": "Farbe für andere CBs:",
   "lagermod.cb.filter": "CB: %s"

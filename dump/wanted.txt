@@ -1,4 +1,7 @@
-net.labymod.api.generated.ReferenceStorage
-net.labymod.api.util.FileDialogs
-net.labymod.api.util.AbstractFileDialogs
-net.labymod.api.client.resources.texture.TextureRepository$TextureRegistrationCallback
+net.labymod.api.client.scoreboard.Scoreboard
+net.labymod.api.client.scoreboard.ScoreboardObjective
+net.labymod.api.client.scoreboard.ScoreboardScore
+net.labymod.api.client.scoreboard.ScoreboardTeam
+net.labymod.api.client.scoreboard.TabList
+net.labymod.api.client.scoreboard.TabListHolder
+net.labymod.api.client.scoreboard.DisplaySlot

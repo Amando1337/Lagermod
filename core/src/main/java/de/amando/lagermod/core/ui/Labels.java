@@ -26,9 +26,14 @@ public final class Labels {
   /** Wie {@link #location(StorageChest)}, mit dem Namen der Kiste davor, falls vorhanden. */
   public static Component chest(StorageChest chest) {
     Component location = location(chest);
-    return chest.getName() == null ? location
+    Component label = chest.getName() == null ? location
         : Component.translatable("lagermod.label.named_chest", Component.text(chest.getName()),
             location);
+    if (chest.getCb() != null && de.amando.lagermod.core.server.CityBuild.enabled()) {
+      label = Component.empty().append(label).append(Component.text(" "))
+          .append(de.amando.lagermod.core.server.CityBuild.badge(chest.getCb()));
+    }
+    return label;
   }
 
   public static String capitalize(String name) {

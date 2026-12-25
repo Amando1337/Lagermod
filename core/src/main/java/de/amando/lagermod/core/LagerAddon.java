@@ -39,6 +39,7 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
 
   @Override
   protected void enable() {
+    de.amando.lagermod.core.server.CityBuild.init(this.configuration());
     LagerRepository repository = new LagerRepository(this.logger(), DATA_DIRECTORY, LEGACY_FILE);
     this.lagerService = new LagerService(repository, ItemNames::resolveExactId);
     // Synchron laden: Fenster und HUD sehen nie ein halb geladenes Lager

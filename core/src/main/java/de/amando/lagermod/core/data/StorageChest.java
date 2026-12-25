@@ -26,6 +26,8 @@ public class StorageChest {
   private List<StoredItem> items = new ArrayList<>();
   /** Art des Blocks beim Scan: Kiste, Fass, Shulkerbox, ... null = unbekannt. */
   private String blockType;
+  /** CityBuild beim letzten Scan, z. B. "5". */
+  private String cb;
   /** Schild an der Kiste steht schon (selbst abgehakt). */
   private boolean signDone;
 
@@ -101,6 +103,16 @@ public class StorageChest {
   public void setBlockType(String blockType) {
     if (blockType != null && !blockType.isBlank()) {
       this.blockType = blockType;
+    }
+  }
+
+  public String getCb() {
+    return this.cb;
+  }
+
+  public void setCb(String cb) {
+    if (cb != null && !cb.isBlank()) {
+      this.cb = cb.trim();
     }
   }
 

@@ -1215,7 +1215,7 @@ public final class LagerService {
   }
 
   /** "2" vor "10": Zahlen werden als Zahlen verglichen. */
-  private static int naturalCompare(String a, String b) {
+  public static int naturalCompare(String a, String b) {
     Integer numberA = parseNumber(a);
     Integer numberB = parseNumber(b);
     if (numberA != null && numberB != null) {

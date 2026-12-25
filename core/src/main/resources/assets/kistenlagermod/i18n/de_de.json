@@ -383,5 +383,9 @@
   "lagermod.help.back": "◀ Zurück",
   "lagermod.help.next": "Weiter ▶",
   "lagermod.help.done": "Los geht's ✔",
-  "lagermod.empty.pick_project": "Kein Projekt ausgewählt. Klick rechts auf ein Projekt oder leg oben ein neues an."
+  "lagermod.empty.pick_project": "Kein Projekt ausgewählt. Klick rechts auf ein Projekt oder leg oben ein neues an.",
+  "lagermod.editor.cbTag": "CB bei Kisten und Items zeigen (beim Scannen merken)",
+  "lagermod.editor.cbOwnColor": "Farbe für deinen CB:",
+  "lagermod.editor.cbOtherColor": "Farbe für andere CBs:",
+  "lagermod.cb.filter": "CB: %s"
 }

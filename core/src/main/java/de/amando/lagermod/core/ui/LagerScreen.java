@@ -104,6 +104,8 @@ public class LagerScreen extends SimpleActivity {
   /** Offene Kategorie-Seite im Reiter "Lager", null = Liste. */
   private static String openCategory;
   private static String toolFilter;
+  /** CB-Filter in Items/Kisten, null = alle. */
+  private static String cbFilter;
   /** Kurze Hilfe: 0 = zu, sonst Schritt 1 bis HELP_STEPS. */
   private static int helpStep;
   private static final int HELP_STEPS = 4;
@@ -559,6 +561,7 @@ public class LagerScreen extends SimpleActivity {
             category.equalsIgnoreCase(categoryFilter), category));
       }
     }
+    this.addCbChips(controls);
     if (this.tab == Tab.ITEMS && sort == Sort.SPACE) {
       sort = Sort.NAME;
     }
@@ -577,6 +580,44 @@ public class LagerScreen extends SimpleActivity {
     controls.addEntry(sortButton);
     bar.addEntry(controls);
     return bar;
+  }
+
+  private static int compareCb(String a, String b) {
+    return LagerService.naturalCompare(a, b);
+  }
+
+  /** "CB: Alle ▸ CB2 CB5": nur, wenn Kisten einen CB haben. Klick wechselt den Filter. */
+  private void addCbChips(HorizontalListWidget controls) {
+    if (!de.amando.lagermod.core.server.CityBuild.enabled()) {
+      cbFilter = null;
+      return;
+    }
+    java.util.Set<String> cbs = new java.util.TreeSet<>(LagerScreen::compareCb);
+    for (StorageChest chest : this.lager().activeStorage().getChests()) {
+      if (chest.getCb() != null) {
+        cbs.add(chest.getCb());
+      }
+    }
+    if (cbFilter != null && !cbs.contains(cbFilter)) {
+      cbFilter = null;
+    }
+    if (cbs.isEmpty()) {
+      return;
+    }
+    List<String> order = new ArrayList<>(cbs);
+    Component label = Component.translatable("lagermod.cb.filter",
+        cbFilter == null ? Component.translatable("lagermod.category.all")
+            : de.amando.lagermod.core.server.CityBuild.badge(cbFilter));
+    ButtonWidget button = ButtonWidget.component(label, () -> {
+      this.keepForm();
+      int index = cbFilter == null ? -1 : order.indexOf(cbFilter);
+      cbFilter = index + 1 < order.size() ? order.get(index + 1) : null;
+      this.clearSelection();
+      this.reload();
+    });
+    button.addId(cbFilter == null ? "lager-chip" : "lager-chip-active");
+    button.addId("lager-w80");
+    controls.addEntry(button);
   }
 
   private ButtonWidget chip(Component label, boolean active, String category) {
@@ -1010,6 +1051,10 @@ public class LagerScreen extends SimpleActivity {
     List<Widget> cards = new ArrayList<>();
     if (this.tab == Tab.ITEMS) {
       List<ItemSummary> summaries = this.lager().summaries(this.searchQuery, categoryFilter);
+      if (cbFilter != null) {
+        summaries.removeIf(summary -> summary.places().stream()
+            .noneMatch(place -> cbFilter.equals(place.chest().getCb())));
+      }
       switch (sort) {
         case AMOUNT -> summaries.sort(Comparator.comparingInt(ItemSummary::total).reversed());
         case CHECKED -> summaries.sort(Comparator.comparingLong(LagerScreen::oldestCheck));
@@ -1022,6 +1067,9 @@ public class LagerScreen extends SimpleActivity {
       }
     } else {
       List<StorageChest> chests = this.lager().chests(this.searchQuery, categoryFilter);
+      if (cbFilter != null) {
+        chests.removeIf(chest -> !cbFilter.equals(chest.getCb()));
+      }
       switch (sort) {
         case AMOUNT -> chests.sort(Comparator.comparingInt(StorageChest::totalAmount).reversed());
         case CHECKED -> chests.sort(Comparator.comparingLong(StorageChest::getLastChecked));
@@ -1085,9 +1133,22 @@ public class LagerScreen extends SimpleActivity {
         + (summary.pinned() ? "  ★" : ""));
     name.addId("lager-card-name");
 
-    ComponentWidget detail = ComponentWidget.component(Component.translatable(
+    Component itemDetail = Component.translatable(
         "lagermod.card.item_detail", Component.text(StackFormat.stacks(summary.total())),
-        Component.text(summary.places().size())));
+        Component.text(summary.places().size()));
+    if (de.amando.lagermod.core.server.CityBuild.enabled()) {
+      java.util.Set<String> cbs = new java.util.TreeSet<>(LagerScreen::compareCb);
+      for (StockRow place : summary.places()) {
+        if (place.chest().getCb() != null) {
+          cbs.add(place.chest().getCb());
+        }
+      }
+      for (String cb : cbs) {
+        itemDetail = Component.empty().append(itemDetail).append(Component.text(" "))
+            .append(de.amando.lagermod.core.server.CityBuild.badge(cb));
+      }
+    }
+    ComponentWidget detail = ComponentWidget.component(itemDetail);
     detail.addId("lager-card-detail");
 
     ComponentWidget amount = ComponentWidget.text(StackFormat.number(summary.total()) + "×");
@@ -3202,6 +3263,9 @@ public class LagerScreen extends SimpleActivity {
       chest = this.lager().applyScan(chest, session.location(), this.keptRow, this.keptChest,
           POSITIONS[this.positionIndex], contents, session.slots(), session.usedSlots());
       chest.setBlockType(session.block());
+      if (de.amando.lagermod.core.server.CityBuild.enabled()) {
+        chest.setCb(de.amando.lagermod.core.server.CityBuild.current());
+      }
       this.lager().updateChest(chest, this.keptName, this.keptCategory);
     }
 

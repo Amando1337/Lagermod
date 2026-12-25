@@ -92,6 +92,10 @@ public class LagerConfig extends AddonConfig {
   /** Beim Scannen den Inhalt von Shulkerboxen mitzählen. */
   private final ConfigProperty<Boolean> countShulkers = new ConfigProperty<>(true);
   /** Hinweis im Chat, wenn Kisten lange nicht gescannt wurden. */
+  /** CB (CityBuild) bei Kisten und Items zeigen, beim Scannen merken, Farben. */
+  private final ConfigProperty<Boolean> cbTag = new ConfigProperty<>(true);
+  private final ConfigProperty<Integer> cbOwnColor = new ConfigProperty<>(0xA855F7);
+  private final ConfigProperty<Integer> cbOtherColor = new ConfigProperty<>(0x22C55E);
   private final ConfigProperty<Boolean> staleReminder = new ConfigProperty<>(true);
   private final ConfigProperty<Integer> staleDays = new ConfigProperty<>(7);
   /** Links-Position der Editor-Tafel, -1 = automatisch (weicht dem HUD aus). */
@@ -228,6 +232,18 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> schematicImages() {
     return this.schematicImages;
+  }
+
+  public ConfigProperty<Boolean> cbTag() {
+    return this.cbTag;
+  }
+
+  public ConfigProperty<Integer> cbOwnColor() {
+    return this.cbOwnColor;
+  }
+
+  public ConfigProperty<Integer> cbOtherColor() {
+    return this.cbOtherColor;
   }
 
   public ConfigProperty<Boolean> firstStartHelp() {

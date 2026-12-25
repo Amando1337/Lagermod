@@ -383,5 +383,9 @@
   "lagermod.help.back": "◀ Back",
   "lagermod.help.next": "Next ▶",
   "lagermod.help.done": "Let's go ✔",
-  "lagermod.empty.pick_project": "No project selected. Click a project on the right or create a new one above."
+  "lagermod.empty.pick_project": "No project selected. Click a project on the right or create a new one above.",
+  "lagermod.editor.cbTag": "Show CB on chests and items (remembered on scan)",
+  "lagermod.editor.cbOwnColor": "Colour for your CB:",
+  "lagermod.editor.cbOtherColor": "Colour for other CBs:",
+  "lagermod.cb.filter": "CB: %s"
 }

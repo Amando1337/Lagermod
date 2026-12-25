@@ -332,6 +332,14 @@ public class HudEditorActivity extends Activity {
         config.schematicsTab()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImages"),
         config.schematicImages()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.cbTag"),
+        config.cbTag()));
+    this.rows.add(new HintRow("cbOwnColor"));
+    this.rows.add(new ColorRow(() -> config.cbOwnColor().get(),
+        value -> config.cbOwnColor().set(value & 0xFFFFFF)));
+    this.rows.add(new HintRow("cbOtherColor"));
+    this.rows.add(new ColorRow(() -> config.cbOtherColor().get(),
+        value -> config.cbOtherColor().set(value & 0xFFFFFF)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.firstStartHelp"),
         config.firstStartHelp()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.helpButton"),
@@ -936,11 +944,27 @@ public class HudEditorActivity extends Activity {
 
     private static final float SWATCH = 11.0F;
     private static final float GAP = 3.0F;
+    /** Für andere Farben als die Tafel-Titelfarbe (z. B. CB-Schilder). */
+    private final java.util.function.IntSupplier getter;
+    private final java.util.function.IntConsumer setter;
+
+    ColorRow() {
+      this(null, null);
+    }
+
+    ColorRow(java.util.function.IntSupplier getter, java.util.function.IntConsumer setter) {
+      this.getter = getter;
+      this.setter = setter;
+    }
 
     void click(float mouseX, float x) {
       int index = (int) ((mouseX - x) / (SWATCH + GAP));
       if (index >= 0 && index < HudPanel.TITLE_COLORS.length
           && mouseX - x - index * (SWATCH + GAP) <= SWATCH) {
+        if (this.setter != null) {
+          this.setter.accept(HudPanel.TITLE_COLORS[index]);
+          return;
+        }
         HudPanel current = HudEditorActivity.this.panel();
         current.setTitleColor(HudPanel.TITLE_COLORS[index]);
         current.setTitleColored(true);
@@ -955,16 +979,19 @@ public class HudEditorActivity extends Activity {
     @Override
     void render(ScreenCanvas canvas, float x, float y, float width) {
       HudPanel current = HudEditorActivity.this.panel();
+      boolean colored = this.getter != null || current.isTitleColored();
       for (int i = 0; i < HudPanel.TITLE_COLORS.length; i++) {
         int rgb = HudPanel.TITLE_COLORS[i];
         float swatchX = x + i * (SWATCH + GAP);
-        boolean chosen = current.isTitleColored() && current.getTitleColor() == rgb;
+        boolean chosen = this.getter != null
+            ? (this.getter.getAsInt() & 0xFFFFFF) == (rgb & 0xFFFFFF)
+            : current.isTitleColored() && current.getTitleColor() == rgb;
         if (chosen) {
           canvas.submitRelativeRoundedRect(swatchX - 1.5F, y - 0.5F, SWATCH + 3.0F, SWATCH + 3.0F,
               TEXT_COLOR, BUTTON_SHAPE);
         }
         canvas.submitRelativeRoundedRect(swatchX, y + 1.0F, SWATCH, SWATCH,
-            (current.isTitleColored() ? 0xFF000000 : 0x60000000) | rgb, BUTTON_SHAPE);
+            (colored ? 0xFF000000 : 0x60000000) | rgb, BUTTON_SHAPE);
       }
     }
   }

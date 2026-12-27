@@ -49,7 +49,7 @@ public final class TextFieldWidget extends Widget {
   }
 
   @Override
-  protected boolean isPressable() {
+  public boolean isPressable() {
     return true;
   }
 

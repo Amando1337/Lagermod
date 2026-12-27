@@ -165,13 +165,13 @@ public final class LagerGameTest implements FabricClientGameTest {
 
   private void guide(TestSingleplayerContext world) {
     this.click("Hinführen");
-    this.press(Keys.ESCAPE);
-    // Wand vor die Kiste: der Rahmen muss trotzdem zu sehen sein
-    world.getServer().runCommand("fill -2 100 1 3 102 1 minecraft:stone_bricks");
-    this.stand(world, 2.5, -4.0, 10, 10);
+    this.expectWindow(false);
+    // Wand vor das Fass: der Rahmen muss trotzdem zu sehen sein
+    world.getServer().runCommand("fill -2 100 -5 -2 102 3 minecraft:stone_bricks");
+    this.stand(world, 2.5, -4.0, 53, 10);
     this.picture("30-wegweiser");
-    world.getServer().runCommand("fill -2 100 1 3 102 1 minecraft:air");
-    this.stand(world, 0.5, 0.5, 0, 24);
+    world.getServer().runCommand("fill -2 100 -5 -2 102 3 minecraft:air");
+    this.stand(world, -2.0, 0.5, 90, 40);
     this.picture("31-angekommen");
   }
 

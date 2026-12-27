@@ -211,7 +211,7 @@ public abstract class Widget {
 
   // ----- Maus -----
 
-  protected boolean isPressable() {
+  public boolean isPressable() {
     return this.pressable != null;
   }
 

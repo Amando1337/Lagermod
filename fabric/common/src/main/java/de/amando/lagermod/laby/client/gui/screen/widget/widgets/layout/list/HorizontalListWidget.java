@@ -74,12 +74,16 @@ public final class HorizontalListWidget extends Widget {
       }
       return;
     }
+    // Beschriftungen davor bleiben ganz, nur die Knöpfe werden schmaler
+    List<Widget> children = this.getChildren();
     float sum = 0.0F;
-    for (float width : widths) {
-      sum += width;
+    for (int i = 0; i < widths.length; i++) {
+      sum += children.get(i).isPressable() ? widths[i] : 0.0F;
     }
     for (int i = 0; i < widths.length; i++) {
-      widths[i] = Math.max(0.0F, widths[i] - missing * widths[i] / sum);
+      if (children.get(i).isPressable()) {
+        widths[i] = Math.max(0.0F, widths[i] - missing * widths[i] / sum);
+      }
     }
   }
 

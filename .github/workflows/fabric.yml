@@ -48,6 +48,7 @@ jobs:
       fail-fast: false
       matrix:
         minecraft: [ '1.21.11', '26.4' ]
+        language: [ 'de_de', 'en_us' ]
     defaults:
       run:
         working-directory: fabric
@@ -66,10 +67,11 @@ jobs:
         timeout-minutes: 8
         env:
           SDL_VIDEO_FORCE_EGL: '1'
+          LAGERMOD_TEST_LANGUAGE: ${{ matrix.language }}
         run: ./gradlew :mc-${{ matrix.minecraft }}:runClientGameTest
       - name: pictures
         if: always()
         run: |
           find versions/${{ matrix.minecraft }}/build/run -name '*.png' -path '*screenshots*' | sort | while read -r f; do
-            echo "##BILD ${{ matrix.minecraft }} $(basename "$f")"; base64 -w 4000 "$f"; echo "##ENDE"
+            echo "##BILD ${{ matrix.minecraft }}-${{ matrix.language }} $(basename "$f")"; base64 -w 4000 "$f"; echo "##ENDE"
           done

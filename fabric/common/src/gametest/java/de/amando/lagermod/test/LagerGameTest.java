@@ -2,6 +2,7 @@ package de.amando.lagermod.test;
 
 import de.amando.lagermod.fabric.ActivityScreen;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
+import de.amando.lagermod.laby.util.I18n;
 import de.amando.lagermod.version.Compat;
 import de.amando.lagermod.version.Keys;
 import java.awt.image.BufferedImage;
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -26,6 +28,9 @@ import net.minecraft.nbt.NbtIo;
 public final class LagerGameTest implements FabricClientGameTest {
 
   private static final int GUI_SCALE = 2;
+  /** de_de oder en_us, damit beide Sprachen geprüft werden. */
+  private static final String LANGUAGE =
+      Objects.requireNonNullElse(System.getenv("LAGERMOD_TEST_LANGUAGE"), "de_de");
   private static final Path STORAGE = Path.of("config", "lagermod", "lager.json");
 
   private static final Path SCHEMATICS = Path.of("schematics");
@@ -61,8 +66,8 @@ public final class LagerGameTest implements FabricClientGameTest {
       client.options.guiScale().set(GUI_SCALE);
       client.options.renderDistance().set(3);
       client.options.simulationDistance().set(5);
-      client.options.languageCode = "de_de";
-      client.getLanguageManager().setSelected("de_de");
+      client.options.languageCode = LANGUAGE;
+      client.getLanguageManager().setSelected(LANGUAGE);
     });
     this.game.getInput().resizeWindow(320, 240);
     var reload = this.game.computeOnClient(client -> client.reloadResourcePacks());
@@ -102,7 +107,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.press(Keys.F8);
     this.expectWindow(true);
     this.picture("02-hilfe");
-    this.click("Überspringen");
+    this.clickText("lagermod.help.skip");
     this.picture("03-leeres-lager");
     this.press(Keys.ESCAPE);
     this.expectWindow(false);
@@ -118,7 +123,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
     this.expectWindow(true);
     this.picture("05-kiste-speichern");
-    this.click("Speichern");
+    this.clickText("lagermod.btn.save_scan");
     this.press(Keys.ESCAPE);
     this.expectWindow(false);
 
@@ -133,7 +138,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.openChest();
     this.press(Keys.F8);
     this.expectWindow(true);
-    this.click("Speichern");
+    this.clickText("lagermod.btn.save_scan");
     this.press(Keys.ESCAPE);
     this.expectWindow(false);
 
@@ -189,12 +194,12 @@ public final class LagerGameTest implements FabricClientGameTest {
     int number = 10;
     for (String tab : tabs) {
       this.click(tab);
-      this.picture(number++ + "-reiter-" + tab.toLowerCase().replaceAll("[^a-z]", ""));
+      this.picture(number++ + "-reiter");
     }
   }
 
   private void search() {
-    this.click("Items");
+    this.clickText("lagermod.tab.items");
     this.clickId("lager-search");
     this.game.getInput().typeChars("diam");
     // Die Suche wartet kurz, bis man fertig getippt hat
@@ -202,11 +207,11 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.picture("20-suche");
     this.clickId("lager-card");
     this.picture("21-item-gewaehlt");
-    this.click("Ins HUD");
+    this.clickText("lagermod.btn.pin");
   }
 
   private void guide(TestSingleplayerContext world) {
-    this.click("Hinführen");
+    this.clickText("lagermod.btn.guide");
     this.expectWindow(false);
     // Wand vor das Fass: der Rahmen muss trotzdem zu sehen sein
     world.getServer().runCommand("fill -2 100 -5 -2 102 3 minecraft:stone_bricks");
@@ -227,7 +232,7 @@ public final class LagerGameTest implements FabricClientGameTest {
   }
 
   private void command() {
-    this.game.runOnClient(client -> client.player.connection.sendCommand("lager diamant"));
+    this.game.runOnClient(client -> client.player.connection.sendCommand("lager diam"));
     this.game.waitTicks(5);
     this.picture("50-befehl");
     this.game.runOnClient(client -> client.player.connection.sendCommand("lager"));
@@ -273,6 +278,10 @@ public final class LagerGameTest implements FabricClientGameTest {
   private static void collect(Widget widget, List<Widget> found) {
     found.add(widget);
     widget.getChildren().forEach(child -> collect(child, found));
+  }
+
+  private void clickText(String translationKey) {
+    this.click(this.game.computeOnClient(client -> I18n.translate(translationKey)));
   }
 
   private void click(String text) {

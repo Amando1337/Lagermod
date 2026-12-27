@@ -16,6 +16,23 @@ sourceSets {
 	}
 }
 
+// Starts a real Minecraft, uses the mod and takes pictures (runClientGameTest in GitHub Actions)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'lagermod-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+sourceSets {
+	gametest {
+		java.srcDir("${common}/gametest/java")
+		resources.srcDir("${common}/gametest/resources")
+	}
+}
+
 // All of LagerMod comes straight from the LabyMod addon in ../core, so a change there also reaches
 // the Fabric version. Only LabyMod's API is replaced: the package de.amando.lagermod.laby holds the
 // same classes, written for Fabric. The storage gets its own folder.

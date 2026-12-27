@@ -1,0 +1,264 @@
+package de.amando.lagermod.test;
+
+import de.amando.lagermod.fabric.ActivityScreen;
+import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
+import de.amando.lagermod.version.Compat;
+import de.amando.lagermod.version.Keys;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+
+/**
+ * Startet ein echtes Minecraft, scannt eine Kiste und macht von jedem Fenster ein Bild. Die Bilder
+ * liegen danach in {@code build/run/clientGameTest/screenshots}.
+ */
+public final class LagerGameTest implements FabricClientGameTest {
+
+  private static final int GUI_SCALE = 2;
+  private static final Path STORAGE = Path.of("config", "lagermod", "lager.json");
+
+  private ClientGameTestContext game;
+
+  @Override
+  public void runTest(ClientGameTestContext context) {
+    this.game = context;
+    this.prepareWindow();
+    try (TestSingleplayerContext world = context.worldBuilder().create()) {
+      this.buildChests(world);
+      context.waitTicks(60);
+      this.picture("01-hud");
+
+      this.firstStartHelp();
+      this.scanChests(world);
+      this.everyTab();
+      this.search();
+      this.guide(world);
+      this.hudEditor();
+      this.command();
+    }
+  }
+
+  // ----- Vorbereitung -----
+
+  private void prepareWindow() {
+    this.game.runOnClient(client -> {
+      client.options.guiScale().set(GUI_SCALE);
+      client.options.languageCode = "de_de";
+      client.getLanguageManager().setSelected("de_de");
+    });
+    this.game.getInput().resizeWindow(1280, 720);
+    var reload = this.game.computeOnClient(client -> client.reloadResourcePacks());
+    this.game.waitFor(client -> reload.isDone(), 2400);
+    this.game.waitTicks(40);
+  }
+
+  private void buildChests(TestSingleplayerContext world) {
+    var server = world.getServer();
+    server.runCommand("gamerule doDaylightCycle false");
+    server.runCommand("time set noon");
+    server.runCommand("fill -8 99 -8 8 99 8 minecraft:grass_block");
+    server.runCommand("fill -8 100 -8 8 106 8 minecraft:air");
+    server.runCommand("setblock 0 100 3 minecraft:chest[facing=north]{Items:["
+        + "{Slot:0b,id:\"minecraft:diamond\",count:64},"
+        + "{Slot:1b,id:\"minecraft:diamond\",count:23},"
+        + "{Slot:2b,id:\"minecraft:oak_log\",count:64},"
+        + "{Slot:3b,id:\"minecraft:iron_ingot\",count:41},"
+        + "{Slot:4b,id:\"minecraft:cooked_beef\",count:17},"
+        + "{Slot:5b,id:\"minecraft:shulker_box\",count:1,components:{\"minecraft:container\":["
+        + "{slot:0,item:{id:\"minecraft:emerald\",count:12}}]}}]}");
+    server.runCommand("setblock -4 100 0 minecraft:barrel[facing=up]{Items:["
+        + "{Slot:0b,id:\"minecraft:cobblestone\",count:64},"
+        + "{Slot:1b,id:\"minecraft:diamond\",count:5}]}");
+    this.stand(world, 0.5, 0.5, 0, 24);
+  }
+
+  private void stand(TestSingleplayerContext world, double x, double z, int yaw, int pitch) {
+    world.getServer().runCommand(
+        "tp @a " + x + " 100 " + z + " " + yaw + " " + pitch);
+    this.game.waitTicks(20);
+  }
+
+  // ----- Schritte -----
+
+  private void firstStartHelp() {
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    this.picture("02-hilfe");
+    this.click("Überspringen");
+    this.picture("03-leeres-lager");
+    this.press(Keys.ESCAPE);
+    this.expectWindow(false);
+  }
+
+  private void scanChests(TestSingleplayerContext world) {
+    // Erste Kiste über die Leiste oben
+    this.openChest();
+    this.moveMouse(320.0F, this.game.computeOnClient(client -> client.getWindow()
+        .getGuiScaledHeight() / 2.0F) - 83.0F - 9.0F);
+    this.game.waitTicks(3);
+    this.picture("04-kiste-mit-leiste");
+    this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
+    this.expectWindow(true);
+    this.picture("05-kiste-speichern");
+    this.click("Speichern");
+    this.press(Keys.ESCAPE);
+    this.expectWindow(false);
+
+    // Zweite Kiste mit F8
+    this.stand(world, -2.0, 0.5, 90, 40);
+    this.openChest();
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    this.click("Speichern");
+    this.press(Keys.ESCAPE);
+    this.expectWindow(false);
+
+    this.game.waitTicks(80);
+    this.check(Files.isRegularFile(STORAGE), "Der Lager-Speicher fehlt: " + STORAGE);
+  }
+
+  private void openChest() {
+    this.game.getInput().pressKey(options -> options.keyUse);
+    this.game.waitFor(client -> Compat.currentScreen() instanceof AbstractContainerScreen<?>);
+    this.game.waitTicks(5);
+  }
+
+  private void everyTab() {
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    List<String> tabs = this.game.computeOnClient(client -> {
+      List<String> names = new ArrayList<>();
+      for (Widget widget : allWidgets()) {
+        if (widget.hasId("lager-tab") || widget.hasId("lager-tab-active")) {
+          names.add(widget.plainText());
+        }
+      }
+      return names;
+    });
+    this.check(tabs.size() == 8, "Reiter: " + tabs);
+    int number = 10;
+    for (String tab : tabs) {
+      this.click(tab);
+      this.picture(number++ + "-reiter-" + tab.toLowerCase().replaceAll("[^a-z]", ""));
+    }
+  }
+
+  private void search() {
+    this.click("Items");
+    this.clickId("lager-search");
+    this.game.getInput().typeChars("diam");
+    // Die Suche wartet kurz, bis man fertig getippt hat
+    this.game.waitTicks(15);
+    this.picture("20-suche");
+    this.clickId("lager-card");
+    this.picture("21-item-gewaehlt");
+  }
+
+  private void guide(TestSingleplayerContext world) {
+    this.click("Hinführen");
+    this.press(Keys.ESCAPE);
+    // Wand vor die Kiste: der Rahmen muss trotzdem zu sehen sein
+    world.getServer().runCommand("fill -2 100 1 3 102 1 minecraft:stone_bricks");
+    this.stand(world, 2.5, -4.0, 10, 10);
+    this.picture("30-wegweiser");
+    world.getServer().runCommand("fill -2 100 1 3 102 1 minecraft:air");
+    this.stand(world, 0.5, 0.5, 0, 24);
+    this.picture("31-angekommen");
+  }
+
+  private void hudEditor() {
+    this.press(Keys.F9);
+    this.expectWindow(true);
+    this.picture("40-hud-editor");
+    this.press(Keys.F9);
+    this.expectWindow(false);
+    this.picture("41-hud-nach-editor");
+  }
+
+  private void command() {
+    this.game.runOnClient(client -> client.player.connection.sendCommand("lager diamant"));
+    this.game.waitTicks(5);
+    this.picture("50-befehl");
+    this.game.runOnClient(client -> client.player.connection.sendCommand("lager"));
+    this.game.waitTicks(5);
+    this.expectWindow(true);
+    this.press(Keys.F8);
+    this.expectWindow(false);
+  }
+
+  // ----- Hilfen -----
+
+  private void press(int key) {
+    this.game.getInput().pressKey(key);
+    this.game.waitTicks(5);
+  }
+
+  private void picture(String name) {
+    this.game.waitTicks(2);
+    this.game.takeScreenshot(name);
+  }
+
+  private void check(boolean good, String message) {
+    if (!good) {
+      this.picture("99-fehler");
+      throw new AssertionError(message);
+    }
+  }
+
+  private void expectWindow(boolean open) {
+    boolean found = this.game.computeOnClient(
+        client -> Compat.currentScreen() instanceof ActivityScreen);
+    this.check(found == open, open ? "Das Fenster ist nicht offen" : "Das Fenster ist noch offen");
+  }
+
+  private static List<Widget> allWidgets() {
+    List<Widget> found = new ArrayList<>();
+    if (Compat.currentScreen() instanceof ActivityScreen screen) {
+      collect(screen.activity().root(), found);
+    }
+    return found;
+  }
+
+  private static void collect(Widget widget, List<Widget> found) {
+    found.add(widget);
+    widget.getChildren().forEach(child -> collect(child, found));
+  }
+
+  private void click(String text) {
+    this.clickFirst(text, widget -> widget.plainText().contains(text));
+  }
+
+  private void clickId(String id) {
+    this.clickFirst(id, widget -> widget.hasId(id));
+  }
+
+  private void clickFirst(String name, java.util.function.Predicate<Widget> wanted) {
+    float[] position = this.game.computeOnClient(client -> {
+      for (Widget widget : allWidgets()) {
+        if (wanted.test(widget)) {
+          float x = (widget.left() + widget.right()) / 2.0F;
+          float y = (widget.top() + widget.bottom()) / 2.0F;
+          // Nur was man wirklich anklicken kann, keine Überschrift mit demselben Text
+          if (Compat.currentScreen() instanceof ActivityScreen screen
+              && screen.activity().root().pressableAt(x, y) == widget) {
+            return new float[] {x, y};
+          }
+        }
+      }
+      return null;
+    });
+    this.check(position != null, "Nicht gefunden: " + name);
+    this.moveMouse(position[0], position[1]);
+    this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
+    this.game.waitTicks(3);
+  }
+
+  private void moveMouse(float x, float y) {
+    this.game.getInput().setCursorPos(x * GUI_SCALE, y * GUI_SCALE);
+  }
+}

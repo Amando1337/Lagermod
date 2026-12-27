@@ -139,6 +139,10 @@ public abstract class Widget {
     return this.x;
   }
 
+  public float right() {
+    return this.x + this.width;
+  }
+
   public float top() {
     return this.y;
   }

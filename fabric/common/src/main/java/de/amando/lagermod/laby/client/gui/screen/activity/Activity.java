@@ -72,6 +72,11 @@ public abstract class Activity implements LabyScreen {
     return this.document;
   }
 
+  /** Alle Bausteine des Fensters. */
+  public Widget root() {
+    return this.document;
+  }
+
   public void onOpenScreen() {
   }
 

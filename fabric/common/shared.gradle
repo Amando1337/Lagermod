@@ -11,28 +11,53 @@ sourceSets {
 	main {
 		java.srcDir("${common}/main/java")
 		resources.srcDir("${common}/main/resources")
-		// Code without LabyMod or Minecraft parts, shared with the LabyMod addon in ../core
+		// The addon itself, see copyShared
 		java.srcDir(sharedDir)
 	}
 }
 
-// Storage data and schematic reading come straight from the LabyMod addon, so a fix there also
-// reaches the Fabric version. LagerRepository uses LabyMod's logger and has its own copy here.
+// All of LagerMod comes straight from the LabyMod addon in ../core, so a change there also reaches
+// the Fabric version. Only LabyMod's API is replaced: the package de.amando.lagermod.laby holds the
+// same classes, written for Fabric. The storage gets its own folder.
+def replacements = [
+	'LagerAddon.java': [
+		['Paths.get("labymod-neo", "configs", "kistenlagermod")', 'Paths.get("config", "lagermod")'],
+		// There is no older Fabric version whose storage could be taken over
+		['Paths.get("config", "labymod", "kistenlager.json")', 'Paths.get("config", "lagermod", "alt.json")']
+	],
+	'ItemNames.java': [
+		['"/assets/kistenlagermod/item_aliases.txt"', '"/assets/lagermod/item_aliases.txt"']
+	]
+]
 def copyShared = tasks.register('copyShared', Sync) {
-	from("${addon}/java") {
-		include 'de/amando/lagermod/core/data/**'
-		include 'de/amando/lagermod/core/schematic/**'
-		exclude '**/LagerRepository.java'
-	}
+	from("${addon}/java")
 	into sharedDir
+	filteringCharset = 'UTF-8'
+	inputs.property 'replacements', replacements.toString()
+	filter { it.replace('net.labymod.api', 'de.amando.lagermod.laby') }
+	doLast {
+		replacements.each { name, pairs ->
+			def file = fileTree(sharedDir).filter { it.name == name }.singleFile
+			def text = file.getText('UTF-8')
+			pairs.each { pair ->
+				if (!text.contains(pair[0])) {
+					throw new GradleException("${name} no longer contains ${pair[0]}")
+				}
+				text = text.replace(pair[0], pair[1])
+			}
+			file.setText(text, 'UTF-8')
+		}
+	}
 }
 tasks.named('compileJava') { dependsOn copyShared }
 
 processResources {
-	// Texts, item short names and the icon also come from the addon.
+	// Texts, item short names, the icon and the style sheet also come from the addon.
 	from("${addon}/resources/assets/kistenlagermod") {
-		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png'
-		eachFile { it.path = it.path.replace('i18n/', 'lang/').replace('textures/', '') }
+		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png',
+			'themes/vanilla/lss/lager.lss'
+		eachFile { it.path = it.path.replace('i18n/', 'lang/').replace('textures/', '')
+			.replace('themes/vanilla/lss/', '') }
 		includeEmptyDirs = false
 		into 'assets/lagermod'
 	}

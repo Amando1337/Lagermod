@@ -301,7 +301,7 @@ public class LagerScreen extends SimpleActivity {
       search.setText(this.searchQuery);
       search.updateListener(query -> {
         this.searchQuery = query == null ? "" : query;
-        this.refreshList();
+        this.scheduleSearch();
       });
       actions.addEntry(search);
 
@@ -1096,6 +1096,11 @@ public class LagerScreen extends SimpleActivity {
       return;
     }
 
+    int hidden = 0;
+    if (cards.size() > MAX_CARDS) {
+      hidden = cards.size() - MAX_CARDS;
+      cards = new ArrayList<>(cards.subList(0, MAX_CARDS));
+    }
     for (int index = 0; index < cards.size(); index += 2) {
       HorizontalListWidget gridRow = new HorizontalListWidget();
       gridRow.addId("lager-grid-row");
@@ -1109,7 +1114,33 @@ public class LagerScreen extends SimpleActivity {
       }
       this.list.addChildInitialized(gridRow);
     }
+    if (hidden > 0) {
+      ComponentWidget more = ComponentWidget.component(Component.translatable(
+          "lagermod.list.more", Component.text(hidden)));
+      more.addId("lager-hint-info");
+      this.list.addChildInitialized(more);
+    }
   }
+
+  /** Erst suchen, wenn kurz nicht getippt wird: sonst baut jede Taste die ganze Liste neu. */
+  private static final java.util.concurrent.ScheduledExecutorService SEARCH_TIMER =
+      java.util.concurrent.Executors.newSingleThreadScheduledExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "LagerMod-Suche");
+        thread.setDaemon(true);
+        return thread;
+      });
+  private java.util.concurrent.ScheduledFuture<?> pendingSearch;
+
+  private void scheduleSearch() {
+    if (this.pendingSearch != null) {
+      this.pendingSearch.cancel(false);
+    }
+    this.pendingSearch = SEARCH_TIMER.schedule(() -> this.addon.labyAPI().minecraft()
+        .executeOnRenderThread(this::refreshList), 250L, java.util.concurrent.TimeUnit.MILLISECONDS);
+  }
+
+  /** Höchstens so viele Karten auf einmal: Hunderte Karten machen das Fenster sehr langsam. */
+  private static final int MAX_CARDS = 120;
 
   private void refreshList() {
     if (this.list == null) {
@@ -1490,7 +1521,15 @@ public class LagerScreen extends SimpleActivity {
       emptyPanel.addChild(empty);
       rows.addChild(emptyPanel);
     }
+    int stockShown = 0;
     for (ItemSummary summary : summaries) {
+      if (stockShown++ >= MAX_CARDS / 2) {
+        ComponentWidget more = ComponentWidget.component(Component.translatable(
+            "lagermod.list.more", Component.text(summaries.size() - MAX_CARDS / 2)));
+        more.addId("lager-hint-info");
+        rows.addChild(more);
+        break;
+      }
       DivWidget head = new DivWidget();
       head.addId("lager-place-selected");
       ItemStackWidget icon = new ItemStackWidget(iconFor(summary));

@@ -387,5 +387,6 @@
   "lagermod.editor.cbTag": "CB bei Kisten und Items zeigen",
   "lagermod.editor.cbOwnColor": "Farbe für deinen CB:",
   "lagermod.editor.cbOtherColor": "Farbe für andere CBs:",
-  "lagermod.cb.filter": "CB: %s"
+  "lagermod.cb.filter": "CB: %s",
+  "lagermod.list.more": "… und %s weitere. Tipp oben in die Suche, um sie zu finden."
 }

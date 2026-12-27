@@ -387,5 +387,6 @@
   "lagermod.editor.cbTag": "Show CB on chests and items",
   "lagermod.editor.cbOwnColor": "Colour for your CB:",
   "lagermod.editor.cbOtherColor": "Colour for other CBs:",
-  "lagermod.cb.filter": "CB: %s"
+  "lagermod.cb.filter": "CB: %s",
+  "lagermod.list.more": "… and %s more. Type in the search above to find them."
 }

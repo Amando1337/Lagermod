@@ -33,6 +33,7 @@ public final class ItemNames {
   private static final Map<String, String> LOOKUP = new HashMap<>();
   private static final Map<String, Integer> LOOKUP_PRIORITY = new HashMap<>();
   private static final Map<String, ItemStack> CACHE = new HashMap<>();
+  private static long lastTranslationTry;
 
   private static volatile boolean pathIndexReady;
   private static volatile boolean translationIndexReady;
@@ -68,9 +69,12 @@ public final class ItemNames {
       }
     }
     // Übersetzungen erst wenn Language geladen ist – ggf. mehrfach versuchen
-    if (!translationIndexReady) {
+    // Nicht bei jedem Aufruf neu versuchen: das liest alle Items und macht große Listen langsam
+    long now = System.currentTimeMillis();
+    if (!translationIndexReady && now - lastTranslationTry > 5000L) {
       synchronized (ItemNames.class) {
         if (!translationIndexReady) {
+          lastTranslationTry = now;
           int added = indexLocalizedNames();
           if (added >= 50) {
             translationIndexReady = true;

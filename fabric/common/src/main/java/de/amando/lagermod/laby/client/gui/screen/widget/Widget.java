@@ -89,6 +89,11 @@ public abstract class Widget {
 
   // ----- Lage -----
 
+  /** Aussehen, bevor {@code lager.lss} dazukommt. */
+  public Style baseStyle() {
+    return new Style();
+  }
+
   protected Style style() {
     return this.style;
   }

@@ -66,7 +66,7 @@ public final class StyleSheet {
       }
     }
     matching.sort(Comparator.comparingInt(Rule::weight).thenComparingInt(Rule::order));
-    Style style = new Style();
+    Style style = widget.baseStyle();
     for (Rule rule : matching) {
       rule.values().forEach(style::set);
     }

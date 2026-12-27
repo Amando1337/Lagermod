@@ -4,14 +4,20 @@ import de.amando.lagermod.fabric.ActivityScreen;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
 import de.amando.lagermod.version.Compat;
 import de.amando.lagermod.version.Keys;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 
 /**
  * Startet ein echtes Minecraft, scannt eine Kiste und macht von jedem Fenster ein Bild. Die Bilder
@@ -21,6 +27,8 @@ public final class LagerGameTest implements FabricClientGameTest {
 
   private static final int GUI_SCALE = 2;
   private static final Path STORAGE = Path.of("config", "lagermod", "lager.json");
+
+  private static final Path SCHEMATICS = Path.of("schematics");
 
   private ClientGameTestContext game;
 
@@ -37,6 +45,7 @@ public final class LagerGameTest implements FabricClientGameTest {
 
       this.firstStartHelp();
       this.scanChests(world);
+      this.addSchematic();
       this.everyTab();
       this.search();
       this.guide(world);
@@ -113,6 +122,12 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.press(Keys.ESCAPE);
     this.expectWindow(false);
 
+    // Nochmal öffnen: jetzt kennt LagerMod die Kiste, und der Tooltip zeigt den Bestand
+    this.openChest();
+    this.moveMouse(320.0F - 88.0F + 16.0F, 180.0F - 83.0F + 26.0F);
+    this.picture("06-tooltip");
+    this.press(Keys.ESCAPE);
+
     // Zweite Kiste mit F8
     this.stand(world, -2.0, 0.5, 90, 40);
     this.openChest();
@@ -130,6 +145,32 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.game.getInput().pressKey(options -> options.keyUse);
     this.game.waitFor(client -> Compat.currentScreen() instanceof AbstractContainerScreen<?>);
     this.game.waitTicks(5);
+  }
+
+  /** Eine kleine Schematic mit Bild, damit auch das Laden von Bildern geprüft wird. */
+  private void addSchematic() {
+    CompoundTag palette = new CompoundTag();
+    palette.putInt("minecraft:oak_planks", 0);
+    CompoundTag root = new CompoundTag();
+    root.putShort("Width", (short) 2);
+    root.putShort("Height", (short) 2);
+    root.putShort("Length", (short) 2);
+    root.put("Palette", palette);
+    root.putByteArray("BlockData", new byte[8]);
+    BufferedImage image = new BufferedImage(192, 108, BufferedImage.TYPE_INT_RGB);
+    for (int x = 0; x < 192; x++) {
+      for (int y = 0; y < 108; y++) {
+        // Rot nach rechts, Blau nach unten: vertauschte Farben oder Seiten fallen sofort auf
+        image.setRGB(x, y, x * 255 / 191 << 16 | y * 255 / 107);
+      }
+    }
+    try {
+      Files.createDirectories(SCHEMATICS);
+      NbtIo.writeCompressed(root, SCHEMATICS.resolve("haus.schem"));
+      ImageIO.write(image, "png", SCHEMATICS.resolve("haus.png").toFile());
+    } catch (IOException exception) {
+      throw new UncheckedIOException(exception);
+    }
   }
 
   private void everyTab() {
@@ -161,6 +202,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.picture("20-suche");
     this.clickId("lager-card");
     this.picture("21-item-gewaehlt");
+    this.click("Ins HUD");
   }
 
   private void guide(TestSingleplayerContext world) {

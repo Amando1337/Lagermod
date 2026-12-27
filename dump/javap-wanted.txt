@@ -1,69 +1,79 @@
-=== net.labymod.api.client.scoreboard.Scoreboard
-Compiled from "Scoreboard.java"
-public interface net.labymod.api.client.scoreboard.Scoreboard {
-  public abstract java.util.Collection<net.labymod.api.client.scoreboard.ScoreboardTeam> getTeams();
-  public abstract net.labymod.api.client.scoreboard.ScoreboardTeam teamByEntry(java.lang.String);
-  public default net.labymod.api.client.scoreboard.ScoreboardObjective objective(net.labymod.api.client.scoreboard.DisplaySlot);
-  public abstract net.labymod.api.client.scoreboard.ScoreboardObjective getObjective(net.labymod.api.client.scoreboard.DisplaySlot);
-  public abstract net.labymod.api.client.scoreboard.ScoreboardObjective getObjective(java.lang.String);
-  public abstract java.util.Collection<net.labymod.api.client.scoreboard.ScoreboardScore> getScores(net.labymod.api.client.scoreboard.ScoreboardObjective);
-  public abstract java.util.Collection<java.lang.String> getEntries(net.labymod.api.client.scoreboard.ScoreboardObjective);
+=== net.labymod.api.client.options.MinecraftOptions
+Compiled from "MinecraftOptions.java"
+public interface net.labymod.api.client.options.MinecraftOptions {
+  public static final int INVALID_SIMULATION_DISTANCE;
+  public abstract int getFrameLimit();
+  public abstract int getChatBackgroundColor();
+  public abstract void setModelParts(int);
+  public abstract int getModelParts();
+  public abstract int getBackgroundColorWithOpacity(int);
+  public abstract net.labymod.api.client.options.ChatVisibility chatVisibility();
+  public abstract net.labymod.api.client.options.MainHand mainHand();
+  public abstract void setMainHand(net.labymod.api.client.options.MainHand);
+  public abstract void sendOptionsToServer();
+  public abstract float getChatWidth();
+  public default float getChatHeight(boolean);
+  public abstract float getChatHeightOpen();
+  public abstract float getChatHeightClosed();
+  public abstract double getChatScale();
+  public abstract double getChatTextOpacity();
+  public abstract double getTextBackgroundOpacity();
+  public abstract double getChatLineSpacing();
+  public abstract boolean isChatColorsEnabled();
+  public abstract boolean isChatLinksEnabled();
+  public abstract boolean isChatLinkConfirmationEnabled();
+  public abstract boolean isSmoothCamera();
+  public abstract void setSmoothCamera(boolean);
+  public default boolean isDiscreteMouseScroll();
+  public default void setDiscreteMouseScroll(boolean);
+  public abstract java.lang.String getCurrentLanguage();
+  public default java.util.Locale getCurrentLocale();
+  public abstract java.lang.String getLastKnownServer();
+  public abstract void setLastKnownServer(java.lang.String);
+  public abstract net.labymod.api.client.options.Perspective perspective();
+  public abstract boolean isEyeProtectionActive();
+  public abstract void setEyeProtectionActive(boolean);
+  public abstract net.labymod.api.client.options.MinecraftInputMapping getInputMapping(java.lang.String);
+  public abstract java.util.List<net.labymod.api.client.options.MinecraftInputMapping> getInputMappings();
+  public default net.labymod.api.client.options.MinecraftInputMapping getRequiredModifier(net.labymod.api.client.options.MinecraftInputMapping);
+  public abstract net.labymod.api.client.options.MinecraftInputMapping attackInput();
+  public abstract net.labymod.api.client.options.MinecraftInputMapping useItemInput();
+  public abstract net.labymod.api.client.options.MinecraftInputMapping sprintInput();
+  public abstract net.labymod.api.client.options.MinecraftInputMapping sneakInput();
+  public abstract boolean isFullscreen();
+  public abstract void setFullscreen(boolean);
+  public abstract void setPerspective(net.labymod.api.client.options.Perspective);
+  public abstract boolean isBobbing();
+  public abstract void setBobbing(boolean);
+  public abstract double getFov();
+  public abstract void setFov(double);
+  public abstract double getBrightness();
+  public abstract void setBrightness(double);
+  public abstract boolean stepGuiScale(boolean);
+  public abstract double getFovEffectScale();
+  public abstract boolean isHideGUI();
+  public abstract void setHideGUI(boolean);
+  public abstract boolean isDebugEnabled();
+  public abstract void save();
+  public abstract net.labymod.api.client.options.AttackIndicatorPosition attackIndicatorPosition();
+  public abstract boolean isBackgroundForChatOnly();
+  public default boolean isHideSplashTexts();
+  public abstract int getRenderDistance();
+  public abstract int getActualRenderDistance();
+  public default int getSimulationDistance();
+  public abstract boolean isVSyncEnabled();
+  public default float getSoundVolume(net.labymod.api.client.sound.SoundCategory);
+  public default float getEffectiveSoundVolume(net.labymod.api.client.sound.SoundCategory);
+  public default void setSoundVolume(net.labymod.api.client.sound.SoundCategory, float);
+  public default java.lang.String getSoundDevice();
+  public default void setSoundDevice(java.lang.String);
 }
-=== net.labymod.api.client.scoreboard.ScoreboardObjective
-Compiled from "ScoreboardObjective.java"
-public interface net.labymod.api.client.scoreboard.ScoreboardObjective {
-  public abstract java.lang.String getName();
-  public abstract net.labymod.api.client.component.Component getTitle();
-  public abstract net.labymod.api.client.scoreboard.ObjectiveRenderType getRenderType();
-  public abstract net.labymod.api.client.scoreboard.ScoreboardScore getOrCreateScore(java.lang.String);
-  public abstract net.labymod.api.client.scoreboard.ScoreboardScore getScore(java.lang.String);
-  public default net.labymod.api.client.component.format.numbers.NumberFormat getNumberFormat();
-  public default net.labymod.api.client.component.format.numbers.NumberFormat getNumberFormatOrDefault(net.labymod.api.client.component.format.numbers.NumberFormat);
-}
-=== net.labymod.api.client.scoreboard.ScoreboardScore
-Compiled from "ScoreboardScore.java"
-public interface net.labymod.api.client.scoreboard.ScoreboardScore {
-  public default boolean isHidden();
-  public abstract java.lang.String getName();
-  public abstract int getValue();
-  public default net.labymod.api.client.component.Component getOwnerName();
-  public default net.labymod.api.client.component.Component formatValue(net.labymod.api.client.component.format.numbers.NumberFormat);
-  public static net.labymod.api.client.component.Component formatValue(net.labymod.api.client.scoreboard.ScoreboardScore, net.labymod.api.client.component.format.numbers.NumberFormat);
-}
-=== net.labymod.api.client.scoreboard.ScoreboardTeam
-Compiled from "ScoreboardTeam.java"
-public interface net.labymod.api.client.scoreboard.ScoreboardTeam {
-  public abstract java.lang.String getTeamName();
-  public abstract java.util.Collection<java.lang.String> getEntries();
-  public abstract boolean hasEntry(java.lang.String);
-  public abstract net.labymod.api.client.component.Component getPrefix();
-  public abstract net.labymod.api.client.component.Component getSuffix();
-  public abstract net.labymod.api.client.component.Component formatDisplayName(net.labymod.api.client.component.Component);
-  public abstract net.labymod.api.client.component.format.TextColor getColor();
-  public abstract net.labymod.api.client.scoreboard.NameTagVisibility getNameTagVisibility();
-}
-=== net.labymod.api.client.scoreboard.TabList
-Compiled from "TabList.java"
-public interface net.labymod.api.client.scoreboard.TabList {
-  public default net.labymod.api.client.component.Component header();
-  public default net.labymod.api.client.component.Component footer();
-  public default boolean isVisible();
-  public abstract net.labymod.api.client.scoreboard.TabListHolder holder();
-}
-=== net.labymod.api.client.scoreboard.TabListHolder
-Compiled from "TabListHolder.java"
-public interface net.labymod.api.client.scoreboard.TabListHolder {
-  public abstract net.labymod.api.client.component.Component getHeader();
-  public abstract net.labymod.api.client.component.Component getFooter();
-  public abstract boolean isVisible();
-}
-=== net.labymod.api.client.scoreboard.DisplaySlot
-Compiled from "DisplaySlot.java"
-public final class net.labymod.api.client.scoreboard.DisplaySlot extends java.lang.Enum<net.labymod.api.client.scoreboard.DisplaySlot> {
-  public static final net.labymod.api.client.scoreboard.DisplaySlot PLAYER_LIST;
-  public static final net.labymod.api.client.scoreboard.DisplaySlot SIDEBAR;
-  public static final net.labymod.api.client.scoreboard.DisplaySlot BELOW_NAME;
-  public static final net.labymod.api.client.scoreboard.DisplaySlot OTHER;
-  public static net.labymod.api.client.scoreboard.DisplaySlot[] values();
-  public static net.labymod.api.client.scoreboard.DisplaySlot valueOf(java.lang.String);
+=== net.labymod.api.client.world.MinecraftCamera
+Compiled from "MinecraftCamera.java"
+public interface net.labymod.api.client.world.MinecraftCamera {
+  public abstract net.labymod.api.util.math.vector.DoubleVector3 position();
+  public default net.labymod.api.util.math.vector.DoubleVector3 renderPosition();
+  public abstract org.joml.Quaternionf cameraRotation();
+  public default float getYaw();
+  public default float getPitch();
 }

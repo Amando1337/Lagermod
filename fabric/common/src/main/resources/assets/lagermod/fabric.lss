@@ -1,0 +1,6 @@
+/* Zusätze nur für Fabric, gelten nach lager.lss */
+
+/* Die Schild-Zeilen sind anklickbar, sollen aber wie Text auf dem Holz aussehen */
+.lager-sign-line {
+    background-color: rgba(0, 0, 0, 0);
+}

@@ -14,7 +14,9 @@ import java.util.Map;
 /** Liest {@code lager.lss}, dieselbe Stil-Datei wie im LabyMod-Addon. */
 public final class StyleSheet {
 
-  private static final String FILE = "/assets/lagermod/lager.lss";
+  /** Die Datei des Addons, danach kleine Zusätze nur für Fabric. */
+  private static final List<String> FILES =
+      List.of("/assets/lagermod/lager.lss", "/assets/lagermod/fabric.lss");
   private static final String HOVER = ":hover";
   private static StyleSheet instance;
 
@@ -44,16 +46,22 @@ public final class StyleSheet {
 
   public static StyleSheet get() {
     if (instance == null) {
-      try (InputStream stream = StyleSheet.class.getResourceAsStream(FILE)) {
-        if (stream == null) {
-          throw new IOException(FILE + " fehlt");
-        }
-        instance = new StyleSheet(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
-      } catch (IOException exception) {
-        throw new UncheckedIOException(exception);
-      }
+      StringBuilder text = new StringBuilder();
+      FILES.forEach(file -> text.append(read(file)).append('\n'));
+      instance = new StyleSheet(text.toString());
     }
     return instance;
+  }
+
+  private static String read(String file) {
+    try (InputStream stream = StyleSheet.class.getResourceAsStream(file)) {
+      if (stream == null) {
+        throw new IOException(file + " fehlt");
+      }
+      return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+    } catch (IOException exception) {
+      throw new UncheckedIOException(exception);
+    }
   }
 
   public Style resolve(Widget widget, boolean hover) {

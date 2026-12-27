@@ -55,9 +55,14 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      # Without a graphics card: Mesa draws in software (26.4 needs Vulkan or OpenGL over EGL)
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1 libegl-mesa0 libgl1-mesa-dri
+      # Loom starts its own virtual screen
       - name: play
-        timeout-minutes: 15
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :mc-${{ matrix.minecraft }}:runClientGameTest
+        timeout-minutes: 8
+        env:
+          SDL_VIDEO_FORCE_EGL: '1'
+        run: ./gradlew :mc-${{ matrix.minecraft }}:runClientGameTest
       - name: pictures
         if: always()
         run: |

@@ -144,7 +144,7 @@ public final class LagerGameTest implements FabricClientGameTest {
       }
       return names;
     });
-    this.check(tabs.size() == 8, "Reiter: " + tabs);
+    this.check(tabs.size() == 9, "Reiter: " + tabs);
     int number = 10;
     for (String tab : tabs) {
       this.click(tab);

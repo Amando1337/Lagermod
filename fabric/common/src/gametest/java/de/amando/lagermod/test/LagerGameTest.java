@@ -30,6 +30,8 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.prepareWindow();
     try (TestSingleplayerContext world = context.worldBuilder().create()) {
       this.buildChests(world);
+      // Erst jetzt groß stellen: mit kleinem Fenster lädt die Welt ohne Grafikkarte viel schneller
+      context.getInput().resizeWindow(1280, 720);
       context.waitTicks(60);
       this.picture("01-hud");
 
@@ -48,10 +50,12 @@ public final class LagerGameTest implements FabricClientGameTest {
   private void prepareWindow() {
     this.game.runOnClient(client -> {
       client.options.guiScale().set(GUI_SCALE);
+      client.options.renderDistance().set(3);
+      client.options.simulationDistance().set(5);
       client.options.languageCode = "de_de";
       client.getLanguageManager().setSelected("de_de");
     });
-    this.game.getInput().resizeWindow(1280, 720);
+    this.game.getInput().resizeWindow(320, 240);
     var reload = this.game.computeOnClient(client -> client.reloadResourcePacks());
     this.game.waitFor(client -> reload.isDone(), 2400);
     this.game.waitTicks(40);

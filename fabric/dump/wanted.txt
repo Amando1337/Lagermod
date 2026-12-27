@@ -1,38 +1,26 @@
 # One class per line, or "list some.package." (see apiDump in common/shared.gradle)
-net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract
-net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterForeground
-net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterRender
-net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterInit
-net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseClick
-net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents$AllowKeyPress
-net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-net.fabricmc.fabric.api.client.command.v2.ClientCommands
-net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
-net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents
-net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents$BeforeBlockOutline
-net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext
-net.fabricmc.fabric.api.client.rendering.v1.world.AbstractWorldRenderContext
-net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
-net.fabricmc.fabric.api.client.gametest.v1.TestInput
-net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
-net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
-net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
-net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext
-net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection
-net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder
-net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.renderer.LevelRenderer
-net.minecraft.client.renderer.ShapeRenderer
-net.minecraft.client.renderer.rendertype.RenderTypes
-net.minecraft.world.phys.shapes.VoxelShape
-list net.fabricmc.fabric.api.client.rendering.v1.level
-list net.minecraft.client.renderer.texture
-list net.minecraft.client.renderer.state.level
-list org.lwjgl.sdl.SDLDialog
-list org.lwjgl.sdl.SDL_Dialog
-list org.lwjgl.util
-list com.mojang.blaze3d.platform
+net.minecraft.client.renderer.texture.TextureManager
+net.minecraft.client.renderer.texture.TextureProvider
+net.minecraft.client.renderer.texture.TextureProvider$IntermediaryResources
+net.minecraft.client.renderer.texture.TextureProvider2d
+net.minecraft.client.renderer.texture.Base64TextureProvider2d
+net.minecraft.client.renderer.texture.VanillaTextureProvider2d
+net.minecraft.client.renderer.texture.ExternalTextureProvider
+net.minecraft.client.renderer.texture.TextureContents
+net.minecraft.client.renderer.texture.TextureResources
+net.minecraft.client.renderer.texture.TextureHandle
+net.minecraft.client.gui.GuiPipeline
+net.minecraft.client.gui.GuiPipelines
+net.minecraft.client.DeltaTracker
+list net.minecraft.client.gui.Gui
+list net.minecraft.client.gui.pipeline
+list net.minecraft.client.renderer.Gui
+list com.mojang.blaze3d.pipeline
 org.lwjgl.sdl.SDLDialog
 org.lwjgl.sdl.SDL_DialogFileCallbackI
 org.lwjgl.sdl.SDL_DialogFileFilter
+com.mojang.blaze3d.platform.InputConstants
+net.minecraft.client.KeyMapping$Category
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.world.entity.Entity
+net.minecraft.client.multiplayer.ClientLevel

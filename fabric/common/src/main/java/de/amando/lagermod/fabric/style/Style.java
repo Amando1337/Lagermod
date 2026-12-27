@@ -38,7 +38,7 @@ public final class Style implements Cloneable {
   public int placeholderColor = 0xFF8A8A9A;
   public int cursorColor = 0xFFFFFFFF;
   public float fontSize = 1.0F;
-  public boolean shadow = true;
+  public boolean shadow;
   public Align textAlignX = Align.START;
   public Align textAlignY = Align.START;
 

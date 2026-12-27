@@ -33,6 +33,11 @@ public final class TextLine {
     float inner = width - style.paddingLeft - style.paddingRight;
     FormattedCharSequence shown = text.toMinecraft().getVisualOrderText();
     float textWidth = font().width(shown) * size;
+    if (textWidth > inner && style.textAlignX == Style.Align.CENTER) {
+      // Schmaler Knopf: lieber den Innenabstand hergeben als den Text kürzen
+      left = x + 1.0F;
+      inner = width - 2.0F;
+    }
     if (textWidth > inner + 0.5F) {
       shown = shorten(text.toMinecraft(), (int) (inner / size));
       textWidth = font().width(shown) * size;

@@ -57,11 +57,30 @@ public final class HorizontalListWidget extends Widget {
         widths[i] = Math.max(0.0F, rest / filling);
       }
     }
-    if (rest < 0.0F && this.style().layout == Style.Layout.SPREAD) {
-      // Zu wenig Platz: der Text links wird gekürzt, die Knöpfe rechts bleiben ganz
-      widths[0] = Math.max(0.0F, widths[0] + rest);
+    if (rest < 0.0F && widths.length > 0) {
+      this.shrink(widths, -rest);
     }
     return widths;
+  }
+
+  /** Zu wenig Platz: alles bleibt im Fenster und wird schmaler, statt rechts herauszuragen. */
+  private void shrink(float[] widths, float missing) {
+    if (this.style().layout == Style.Layout.SPREAD) {
+      // Zuerst der Text links, dann die Knöpfe rechts
+      for (int i = 0; i < widths.length && missing > 0.0F; i++) {
+        float less = Math.min(widths[i], missing);
+        widths[i] -= less;
+        missing -= less;
+      }
+      return;
+    }
+    float sum = 0.0F;
+    for (float width : widths) {
+      sum += width;
+    }
+    for (int i = 0; i < widths.length; i++) {
+      widths[i] = Math.max(0.0F, widths[i] - missing * widths[i] / sum);
+    }
   }
 
   @Override

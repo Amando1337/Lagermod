@@ -159,7 +159,7 @@ public final class LagerRuntime {
   }
 
   private static ScreenContext context(Draw draw, double mouseX, double mouseY) {
-    return new ScreenContext(new ScreenCanvas(draw), new Stack(),
+    return new ScreenContext(new ScreenCanvas(draw), new Stack(draw.pose()),
         new MutableMouse(mouseX, mouseY));
   }
 

@@ -5,8 +5,9 @@ import de.amando.lagermod.laby.client.component.Component;
 import de.amando.lagermod.laby.client.gui.screen.state.ScreenCanvas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 
 /** Zeichnet Text in einen Kasten und kürzt ihn mit "…", wenn er nicht passt. */
 public final class TextLine {
@@ -30,10 +31,10 @@ public final class TextLine {
     float size = style.fontSize;
     float left = x + style.paddingLeft;
     float inner = width - style.paddingLeft - style.paddingRight;
-    net.minecraft.network.chat.Component shown = text.toMinecraft();
+    FormattedCharSequence shown = text.toMinecraft().getVisualOrderText();
     float textWidth = font().width(shown) * size;
     if (textWidth > inner + 0.5F) {
-      shown = shorten(shown, (int) (inner / size));
+      shown = shorten(text.toMinecraft(), (int) (inner / size));
       textWidth = font().width(shown) * size;
     }
     float textX = switch (style.textAlignX) {
@@ -46,18 +47,10 @@ public final class TextLine {
     canvas.text(shown, textX, textY, size, style.textColor, style.shadow);
   }
 
-  private static net.minecraft.network.chat.Component shorten(
-      net.minecraft.network.chat.Component text, int width) {
+  private static FormattedCharSequence shorten(FormattedText text, int width) {
     int room = width - font().width(DOTS);
-    MutableComponent result = net.minecraft.network.chat.Component.empty();
-    if (room <= 0) {
-      return result;
-    }
-    FormattedText cut = font().substrByWidth(text, room);
-    cut.visit((style, part) -> {
-      result.append(net.minecraft.network.chat.Component.literal(part).withStyle(style));
-      return java.util.Optional.empty();
-    }, net.minecraft.network.chat.Style.EMPTY);
-    return result.append(DOTS);
+    return room <= 0 ? FormattedCharSequence.EMPTY
+        : Language.getInstance().getVisualOrder(FormattedText.composite(
+            font().substrByWidth(text, room), FormattedText.of(DOTS)));
   }
 }

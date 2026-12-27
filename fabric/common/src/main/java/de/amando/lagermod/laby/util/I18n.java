@@ -15,6 +15,6 @@ public final class I18n {
   }
 
   public static boolean has(String key) {
-    return net.minecraft.client.resources.language.I18n.exists(key);
+    return net.minecraft.locale.Language.getInstance().has(key);
   }
 }

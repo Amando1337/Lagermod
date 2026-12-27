@@ -7,6 +7,7 @@ import de.amando.lagermod.laby.client.gui.icon.Icon;
 import de.amando.lagermod.laby.client.world.item.ItemStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2fStack;
 
 /**
@@ -53,12 +54,17 @@ public final class ScreenCanvas {
 
   public void text(net.minecraft.network.chat.Component text, float x, float y, float size,
       int color, boolean shadow) {
+    this.text(text.getVisualOrderText(), x, y, size, color, shadow);
+  }
+
+  public void text(FormattedCharSequence text, float x, float y, float size, int color,
+      boolean shadow) {
     Matrix3x2fStack pose = this.draw.pose();
     pose.pushMatrix();
     // Auf ganze Bildschirm-Pixel setzen, sonst wird die Schrift unscharf
     pose.translate(this.snap(x), this.snap(y));
     pose.scale(size, size);
-    this.draw.text(text.getVisualOrderText(), 0, 0, color, shadow);
+    this.draw.text(text, 0, 0, color, shadow);
     pose.popMatrix();
   }
 

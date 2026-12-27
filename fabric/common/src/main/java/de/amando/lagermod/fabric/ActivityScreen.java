@@ -57,7 +57,7 @@ public abstract class ActivityScreen extends Screen {
 
   protected void renderActivity(Draw draw, double mouseX, double mouseY) {
     try {
-      this.activity.render(new ScreenContext(new ScreenCanvas(draw), new Stack(),
+      this.activity.render(new ScreenContext(new ScreenCanvas(draw), new Stack(draw.pose()),
           new MutableMouse(mouseX, mouseY)));
     } catch (RuntimeException exception) {
       if (!this.drawFailed) {

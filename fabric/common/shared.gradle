@@ -1,0 +1,103 @@
+// Shared setup of every Minecraft version project. Applied after the Loom plugin.
+def common = rootProject.file('common/src')
+def addon = rootProject.file('../core/src/main')
+def sharedDir = layout.buildDirectory.dir('generated/shared')
+
+version = "${rootProject.property('mod_version')}+${project.property('minecraft_version')}"
+group = 'de.amando'
+base.archivesName = 'lagermod'
+
+sourceSets {
+	main {
+		java.srcDir("${common}/main/java")
+		resources.srcDir("${common}/main/resources")
+		// Code without LabyMod or Minecraft parts, shared with the LabyMod addon in ../core
+		java.srcDir(sharedDir)
+	}
+}
+
+// Storage data and schematic reading come straight from the LabyMod addon, so a fix there also
+// reaches the Fabric version. LagerRepository uses LabyMod's logger and has its own copy here.
+def copyShared = tasks.register('copyShared', Sync) {
+	from("${addon}/java") {
+		include 'de/amando/lagermod/core/data/**'
+		include 'de/amando/lagermod/core/schematic/**'
+		exclude '**/LagerRepository.java'
+	}
+	into sharedDir
+}
+tasks.named('compileJava') { dependsOn copyShared }
+
+processResources {
+	// Texts, item short names and the icon also come from the addon.
+	from("${addon}/resources/assets/kistenlagermod") {
+		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png'
+		eachFile { it.path = it.path.replace('i18n/', 'lang/').replace('textures/', '') }
+		includeEmptyDirs = false
+		into 'assets/lagermod'
+	}
+	def props = [
+		version   : project.version,
+		minecraft : project.property('minecraft_dep'),
+		java      : project.property('java_version')
+	]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = Integer.parseInt(project.property('java_version'))
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	def v = JavaVersion.toVersion(project.property('java_version'))
+	sourceCompatibility = v
+	targetCompatibility = v
+}
+
+jar {
+	from(rootProject.file('LICENSE')) {
+		rename { 'LICENSE_lagermod' }
+	}
+}
+
+// Writes the public API of the Minecraft and Fabric classes the mod uses to build/api-dump.txt,
+// so the code can be checked against each version (run in GitHub Actions).
+tasks.register('apiDump') {
+
+	doLast {
+		def out = layout.buildDirectory.file('api-dump.txt').get().asFile
+		out.parentFile.mkdirs()
+		def wanted = rootProject.file('dump/wanted.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') }
+		def jars = sourceSets.main.compileClasspath.files.findAll { it.name.endsWith('.jar') }
+		def text = new StringBuilder()
+		text << "=== jars\n"
+		jars.each { text << it.name << '\n' }
+		def javap = "${System.getProperty('java.home')}/bin/javap"
+		wanted.each { line ->
+			if (line.startsWith('list ')) {
+				def prefix = line.substring(5).replace('.', '/')
+				text << "=== list ${prefix}\n"
+				jars.each { jar ->
+					new java.util.zip.ZipFile(jar).withCloseable { zip ->
+						zip.entries().each { e ->
+							if (e.name.startsWith(prefix) && e.name.endsWith('.class') && !e.name.contains('$')) {
+								text << e.name << '\n'
+							}
+						}
+					}
+				}
+			} else {
+				def cp = jars.join(File.pathSeparator)
+				def proc = [javap, '-protected', '-cp', cp, line].execute()
+				def sout = new StringBuilder(), serr = new StringBuilder()
+				proc.waitForProcessOutput(sout, serr)
+				text << "=== ${line}\n" << sout << serr
+			}
+		}
+		out.text = text.toString()
+	}
+}

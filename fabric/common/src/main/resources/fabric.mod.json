@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lagermod",
+  "version": "${version}",
+  "name": "LagerMod",
+  "description": "Lagerverwaltung: Kisten eintragen, Items finden, Bestand im Blick. Inoffizielles Fan-Projekt.",
+  "authors": ["Amando"],
+  "license": "LicenseRef-All-Rights-Reserved",
+  "icon": "assets/lagermod/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.amando.lagermod.LagerMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  }
+}

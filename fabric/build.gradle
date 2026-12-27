@@ -1,0 +1,19 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+// Copies the finished jars of every Minecraft version to build/libs/ with fixed names:
+// lagermod-1.21.11.jar and lagermod-26.4.jar
+tasks.register('collectJars', Copy) {
+	group = 'build'
+	into layout.buildDirectory.dir('libs')
+	subprojects.each { sub ->
+		dependsOn sub.tasks.named('build')
+		def mc = sub.name.substring(3)
+		def jarTask = sub.tasks.findByName('remapJar') ?: sub.tasks.named('jar').get()
+		from(jarTask) {
+			rename { "lagermod-${mc}.jar" }
+		}
+	}
+}

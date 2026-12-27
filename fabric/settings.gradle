@@ -1,0 +1,18 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'lagermod'
+
+// One Fabric jar per Minecraft version. Both share the code in common/.
+include 'mc-1.21.11'
+include 'mc-26.4'
+project(':mc-1.21.11').projectDir = file('versions/1.21.11')
+project(':mc-26.4').projectDir = file('versions/26.4')

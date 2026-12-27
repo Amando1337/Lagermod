@@ -388,5 +388,12 @@
   "lagermod.editor.cbOwnColor": "Farbe für deinen CB:",
   "lagermod.editor.cbOtherColor": "Farbe für andere CBs:",
   "lagermod.cb.filter": "CB: %s",
-  "lagermod.list.more": "… und %s weitere. Tipp oben in die Suche, um sie zu finden."
+  "lagermod.list.more": "… und %s weitere. Tipp oben in die Suche, um sie zu finden.",
+  "lagermod.editor.markerGlow": "Zielkiste leuchten (auch hinter Wänden)",
+  "lagermod.editor.markerTopBox": "Großer Pfeil oben",
+  "lagermod.editor.markerColor": "Farbe vom Wegweiser:",
+  "lagermod.marker.top_arrived": "✔ Angekommen: %s",
+  "lagermod.marker.top_way": "noch %s Blöcke",
+  "lagermod.marker.top_up": "noch %s Blöcke · %s höher",
+  "lagermod.marker.top_down": "noch %s Blöcke · %s tiefer"
 }

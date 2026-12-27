@@ -45,6 +45,10 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Integer> hudMaxLines = new ConfigProperty<>(10);
   private final ConfigProperty<Boolean> markerActionBar = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> markerFrame = new ConfigProperty<>(true);
+  /** Wegweiser: Kiste leuchtet auf dem Bildschirm (auch hinter Wänden), Pfeil oben, Farbe. */
+  private final ConfigProperty<Boolean> markerGlow = new ConfigProperty<>(true);
+  private final ConfigProperty<Boolean> markerTopBox = new ConfigProperty<>(true);
+  private final ConfigProperty<Integer> markerColor = new ConfigProperty<>(0xA855F7);
   private final ConfigProperty<Boolean> hudShowLow = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudLowColors = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> hudShowStorageName = new ConfigProperty<>(false);
@@ -172,6 +176,18 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> markerFrame() {
     return this.markerFrame;
+  }
+
+  public ConfigProperty<Boolean> markerGlow() {
+    return this.markerGlow;
+  }
+
+  public ConfigProperty<Boolean> markerTopBox() {
+    return this.markerTopBox;
+  }
+
+  public ConfigProperty<Integer> markerColor() {
+    return this.markerColor;
   }
 
   public ConfigProperty<Boolean> hudShowLow() {

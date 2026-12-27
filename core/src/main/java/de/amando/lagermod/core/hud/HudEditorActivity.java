@@ -304,6 +304,13 @@ public class HudEditorActivity extends Activity {
         config.markerActionBar()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerFrame"),
         config.markerFrame()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerGlow"),
+        config.markerGlow()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.markerTopBox"),
+        config.markerTopBox()));
+    this.rows.add(new HintRow("markerColor"));
+    this.rows.add(new ColorRow(() -> config.markerColor().get(),
+        value -> config.markerColor().set(value & 0xFFFFFF)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.tooltipInfo"),
         config.tooltipInfo()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.categories"),

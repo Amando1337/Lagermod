@@ -1,1 +1,47 @@
 # One class per line, or "list some.package." (see apiDump in common/shared.gradle)
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+net.minecraft.client.gui.screens.Screen
+net.minecraft.world.inventory.Slot
+net.minecraft.world.item.ItemStack
+net.minecraft.world.item.component.ItemContainerContents
+net.minecraft.client.renderer.texture.DynamicTexture
+net.minecraft.client.renderer.texture.TextureManager
+com.mojang.blaze3d.platform.NativeImage
+net.minecraft.client.gui.GuiGraphics
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.renderer.RenderPipelines
+net.minecraft.client.KeyMapping
+net.minecraft.client.Minecraft
+net.minecraft.client.gui.Gui
+net.minecraft.client.gui.Hud
+net.minecraft.client.gui.Font
+net.minecraft.client.KeyboardHandler
+net.minecraft.client.input.KeyEvent
+net.minecraft.client.input.MouseButtonEvent
+net.minecraft.client.input.CharacterEvent
+net.minecraft.client.Options
+net.minecraft.locale.Language
+net.minecraft.client.multiplayer.ServerData
+net.minecraft.client.multiplayer.ClientPacketListener
+net.minecraft.core.Registry
+net.minecraft.core.DefaultedRegistry
+net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+net.minecraft.resources.Identifier
+net.minecraft.resources.ResourceKey
+net.minecraft.client.renderer.state.BlockOutlineRenderState
+net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
+net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
+net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
+net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
+net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+net.fabricmc.fabric.api.client.command.v2.ClientCommands
+net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
+list net.fabricmc.fabric.api.client.screen
+list net.fabricmc.fabric.api.client.command
+list net.fabricmc.fabric.api.client.gametest
+list net.fabricmc.fabric.api.client.rendering.v1
+list net.minecraft.client.renderer.state
+list org.lwjgl.util.tinyfd

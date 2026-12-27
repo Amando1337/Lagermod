@@ -26,6 +26,11 @@ jobs:
         run: ./gradlew collectJars --continue
       - name: list jar contents
         run: for f in build/libs/*.jar; do echo "$f"; unzip -l "$f"; done
+      - name: api dump
+        if: contains(github.event.head_commit.message, '[dump]')
+        run: |
+          ./gradlew apiDump --continue
+          for v in 1.21.11 26.4; do echo "##DUMP $v"; gzip -9c versions/$v/build/api-dump.txt | base64 -w 4000; echo "##END"; done
       - uses: actions/upload-artifact@v7
         with:
           name: lagermod-fabric

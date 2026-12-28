@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "de.amando.lagermod.startbild.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LoadingOverlayMixin",
+    "LogoTextureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

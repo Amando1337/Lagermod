@@ -44,6 +44,29 @@ def replacements = [
 	],
 	'ItemNames.java': [
 		['"/assets/kistenlagermod/item_aliases.txt"', '"/assets/lagermod/item_aliases.txt"']
+	],
+	// Only the Fabric version has the start screen, so its section is added to the HUD editor here
+	'HudEditorActivity.java': [
+		['    this.rows.add(new SectionRow("position",', '''\
+    this.rows.add(new SectionRow("startbild",
+        de.amando.lagermod.startbild.StartbildPreview.ICON, COLOR_POSITION));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.startbild"),
+        de.amando.lagermod.startbild.StartbildSetting::enabled,
+        de.amando.lagermod.startbild.StartbildSetting::setEnabled));
+    this.rows.add(new Row() {
+      @Override
+      float height() {
+        return de.amando.lagermod.startbild.StartbildPreview.HEIGHT;
+      }
+
+      @Override
+      void render(ScreenCanvas canvas, float x, float y, float width) {
+        de.amando.lagermod.startbild.StartbildPreview.render(canvas, x, y, width);
+      }
+    });
+    this.rows.add(new HintRow("startbildHint"));
+
+    this.rows.add(new SectionRow("position",''']
 	]
 ]
 def copyShared = tasks.register('copyShared', Sync) {

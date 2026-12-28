@@ -4,6 +4,8 @@ import de.amando.lagermod.core.update.UpdateCheck;
 import de.amando.lagermod.fabric.ActivityScreen;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
 import de.amando.lagermod.laby.util.I18n;
+import de.amando.lagermod.startbild.Startbild;
+import de.amando.lagermod.startbild.StartbildSetting;
 import de.amando.lagermod.version.Compat;
 import de.amando.lagermod.version.Keys;
 import java.awt.image.BufferedImage;
@@ -15,13 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.packs.resources.ReloadInstance;
 
 /**
  * Startet ein echtes Minecraft, scannt eine Kiste und macht von jedem Fenster ein Bild. Die Bilder
@@ -59,6 +64,7 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.hudEditor();
       this.command();
       this.updateNotice();
+      this.startScreen();
     }
   }
 
@@ -282,6 +288,62 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.check(!this.hasId("lager-btn-update-open"), "Die Update-Box ist noch offen");
     this.press(Keys.F8);
     this.expectWindow(false);
+  }
+
+  /** Eigenes Ladebild: am Anfang aus, im HUD-Editor einschalten, neu laden und ansehen. */
+  private void startScreen() {
+    this.check(!StartbildSetting.enabled() && !Startbild.active(), "Das Ladebild ist schon an");
+    this.loadingPicture("70-ladebild-aus");
+    this.press(Keys.F9);
+    this.expectWindow(true);
+    this.picture("71-schalter-aus");
+    // Der Schalter in der ersten Zeile des Abschnitts "Startbild"
+    this.moveMouse(218, 190);
+    this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
+    this.game.waitTicks(3);
+    this.check(StartbildSetting.enabled(), "Der Schalter lässt sich nicht einschalten");
+    this.check(Files.isRegularFile(Path.of("config", "lagermod", "startbild.json")),
+        "Der Schalter wurde nicht gespeichert");
+    this.picture("72-schalter-an");
+    this.press(Keys.F9);
+    this.expectWindow(false);
+    this.check(!Startbild.active(), "Das Ladebild gilt schon vor dem Neuladen");
+
+    this.reload();
+    this.check(Startbild.active(), "Das Ladebild gilt nach dem Neuladen nicht");
+    this.loadingPicture("73-ladebild-an");
+
+    this.game.runOnClient(client -> StartbildSetting.setEnabled(false));
+    this.reload();
+    this.check(!Startbild.active(), "Das Ladebild ist nach dem Ausschalten noch an");
+    this.loadingPicture("74-ladebild-wieder-aus");
+  }
+
+  private void reload() {
+    var reload = this.game.computeOnClient(client -> client.reloadResourcePacks());
+    this.game.waitFor(client -> reload.isDone(), 2400);
+    this.game.waitTicks(60);
+  }
+
+  /** Das Ladebild bleibt bei 62 % stehen, damit das Bild in Ruhe entstehen kann. */
+  private void loadingPicture(String name) {
+    ReloadInstance loading = new ReloadInstance() {
+      @Override
+      public CompletableFuture<?> done() {
+        return new CompletableFuture<>();
+      }
+
+      @Override
+      public float getActualProgress() {
+        return 0.62F;
+      }
+    };
+    this.game.runOnClient(client -> Overlays.show(client,
+        new LoadingOverlay(client, loading, error -> { }, false)));
+    this.game.waitTicks(60);
+    this.picture(name);
+    this.game.runOnClient(client -> Overlays.show(client, null));
+    this.game.waitTicks(5);
   }
 
   private static void setUpdate(String field, Object value) {

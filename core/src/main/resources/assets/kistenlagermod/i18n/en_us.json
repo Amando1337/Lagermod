@@ -399,6 +399,9 @@
   "lagermod.editor.updateHint": "Notice for new updates",
   "lagermod.update.badge": "⬆ Update %s out",
   "lagermod.update.title": "What's new in %s?",
-  "lagermod.update.restart": "You have %s. Restart Minecraft and the update is in.",
-  "lagermod.update.later": "Close"
+  "lagermod.update.restart": "You have %s. Get the update on the LagerMod page at LabyMod, or restart Minecraft and LabyMod installs it by itself.",
+  "lagermod.update.later": "Close",
+  "lagermod.update.open_laby": "Open LabyMod page",
+  "lagermod.update.open_fabric": "Open CurseForge",
+  "lagermod.update.restart_fabric": "You have %s. Download the new file from CurseForge and put it in your mods folder."
 }

@@ -1162,3 +1162,18 @@
     text-color: #B4B4C4;
     font-size: 0.85;
 }
+
+.lager-btn-update-open {
+    height: 18;
+    width: 130;
+    text-alignment-x: center;
+    text-alignment-y: center;
+    border-radius: 4;
+    background-color: #EAB308;
+    text-color: #120E1C;
+    font-size: 0.85;
+}
+
+.lager-btn-update-open:hover {
+    background-color: #FACC15;
+}

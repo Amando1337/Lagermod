@@ -463,12 +463,18 @@ public class LagerScreen extends SimpleActivity {
     }
 
     ComponentWidget restart = ComponentWidget.component(Component.translatable(
-        "lagermod.update.restart", Component.text(UpdateCheck.current())));
+        UpdateCheck.isLabyMod() ? "lagermod.update.restart" : "lagermod.update.restart_fabric",
+        Component.text(UpdateCheck.current())));
     restart.addId("lager-update-note");
     box.addContent(restart);
 
     HorizontalListWidget buttons = new HorizontalListWidget();
     buttons.addId("lager-help-buttons");
+    ButtonWidget open = ButtonWidget.component(Component.translatable(UpdateCheck.isLabyMod()
+        ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
+        UpdateCheck::openDownloadPage);
+    open.addId("lager-btn-update-open");
+    buttons.addEntry(open);
     ButtonWidget close = ButtonWidget.component(Component.translatable("lagermod.update.later"),
         () -> {
           updateOpen = false;

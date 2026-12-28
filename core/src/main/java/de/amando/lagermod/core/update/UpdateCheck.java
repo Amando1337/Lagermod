@@ -27,6 +27,9 @@ public final class UpdateCheck {
   private static volatile List<String> changesDe = Collections.emptyList();
   private static volatile List<String> changesEn = Collections.emptyList();
   private static volatile boolean started;
+  /** Wohin der Knopf führt; kann in version.json geändert werden, ohne neue Version. */
+  private static volatile String labyUrl = "https://laby.net/addon/kistenlagermod";
+  private static volatile String fabricUrl = "https://www.curseforge.com/minecraft/mc-mods/lagermod";
 
   private UpdateCheck() {
   }
@@ -58,9 +61,40 @@ public final class UpdateCheck {
       JsonObject json = JsonParser.parseString(body).getAsJsonObject();
       changesDe = list(json.get("changes_de"));
       changesEn = list(json.get("changes_en"));
+      labyUrl = url(json.get("laby_url"), labyUrl);
+      fabricUrl = url(json.get("fabric_url"), fabricUrl);
       latest = json.get("version").getAsString().trim();
     } catch (Exception ignored) {
       // kaputte Datei: kein Hinweis
+    }
+  }
+
+  private static String url(JsonElement element, String fallback) {
+    if (element != null && element.isJsonPrimitive()) {
+      String value = element.getAsString().trim();
+      if (value.startsWith("https://")) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  /** Läuft LagerMod gerade in LabyMod (true) oder als Fabric-Mod (false)? */
+  public static boolean isLabyMod() {
+    return net.labymod.api.models.OperatingSystem.class.getName().startsWith("net.labymod.");
+  }
+
+  /** Die Seite, auf der man das Update holt: LabyMod-Seite oder CurseForge. */
+  public static String downloadUrl() {
+    return isLabyMod() ? labyUrl : fabricUrl;
+  }
+
+  /** Öffnet die Seite im Browser (nur nach Klick des Spielers). */
+  public static void openDownloadPage() {
+    try {
+      net.labymod.api.models.OperatingSystem.getPlatform().openUrl(downloadUrl());
+    } catch (Exception ignored) {
+      // Browser ließ sich nicht öffnen
     }
   }
 

@@ -517,8 +517,8 @@ public class LagerScreen extends SimpleActivity {
     net.labymod.api.client.component.format.TextColor green =
         net.labymod.api.client.component.format.TextColor.color(0x22C55E);
     for (int i = 0; i < lines; i++) {
-      ComponentWidget change = ComponentWidget.component(Component.text("✔ ", green)
-          .append(Component.text(changes.get(i))));
+      ComponentWidget change = ComponentWidget.component(Component.empty()
+          .append(Component.text("✔ ", green)).append(Component.text(changes.get(i))));
       change.addId("lager-upd-change");
       box.addContent(change);
     }

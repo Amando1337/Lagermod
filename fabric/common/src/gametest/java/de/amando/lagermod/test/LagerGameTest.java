@@ -259,11 +259,11 @@ public final class LagerGameTest implements FabricClientGameTest {
     boolean online = this.game.computeOnClient(client -> UpdateCheck.available());
     this.press(Keys.F8);
     this.expectWindow(true);
-    this.check(this.hasId("lager-btn-update") == online,
+    this.check(this.hasId("lager-upd-pill") == online,
         "Update-Hinweis passt nicht, online gibt es ein Update: " + online);
     if (online) {
       this.picture("58-update-von-github");
-      this.clickId("lager-btn-update");
+      this.clickId("lager-upd-pill");
       this.picture("59-update-box-von-github");
       this.clickText("lagermod.update.later");
     }
@@ -279,7 +279,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.press(Keys.F8);
     this.expectWindow(true);
     this.picture("60-update-knopf");
-    this.clickId("lager-btn-update");
+    this.clickId("lager-upd-pill");
     String version = this.game.computeOnClient(client -> UpdateCheck.current());
     this.check(version.matches("[0-9.]+(-beta\\.[0-9]+)?"), "Falsche Version: " + version);
     this.check(this.hasId("lager-btn-update-open"), "Der Knopf zu CurseForge fehlt");

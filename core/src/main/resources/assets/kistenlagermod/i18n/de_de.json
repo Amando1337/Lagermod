@@ -399,7 +399,7 @@
   "lagermod.editor.updateHint": "Hinweis bei neuem Update",
   "lagermod.update.badge": "⬆ Update %s da",
   "lagermod.update.title": "Was ist neu in %s?",
-  "lagermod.update.restart": "Du hast %s. Auf der LagerMod-Seite bei LabyMod kannst du das Update holen. Oder starte Minecraft neu, dann holt LabyMod es von selbst.",
+  "lagermod.update.restart": "Du hast %s. Starte Minecraft neu, dann ist das Update drin.",
   "lagermod.update.later": "Schließen",
   "lagermod.update.open_laby": "Zur LabyMod-Seite",
   "lagermod.update.open_fabric": "Zu CurseForge",

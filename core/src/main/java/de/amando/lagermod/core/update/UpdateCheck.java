@@ -28,7 +28,7 @@ public final class UpdateCheck {
   private static volatile List<String> changesEn = Collections.emptyList();
   private static volatile boolean started;
   /** Wohin der Knopf führt; kann in version.json geändert werden, ohne neue Version. */
-  private static volatile String labyUrl = "https://laby.net/addon/kistenlagermod";
+  private static volatile String labyUrl;
   /** Fabric: nur wenn in version.json gesetzt (keine geratene Adresse). */
   private static volatile String fabricUrl;
 

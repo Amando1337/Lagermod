@@ -245,15 +245,24 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.expectWindow(false);
   }
 
-  /** Tut so, als wäre eine neuere Version online. Ohne sie darf kein Hinweis da sein. */
+  /** Zuerst, was die Mod selbst von GitHub gelesen hat, danach eine erfundene neue Version. */
   private void updateNotice() {
+    // Die Neuigkeiten richten sich nach der Sprache des Computers
+    this.game.runOnClient(client ->
+        Locale.setDefault(LANGUAGE.startsWith("de") ? Locale.GERMANY : Locale.US));
+    boolean online = this.game.computeOnClient(client -> UpdateCheck.available());
     this.press(Keys.F8);
     this.expectWindow(true);
-    this.check(!this.hasId("lager-btn-update"), "Update-Hinweis, obwohl es kein Update gibt");
+    this.check(this.hasId("lager-btn-update") == online,
+        "Update-Hinweis passt nicht, online gibt es ein Update: " + online);
+    if (online) {
+      this.picture("58-update-von-github");
+      this.clickId("lager-btn-update");
+      this.picture("59-update-box-von-github");
+      this.clickText("lagermod.update.later");
+    }
     this.press(Keys.F8);
     this.game.runOnClient(client -> {
-      // Die Neuigkeiten richten sich nach der Sprache des Computers
-      Locale.setDefault(LANGUAGE.startsWith("de") ? Locale.GERMANY : Locale.US);
       setUpdate("changesDe", List.of("Hinweis im Lager (F8), wenn ein neues Update da ist",
           "Der Knopf führt direkt zu CurseForge"));
       setUpdate("changesEn", List.of("Notice in the storage (F8) when a new update is out",

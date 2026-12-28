@@ -1,6 +1,6 @@
 package de.amando.lagermod.laby.models;
 
-import net.minecraft.util.Util;
+import de.amando.lagermod.version.Compat;
 
 /** Das Betriebssystem des Spielers, nur zum Öffnen einer Internetseite. */
 public final class OperatingSystem {
@@ -16,6 +16,6 @@ public final class OperatingSystem {
 
   /** Öffnet die Adresse im Browser. */
   public void openUrl(String url) {
-    Util.getPlatform().openUri(url);
+    Compat.openUrl(url);
   }
 }

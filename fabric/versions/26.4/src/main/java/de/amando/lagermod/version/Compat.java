@@ -33,6 +33,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLMisc;
 import org.lwjgl.sdl.SDL_DialogFileCallback;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.system.MemoryUtil;
@@ -163,6 +164,11 @@ public final class Compat {
       minecraft().getTextureManager().release(id);
       texture.close();
     }
+  }
+
+  /** Öffnet eine Internetseite im Browser. */
+  public static void openUrl(String url) {
+    SDLMisc.SDL_OpenURL(url);
   }
 
   // ----- Datei auswählen -----

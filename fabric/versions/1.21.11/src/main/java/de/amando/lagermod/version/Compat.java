@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import org.lwjgl.PointerBuffer;
@@ -134,6 +135,11 @@ public final class Compat {
 
   public static void releaseTexture(Identifier id) {
     minecraft().getTextureManager().release(id);
+  }
+
+  /** Öffnet eine Internetseite im Browser. */
+  public static void openUrl(String url) {
+    Util.getPlatform().openUri(url);
   }
 
   // ----- Datei auswählen -----

@@ -1,26 +1,5 @@
 # One class per line, or "list some.package." (see apiDump in common/shared.gradle)
-net.minecraft.client.renderer.texture.TextureManager
-net.minecraft.client.renderer.texture.TextureProvider
-net.minecraft.client.renderer.texture.TextureProvider$IntermediaryResources
-net.minecraft.client.renderer.texture.TextureProvider2d
-net.minecraft.client.renderer.texture.Base64TextureProvider2d
-net.minecraft.client.renderer.texture.VanillaTextureProvider2d
-net.minecraft.client.renderer.texture.ExternalTextureProvider
-net.minecraft.client.renderer.texture.TextureContents
-net.minecraft.client.renderer.texture.TextureResources
-net.minecraft.client.renderer.texture.TextureHandle
-net.minecraft.client.gui.GuiPipeline
-net.minecraft.client.gui.GuiPipelines
-net.minecraft.client.DeltaTracker
-list net.minecraft.client.gui.Gui
-list net.minecraft.client.gui.pipeline
-list net.minecraft.client.renderer.Gui
-list com.mojang.blaze3d.pipeline
-org.lwjgl.sdl.SDLDialog
-org.lwjgl.sdl.SDL_DialogFileCallbackI
-org.lwjgl.sdl.SDL_DialogFileFilter
-com.mojang.blaze3d.platform.InputConstants
-net.minecraft.client.KeyMapping$Category
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.world.entity.Entity
-net.minecraft.client.multiplayer.ClientLevel
+net.minecraft.util.Util
+net.minecraft.util.Util$OS
+org.lwjgl.sdl.SDLMisc
+net.minecraft.client.gui.screens.ConfirmLinkScreen

@@ -399,9 +399,13 @@
   "lagermod.editor.updateHint": "Hinweis bei neuem Update",
   "lagermod.update.badge": "⬆ Update %s da",
   "lagermod.update.title": "Was ist neu in %s?",
-  "lagermod.update.restart": "Du hast %s. Starte Minecraft neu, dann ist das Update drin.",
+  "lagermod.update.restart": "↻ Starte Minecraft neu, dann ist das Update drin.",
   "lagermod.update.later": "Schließen",
   "lagermod.update.open_laby": "Zur LabyMod-Seite",
   "lagermod.update.open_fabric": "Zu CurseForge",
-  "lagermod.update.restart_fabric": "Du hast %s. Lade die neue Datei bei CurseForge herunter und lege sie in deinen mods-Ordner."
+  "lagermod.update.restart_fabric": "↻ Lade die neue Datei bei CurseForge und lege sie in den mods-Ordner.",
+  "lagermod.update.headline": "Neues Update da!",
+  "lagermod.update.you_have": "Du hast %s",
+  "lagermod.update.new_version": "Neu: %s",
+  "lagermod.update.whats_new": "Was ist neu?"
 }

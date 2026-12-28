@@ -442,39 +442,91 @@ public class LagerScreen extends SimpleActivity {
     return this.addon.configuration().updateHint().get() && UpdateCheck.available();
   }
 
-  /** Kleine Box: neue Version, was neu ist, und dass ein Neustart reicht. */
+  /** Update-Box: gelber Streifen, Version alt → neu, was neu ist, Neustart-Hinweis. */
   private void buildUpdateView(FlexibleContentWidget root) {
     DivWidget area = new DivWidget();
     area.addId("lager-help-area");
+    boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+    java.util.List<String> changes = UpdateCheck.changes(german);
+    int lines = Math.max(0, Math.min(6, changes.size()));
+
     FlexibleContentWidget box = new FlexibleContentWidget();
     box.orientation().set(FlexibleContentOrientation.VERTICAL);
-    box.addId("lager-help-box");
+    box.addId("lager-upd-box");
+    box.addId("lager-upd-box-" + lines);
 
-    ComponentWidget title = ComponentWidget.component(Component.translatable(
-        "lagermod.update.title", Component.text(UpdateCheck.latest())));
-    title.addId("lager-update-title");
-    box.addContent(title);
+    DivWidget stripe = new DivWidget();
+    stripe.addId("lager-upd-stripe");
+    box.addContent(stripe);
 
-    boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
-    for (String change : UpdateCheck.changes(german)) {
-      ComponentWidget line = ComponentWidget.component(Component.text("• " + change));
-      line.addId("lager-help-text");
-      box.addContent(line);
+    HorizontalListWidget head = new HorizontalListWidget();
+    head.addId("lager-upd-head");
+    DivWidget icon = new DivWidget();
+    icon.addId("lager-upd-icon");
+    ComponentWidget arrow = ComponentWidget.component(Component.text("⬆"));
+    arrow.addId("lager-upd-icon-text");
+    icon.addChild(arrow);
+    head.addEntry(icon);
+    ComponentWidget title = ComponentWidget.component(
+        Component.translatable("lagermod.update.headline"));
+    title.addId("lager-upd-title");
+    head.addEntry(title);
+    box.addContent(head);
+
+    HorizontalListWidget versions = new HorizontalListWidget();
+    versions.addId("lager-upd-versions");
+    DivWidget oldPill = new DivWidget();
+    oldPill.addId("lager-upd-pill-old");
+    ComponentWidget oldText = ComponentWidget.component(Component.translatable(
+        "lagermod.update.you_have", Component.text(UpdateCheck.current())));
+    oldText.addId("lager-upd-pill-old-text");
+    oldPill.addChild(oldText);
+    versions.addEntry(oldPill);
+    ComponentWidget to = ComponentWidget.component(Component.text("→"));
+    to.addId("lager-upd-arrow");
+    versions.addEntry(to);
+    DivWidget newPill = new DivWidget();
+    newPill.addId("lager-upd-pill-new");
+    ComponentWidget newText = ComponentWidget.component(Component.translatable(
+        "lagermod.update.new_version", Component.text(UpdateCheck.latest())));
+    newText.addId("lager-upd-pill-new-text");
+    newPill.addChild(newText);
+    versions.addEntry(newPill);
+    box.addContent(versions);
+
+    DivWidget line = new DivWidget();
+    line.addId("lager-upd-line");
+    box.addContent(line);
+
+    ComponentWidget whatsNew = ComponentWidget.component(
+        Component.translatable("lagermod.update.whats_new"));
+    whatsNew.addId("lager-upd-subtitle");
+    box.addContent(whatsNew);
+
+    net.labymod.api.client.component.format.TextColor green =
+        net.labymod.api.client.component.format.TextColor.color(0x22C55E);
+    for (int i = 0; i < lines; i++) {
+      ComponentWidget change = ComponentWidget.component(Component.text("✔ ", green)
+          .append(Component.text(changes.get(i))));
+      change.addId("lager-upd-change");
+      box.addContent(change);
     }
 
+    DivWidget restartBox = new DivWidget();
+    restartBox.addId("lager-upd-restart");
     ComponentWidget restart = ComponentWidget.component(Component.translatable(
-        UpdateCheck.isLabyMod() ? "lagermod.update.restart" : "lagermod.update.restart_fabric",
-        Component.text(UpdateCheck.current())));
-    restart.addId("lager-update-note");
-    box.addContent(restart);
+        UpdateCheck.isLabyMod() ? "lagermod.update.restart" : "lagermod.update.restart_fabric"));
+    restart.addId("lager-upd-restart-text");
+    restartBox.addChild(restart);
+    box.addContent(restartBox);
 
     HorizontalListWidget buttons = new HorizontalListWidget();
-    buttons.addId("lager-help-buttons");
-    ButtonWidget open = ButtonWidget.component(Component.translatable(UpdateCheck.isLabyMod()
-        ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
-        UpdateCheck::openDownloadPage);
-    open.addId("lager-btn-update-open");
+    buttons.addId("lager-upd-buttons");
     if (UpdateCheck.hasDownloadPage()) {
+      ButtonWidget open = ButtonWidget.component(Component.translatable(UpdateCheck.isLabyMod()
+          ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
+          UpdateCheck::openDownloadPage);
+      open.addId("lager-btn-update-open");
       buttons.addEntry(open);
     }
     ButtonWidget close = ButtonWidget.component(Component.translatable("lagermod.update.later"),
@@ -483,6 +535,7 @@ public class LagerScreen extends SimpleActivity {
           this.reload();
         });
     close.addId("lager-help-btn");
+    close.addId("lager-upd-close");
     buttons.addEntry(close);
     box.addContent(buttons);
 

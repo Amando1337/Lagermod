@@ -1395,3 +1395,152 @@
     font-size: 0.85;
     shadow: false;
 }
+
+/* Update-Knopf: Farbe aus F9 (2.17.0-beta.3), Reihenfolge wie HudPanel.TITLE_COLORS */
+.lager-upd-pill-c0 {
+    background-color: #A855F7;
+}
+
+.lager-upd-pill-c0:hover {
+    background-color: #BD7FF9;
+}
+
+.lager-upd-glow-outer-c0 {
+    background-color: rgba(168, 85, 247, 0.07);
+}
+
+.lager-upd-glow-c0 {
+    background-color: rgba(168, 85, 247, 0.22);
+}
+
+.lager-upd-pill-c1 {
+    background-color: #22D3EE;
+}
+
+.lager-upd-pill-c1:hover {
+    background-color: #59DEF2;
+}
+
+.lager-upd-glow-outer-c1 {
+    background-color: rgba(34, 211, 238, 0.07);
+}
+
+.lager-upd-glow-c1 {
+    background-color: rgba(34, 211, 238, 0.22);
+}
+
+.lager-upd-pill-c2 {
+    background-color: #22C55E;
+}
+
+.lager-upd-pill-c2:hover {
+    background-color: #59D386;
+}
+
+.lager-upd-glow-outer-c2 {
+    background-color: rgba(34, 197, 94, 0.07);
+}
+
+.lager-upd-glow-c2 {
+    background-color: rgba(34, 197, 94, 0.22);
+}
+
+.lager-upd-pill-c3 {
+    background-color: #EAB308;
+}
+
+.lager-upd-pill-c3:hover {
+    background-color: #EFC645;
+}
+
+.lager-upd-glow-outer-c3 {
+    background-color: rgba(234, 179, 8, 0.07);
+}
+
+.lager-upd-glow-c3 {
+    background-color: rgba(234, 179, 8, 0.22);
+}
+
+.lager-upd-pill-c4 {
+    background-color: #F97316;
+}
+
+.lager-upd-pill-c4:hover {
+    background-color: #FA9650;
+}
+
+.lager-upd-glow-outer-c4 {
+    background-color: rgba(249, 115, 22, 0.07);
+}
+
+.lager-upd-glow-c4 {
+    background-color: rgba(249, 115, 22, 0.22);
+}
+
+.lager-upd-pill-c5 {
+    background-color: #E11D48;
+}
+
+.lager-upd-pill-c5:hover {
+    background-color: #E85575;
+}
+
+.lager-upd-glow-outer-c5 {
+    background-color: rgba(225, 29, 72, 0.07);
+}
+
+.lager-upd-glow-c5 {
+    background-color: rgba(225, 29, 72, 0.22);
+}
+
+.lager-upd-pill-c6 {
+    background-color: #EC4899;
+}
+
+.lager-upd-pill-c6:hover {
+    background-color: #F075B2;
+}
+
+.lager-upd-glow-outer-c6 {
+    background-color: rgba(236, 72, 153, 0.07);
+}
+
+.lager-upd-glow-c6 {
+    background-color: rgba(236, 72, 153, 0.22);
+}
+
+.lager-upd-pill-c7 {
+    background-color: #3B82F6;
+}
+
+.lager-upd-pill-c7:hover {
+    background-color: #6CA1F8;
+}
+
+.lager-upd-glow-outer-c7 {
+    background-color: rgba(59, 130, 246, 0.07);
+}
+
+.lager-upd-glow-c7 {
+    background-color: rgba(59, 130, 246, 0.22);
+}
+
+.lager-upd-pill-c8 {
+    background-color: #FFFFFF;
+}
+
+.lager-upd-pill-c8:hover {
+    background-color: #FFFFFF;
+}
+
+.lager-upd-glow-outer-c8 {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.lager-upd-glow-c8 {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.lager-upd-pill-text-dark {
+    text-color: #120E1C;
+}

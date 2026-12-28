@@ -324,11 +324,19 @@ public class LagerScreen extends SimpleActivity {
 
     if (this.scan == null && this.updateShown()) {
       // Eigenes oranges Schild statt ButtonWidget: Themes wie LabySky färben Knöpfe sonst grau
+      // Farbe aus F9: jede Farbe hat eigene LSS-IDs (…-c0 bis …-c8)
+      int colorIndex = updateColorIndex(this.addon.configuration().updateColor().get());
       DivWidget update = new DivWidget();
       update.addId(updateOpen ? "lager-upd-pill-active" : "lager-upd-pill");
+      if (!updateOpen) {
+        update.addId("lager-upd-pill-c" + colorIndex);
+      }
       ComponentWidget updateText = ComponentWidget.component(Component.translatable(
           "lagermod.update.badge", Component.text(UpdateCheck.latest())));
       updateText.addId("lager-upd-pill-text");
+      if (updateOpen || UPDATE_DARK_TEXT[colorIndex]) {
+        updateText.addId("lager-upd-pill-text-dark");
+      }
       update.addChild(updateText);
       update.setPressable(() -> {
         this.keepForm();
@@ -340,8 +348,10 @@ public class LagerScreen extends SimpleActivity {
         // Leuchtender Rand: halbdurchsichtige gelbe Fläche hinter dem Knopf
         DivWidget glowOuter = new DivWidget();
         glowOuter.addId("lager-upd-glow-outer");
+        glowOuter.addId("lager-upd-glow-outer-c" + colorIndex);
         DivWidget glow = new DivWidget();
         glow.addId("lager-upd-glow");
+        glow.addId("lager-upd-glow-c" + colorIndex);
         glow.addChild(update);
         glowOuter.addChild(glow);
         actions.addEntry(glowOuter);
@@ -735,6 +745,20 @@ public class LagerScreen extends SimpleActivity {
           category.equalsIgnoreCase(categoryFilter), category));
     }
     return row;
+  }
+
+  /** Helle Farben (Gelb, Türkis, Weiß) bekommen dunkle Schrift. Reihenfolge wie TITLE_COLORS. */
+  private static final boolean[] UPDATE_DARK_TEXT =
+      {false, true, false, true, false, false, false, false, true};
+
+  private static int updateColorIndex(int color) {
+    int[] colors = de.amando.lagermod.core.data.HudPanel.TITLE_COLORS;
+    for (int i = 0; i < colors.length; i++) {
+      if (colors[i] == (color & 0xFFFFFF)) {
+        return i;
+      }
+    }
+    return 4;
   }
 
   private static int compareCb(String a, String b) {

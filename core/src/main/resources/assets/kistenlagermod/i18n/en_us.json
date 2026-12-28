@@ -413,5 +413,6 @@
   "lagermod.editor.startbild": "Allingtonia start screen",
   "lagermod.editor.startbildHint": "Shown while the game loads. Takes effect after a restart.",
   "lagermod.editor.startbildOff1": "The normal Minecraft",
-  "lagermod.editor.startbildOff2": "picture stays"
+  "lagermod.editor.startbildOff2": "picture stays",
+  "lagermod.editor.updateColor": "Update button colour:"
 }

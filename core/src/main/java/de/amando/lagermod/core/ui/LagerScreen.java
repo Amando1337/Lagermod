@@ -647,6 +647,10 @@ public class LagerScreen extends SimpleActivity {
     }
 
     root.addContent(this.buildListBar());
+    HorizontalListWidget categoryRow = this.buildCategoryFilterRow();
+    if (categoryRow != null) {
+      root.addContent(categoryRow);
+    }
     // Gewählte Kategorie mit Notiz: zeigen, was in diese Kisten gehört
     if (categoryFilter != null && this.addon.configuration().categories().get()) {
       String note = this.lager().categoryNote(categoryFilter);
@@ -678,24 +682,6 @@ public class LagerScreen extends SimpleActivity {
 
     HorizontalListWidget controls = new HorizontalListWidget();
     controls.addId("lager-list-bar-controls");
-    boolean useCategories = this.addon.configuration().categories().get();
-    List<String> categories = useCategories ? this.lager().categories() : List.of();
-    if (categoryFilter != null && categories.stream()
-        .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
-      categoryFilter = null;
-    }
-    if (!categories.isEmpty()) {
-      controls.addEntry(this.chip(Component.translatable("lagermod.category.all"),
-          categoryFilter == null, null));
-      int shown = 0;
-      for (String category : categories) {
-        if (shown++ >= 10) {
-          break;
-        }
-        controls.addEntry(this.chip(this.categoryLabel(category),
-            category.equalsIgnoreCase(categoryFilter), category));
-      }
-    }
     this.addCbChips(controls);
     if (this.tab == Tab.ITEMS && sort == Sort.SPACE) {
       sort = Sort.NAME;
@@ -715,6 +701,35 @@ public class LagerScreen extends SimpleActivity {
     controls.addEntry(sortButton);
     bar.addEntry(controls);
     return bar;
+  }
+
+  /**
+   * Kategorien als eigene Zeile unter der Leiste, links beginnend mit "Alle".
+   * Vorher standen sie rechts neben Titel, CB und Sortierung und liefen links aus dem Fenster.
+   */
+  private HorizontalListWidget buildCategoryFilterRow() {
+    boolean useCategories = this.addon.configuration().categories().get();
+    List<String> categories = useCategories ? this.lager().categories() : List.of();
+    if (categoryFilter != null && categories.stream()
+        .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
+      categoryFilter = null;
+    }
+    if (categories.isEmpty()) {
+      return null;
+    }
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-chip-row");
+    row.addEntry(this.chip(Component.translatable("lagermod.category.all"),
+        categoryFilter == null, null));
+    int shown = 0;
+    for (String category : categories) {
+      if (shown++ >= 10) {
+        break;
+      }
+      row.addEntry(this.chip(this.categoryLabel(category),
+          category.equalsIgnoreCase(categoryFilter), category));
+    }
+    return row;
   }
 
   private static int compareCb(String a, String b) {
@@ -1418,6 +1433,10 @@ public class LagerScreen extends SimpleActivity {
     this.addFeedback(root);
     this.addStaleHint(root);
     root.addContent(this.buildListBar());
+    HorizontalListWidget categoryRow = this.buildCategoryFilterRow();
+    if (categoryRow != null) {
+      root.addContent(categoryRow);
+    }
     ComponentWidget legend = ComponentWidget.component(Component.translatable(
         "lagermod.map.legend"));
     legend.addId("lager-section-title");

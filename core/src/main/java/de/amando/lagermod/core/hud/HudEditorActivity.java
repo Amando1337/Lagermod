@@ -377,6 +377,25 @@ public class HudEditorActivity extends Activity {
         () -> config.staleDays().get(), value -> config.staleDays().set(value)));
     this.rows.add(new KeysRow(config));
     this.rows.add(new HintRow("keysHint"));
+
+    // Eigenes Ladebild "Allingtonia Studios": eigene Datei, gilt nach einem Neustart
+    this.rows.add(new SectionRow("startbild",
+        de.amando.lagermod.core.startbild.StartbildPreview.IMAGE, COLOR_POSITION));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.startbild"),
+        de.amando.lagermod.core.startbild.StartbildSetting::enabled,
+        de.amando.lagermod.core.startbild.StartbildSetting::setEnabled));
+    this.rows.add(new Row() {
+      @Override
+      float height() {
+        return de.amando.lagermod.core.startbild.StartbildPreview.HEIGHT;
+      }
+
+      @Override
+      void render(ScreenCanvas canvas, float x, float y, float width) {
+        de.amando.lagermod.core.startbild.StartbildPreview.render(canvas, x, y, width);
+      }
+    });
+    this.rows.add(new HintRow("startbildHint"));
   }
 
   private boolean fullyVisible(Row row) {

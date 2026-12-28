@@ -1,7 +1,7 @@
 package de.amando.lagermod.startbild.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import de.amando.lagermod.startbild.Startbild;
+import de.amando.lagermod.core.startbild.Startbild;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import org.spongepowered.asm.mixin.Mixin;

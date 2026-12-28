@@ -1,23 +1,13 @@
-package de.amando.lagermod.startbild;
+package de.amando.lagermod.core.startbild;
 
-import de.amando.lagermod.laby.client.component.Component;
-import de.amando.lagermod.laby.client.gfx.pipeline.renderer.text.TextRenderingOptions;
-import de.amando.lagermod.laby.client.gui.icon.Icon;
-import de.amando.lagermod.laby.client.gui.screen.state.ScreenCanvas;
-import de.amando.lagermod.laby.client.resources.ResourceLocation;
+import net.labymod.api.client.component.Component;
+import net.labymod.api.client.gfx.pipeline.renderer.text.TextRenderingOptions;
+import net.labymod.api.client.gui.icon.Icon;
+import net.labymod.api.client.gui.screen.state.ScreenCanvas;
+import net.labymod.api.client.resources.ResourceLocation;
 
 /** Kleines Bild unter dem Schalter im HUD-Editor: zeigt, was beim Laden zu sehen ist. */
 public final class StartbildPreview {
-
-  public static final Icon ICON = Icon.pattern(
-      "###########",
-      "#.........#",
-      "#.........#",
-      "#.........#",
-      "#.........#",
-      "#..#####..#",
-      "#.........#",
-      "###########");
 
   private static final float IMAGE_WIDTH = 160.0F;
   private static final float IMAGE_HEIGHT = 90.0F;
@@ -30,8 +20,8 @@ public final class StartbildPreview {
   private static final int BACKGROUND_OFF = 0xFF26222F;
   private static final int TEXT_OFF = 0xFF8F8B9C;
 
-  private static final Icon IMAGE = Icon.texture(
-      ResourceLocation.create("lagermod", "startbild/vorschau.png"));
+  public static final Icon IMAGE = Icon.texture(
+      ResourceLocation.create("kistenlagermod", "startbild/vorschau.png"));
 
   private StartbildPreview() {
   }

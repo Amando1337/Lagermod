@@ -1,12 +1,12 @@
-package de.amando.lagermod.startbild;
+package de.amando.lagermod.core.startbild;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
 
 /**
  * Farben, Maße und Logo des eigenen Ladebilds "Allingtonia Studios". Es ist am Anfang aus und wird
- * im HUD-Editor eingeschaltet, siehe {@link StartbildSetting}.
+ * im HUD-Editor (F9) eingeschaltet, siehe {@link StartbildSetting}. Die Mixins dazu liegen je
+ * Minecraft-Version in game-runner.
  */
 public final class Startbild {
 
@@ -14,8 +14,7 @@ public final class Startbild {
 
   /**
    * Minecraft zeichnet das Logo mit einem Viertel von min(0,75 × Breite, Höhe) als Höhe. Unser Bild
-   * enthält auch das Leuchten rund um den Namen und ist deshalb größer; auf jedem Fenster bleibt es
-   * schmaler als 90 % der Breite.
+   * enthält auch das Leuchten rund um den Namen und ist deshalb größer.
    */
   public static final double LOGO_HEIGHT = 0.4;
   public static final double LOGO_MAX_WIDTH = 0.5625;
@@ -23,7 +22,7 @@ public final class Startbild {
   private static final int GREEN = 0x39FF14;
   /** Deckkraft des Leuchtens um den Balken, von innen nach außen. */
   private static final int[] GLOW = {90, 48, 24, 10};
-  private static final String LOGO = "/assets/lagermod/startbild/logo.png";
+  private static final String LOGO = "/assets/kistenlagermod/startbild/logo.png";
 
   /** Gilt für das geladene Logo, damit Logo, Größe und Farben immer zusammenpassen. */
   private static volatile boolean active;
@@ -42,13 +41,12 @@ public final class Startbild {
   }
 
   /** Obere Hälfte der Datei ist die linke Hälfte des Logos, untere Hälfte die rechte. */
-  public static NativeImage readLogo() throws IOException {
-    try (InputStream in = Startbild.class.getResourceAsStream(LOGO)) {
-      if (in == null) {
-        throw new IOException("Missing " + LOGO);
-      }
-      return NativeImage.read(in);
+  public static InputStream openLogo() throws IOException {
+    InputStream in = Startbild.class.getResourceAsStream(LOGO);
+    if (in == null) {
+      throw new IOException("Missing " + LOGO);
     }
+    return in;
   }
 
   /** Ladebalken: halb so breit wie das Fenster, mit grünem Leuchten. */

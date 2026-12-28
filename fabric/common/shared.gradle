@@ -45,28 +45,19 @@ def replacements = [
 	'ItemNames.java': [
 		['"/assets/kistenlagermod/item_aliases.txt"', '"/assets/lagermod/item_aliases.txt"']
 	],
-	// Only the Fabric version has the start screen, so its section is added to the HUD editor here
+	'Startbild.java': [
+		['"/assets/kistenlagermod/startbild/logo.png"', '"/assets/lagermod/startbild/logo.png"']
+	],
+	'StartbildSetting.java': [
+		['Paths.get("labymod-neo", "configs", "kistenlagermod", "startbild.json")',
+			'Paths.get("config", "lagermod", "startbild.json")']
+	],
+	'StartbildPreview.java': [
+		['ResourceLocation.create("kistenlagermod",', 'ResourceLocation.create("lagermod",']
+	],
 	'HudEditorActivity.java': [
-		['    this.rows.add(new SectionRow("position",', '''\
-    this.rows.add(new SectionRow("startbild",
-        de.amando.lagermod.startbild.StartbildPreview.ICON, COLOR_POSITION));
-    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.startbild"),
-        de.amando.lagermod.startbild.StartbildSetting::enabled,
-        de.amando.lagermod.startbild.StartbildSetting::setEnabled));
-    this.rows.add(new Row() {
-      @Override
-      float height() {
-        return de.amando.lagermod.startbild.StartbildPreview.HEIGHT;
-      }
-
-      @Override
-      void render(ScreenCanvas canvas, float x, float y, float width) {
-        de.amando.lagermod.startbild.StartbildPreview.render(canvas, x, y, width);
-      }
-    });
-    this.rows.add(new HintRow("startbildHint"));
-
-    this.rows.add(new SectionRow("position",''']
+		['de.amando.lagermod.core.startbild.StartbildPreview.IMAGE,',
+			'de.amando.lagermod.startbild.StartbildIcon.ICON,']
 	]
 ]
 def copyShared = tasks.register('copyShared', Sync) {
@@ -87,6 +78,18 @@ def copyShared = tasks.register('copyShared', Sync) {
 			}
 			file.setText(text, 'UTF-8')
 		}
+		// The start screen section is the last one in the addon, here it comes second
+		def editor = fileTree(sharedDir).filter { it.name == 'HudEditorActivity.java' }.singleFile
+		def code = editor.getText('UTF-8')
+		def lastRow = 'new HintRow("startbildHint"));\n'
+		int start = code.indexOf('    this.rows.add(new SectionRow("startbild",')
+		int end = code.indexOf(lastRow) + lastRow.length()
+		int target = code.indexOf('    this.rows.add(new SectionRow("position",')
+		if (start < 0 || end < start || target < 0 || target > start) {
+			throw new GradleException('HudEditorActivity.java: start screen section not found')
+		}
+		editor.setText(code.substring(0, target) + code.substring(start, end) + '\n'
+			+ code.substring(target, start) + code.substring(end), 'UTF-8')
 	}
 }
 tasks.named('compileJava') { dependsOn copyShared }
@@ -94,7 +97,7 @@ tasks.named('compileJava') { dependsOn copyShared }
 processResources {
 	// Texts, item short names, the icon and the style sheet also come from the addon.
 	from("${addon}/resources/assets/kistenlagermod") {
-		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png',
+		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png', 'startbild/*',
 			'themes/vanilla/lss/lager.lss'
 		eachFile { it.path = it.path.replace('i18n/', 'lang/').replace('textures/', '')
 			.replace('themes/vanilla/lss/', '') }

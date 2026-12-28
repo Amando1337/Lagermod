@@ -1,7 +1,9 @@
 package de.amando.lagermod.startbild.mixin;
 
-import de.amando.lagermod.startbild.Startbild;
+import com.mojang.blaze3d.platform.NativeImage;
+import de.amando.lagermod.core.startbild.Startbild;
 import java.io.IOException;
+import java.io.InputStream;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
@@ -19,8 +21,10 @@ abstract class LogoTextureMixin {
   private void lagermod$logo(ResourceManager resources,
       CallbackInfoReturnable<TextureContents> info) throws IOException {
     if (Startbild.refresh()) {
-      info.setReturnValue(new TextureContents(Startbild.readLogo(),
-          new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0.0F)));
+      try (InputStream logo = Startbild.openLogo()) {
+        info.setReturnValue(new TextureContents(NativeImage.read(logo),
+            new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0.0F)));
+      }
     }
   }
 }

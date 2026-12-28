@@ -8,7 +8,7 @@ plugins {
 val versions = providers.gradleProperty("net.labymod.minecraft-versions").get().split(";")
 
 group = "de.amando"
-version = providers.environmentVariable("VERSION").getOrElse("2.16.0-beta.8")
+version = providers.environmentVariable("VERSION").getOrElse("2.17.0-beta.1")
 
 labyMod {
     defaultPackageName = "de.amando.lagermod"
@@ -53,7 +53,7 @@ subprojects {
 // Die fertige Datei heißt einfach lagermod.jar (statt lagermod-release.jar).
 val versionJar = layout.buildDirectory.file("libs/${project.name}-${project.version}.jar")
 val releaseJar = layout.buildDirectory.file("libs/${project.name}-release.jar")
-val finalJar = layout.buildDirectory.file("libs/${project.name}.jar")
+val finalJar = layout.buildDirectory.file("libs/lagermod.jar")
 tasks.matching { it.name == "createReleaseJar" }.configureEach {
     doLast {
         versionJar.get().asFile.delete()

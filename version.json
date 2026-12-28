@@ -1,13 +1,9 @@
 {
-  "version": "2.15.0",
+  "version": "2.16.0",
   "changes_de": [
-    "Wegweiser mit leuchtender Kiste und Pfeil",
-    "CB bei Kisten und Items",
-    "Schematics-Reiter"
+    "Hinweis im Lager (F8), wenn ein neues Update da ist"
   ],
   "changes_en": [
-    "Guide with glowing chest and arrow",
-    "CB for chests and items",
-    "Schematics tab"
+    "Notice in the storage (F8) when a new update is out"
   ]
 }

@@ -451,15 +451,9 @@ public class LagerScreen extends SimpleActivity {
     box.addId("lager-help-box");
 
     ComponentWidget title = ComponentWidget.component(Component.translatable(
-        "lagermod.update.title", Component.text(UpdateCheck.latest()),
-        Component.text(UpdateCheck.current())));
+        "lagermod.update.title", Component.text(UpdateCheck.latest())));
     title.addId("lager-update-title");
     box.addContent(title);
-
-    ComponentWidget whatsNew = ComponentWidget.component(
-        Component.translatable("lagermod.update.whats_new"));
-    whatsNew.addId("lager-help-step");
-    box.addContent(whatsNew);
 
     boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
     for (String change : UpdateCheck.changes(german)) {
@@ -468,9 +462,9 @@ public class LagerScreen extends SimpleActivity {
       box.addContent(line);
     }
 
-    ComponentWidget restart = ComponentWidget.component(
-        Component.translatable("lagermod.update.restart"));
-    restart.addId("lager-help-text");
+    ComponentWidget restart = ComponentWidget.component(Component.translatable(
+        "lagermod.update.restart", Component.text(UpdateCheck.current())));
+    restart.addId("lager-update-note");
     box.addContent(restart);
 
     HorizontalListWidget buttons = new HorizontalListWidget();
@@ -480,7 +474,7 @@ public class LagerScreen extends SimpleActivity {
           updateOpen = false;
           this.reload();
         });
-    close.addId("lager-help-btn-main");
+    close.addId("lager-help-btn");
     buttons.addEntry(close);
     box.addContent(buttons);
 

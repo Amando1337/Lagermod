@@ -397,9 +397,8 @@
   "lagermod.marker.top_up": "%s blocks to go · %s up",
   "lagermod.marker.top_down": "%s blocks to go · %s down",
   "lagermod.editor.updateHint": "Notice for new updates",
-  "lagermod.update.badge": "⬆ Update %s",
-  "lagermod.update.title": "New version %s is out (you have %s)",
-  "lagermod.update.whats_new": "What's new?",
-  "lagermod.update.restart": "Restart Minecraft and LabyMod installs the update by itself.",
-  "lagermod.update.later": "Later"
+  "lagermod.update.badge": "⬆ Update %s out",
+  "lagermod.update.title": "What's new in %s?",
+  "lagermod.update.restart": "You have %s. Restart Minecraft and the update is in.",
+  "lagermod.update.later": "Close"
 }

@@ -1136,17 +1136,17 @@
     text-alignment-x: center;
     text-alignment-y: center;
     height: 18;
-    width: 90;
+    width: 110;
     box-sizing: border-box;
     padding: 0;
     border-radius: 4;
-    background-color: #F97316;
+    background-color: #EAB308;
     text-color: #120E1C;
     font-size: 0.85;
 }
 
 .lager-btn-update:hover {
-    background-color: #FB923C;
+    background-color: #FACC15;
 }
 
 .lager-btn-update-active {
@@ -1154,6 +1154,11 @@
 }
 
 .lager-update-title {
-    text-color: #F97316;
+    text-color: #EAB308;
     font-size: 1.1;
+}
+
+.lager-update-note {
+    text-color: #B4B4C4;
+    font-size: 0.85;
 }

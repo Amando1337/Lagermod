@@ -19,7 +19,17 @@ public class StorageChest {
   private String category;
   private long lastChecked;
   private ChestLocation location;
+  /** Anzahl Slots der Kiste (27 oder 54) beim letzten Scan, 0 = unbekannt. */
+  private int slots;
+  /** Belegte Slots beim letzten Scan. */
+  private int usedSlots;
   private List<StoredItem> items = new ArrayList<>();
+  /** Art des Blocks beim Scan: Kiste, Fass, Shulkerbox, ... null = unbekannt. */
+  private String blockType;
+  /** CityBuild beim letzten Scan, z. B. "5". */
+  private String cb;
+  /** Schild an der Kiste steht schon (selbst abgehakt). */
+  private boolean signDone;
 
   public StorageChest() {
   }
@@ -58,9 +68,9 @@ public class StorageChest {
         && this.getPosition() == position;
   }
 
-  public StoredItem findItem(String name, String itemId) {
+  public StoredItem findItem(String name, String itemId, boolean custom) {
     for (StoredItem item : this.items) {
-      if (item.sameItem(name, itemId)) {
+      if (item.sameItem(name, itemId, custom)) {
         return item;
       }
     }
@@ -74,6 +84,89 @@ public class StorageChest {
         || this.getPosition().matches(q)
         || (this.name != null && this.name.toLowerCase(Locale.ROOT).contains(q))
         || (this.category != null && this.category.toLowerCase(Locale.ROOT).contains(q));
+  }
+
+  public void moveTo(String row, String number, ChestPosition position) {
+    this.row = clean(row);
+    this.number = clean(number);
+    this.position = position.key();
+  }
+
+  public void setName(String name) {
+    this.name = name == null || name.isBlank() ? null : name.trim();
+  }
+
+  public String getBlockType() {
+    return this.blockType;
+  }
+
+  public void setBlockType(String blockType) {
+    if (blockType != null && !blockType.isBlank()) {
+      this.blockType = blockType;
+    }
+  }
+
+  public String getCb() {
+    return this.cb;
+  }
+
+  public void setCb(String cb) {
+    if (cb != null && !cb.isBlank()) {
+      this.cb = cb.trim();
+    }
+  }
+
+  public boolean isSignDone() {
+    return this.signDone;
+  }
+
+  public void setSignDone(boolean signDone) {
+    this.signDone = signDone;
+  }
+
+  public void setCategory(String category) {
+    this.category = category == null || category.isBlank() ? null : category.trim();
+  }
+
+  public void setLocation(ChestLocation location) {
+    this.location = location;
+  }
+
+  /** Merkt sich beim Scan, wie viele Slots die Kiste hat und wie viele belegt sind. */
+  public void setSlots(int slots, int usedSlots) {
+    this.slots = Math.max(0, slots);
+    this.usedSlots = Math.max(0, Math.min(this.slots, usedSlots));
+  }
+
+  public int getSlots() {
+    return this.slots;
+  }
+
+  /** Freie Slots, oder -1, wenn die Kiste noch nie gescannt wurde. */
+  public int freeSlots() {
+    return this.slots <= 0 ? -1 : this.slots - this.usedSlots;
+  }
+
+  public boolean isFull() {
+    return this.slots > 0 && this.freeSlots() == 0;
+  }
+
+  /** Fast voll: höchstens 3 Slots frei. */
+  public boolean isNearlyFull() {
+    return this.slots > 0 && this.freeSlots() > 0 && this.freeSlots() <= 3;
+  }
+
+  /** Alter der Daten in Tagen, seit die Kiste zuletzt geprüft wurde. */
+  public long ageDays() {
+    return Math.max(0, (System.currentTimeMillis() - this.lastChecked) / 86_400_000L);
+  }
+
+  public int totalAmount() {
+    int total = 0;
+    for (StoredItem item : this.items) {
+      total = (int) Math.min(Integer.MAX_VALUE, (long) total + item.getAmount());
+    }
+    return total;
   }
 
   public void touch() {

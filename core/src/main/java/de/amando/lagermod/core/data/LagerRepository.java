@@ -240,9 +240,9 @@ public final class LagerRepository {
         chest = new StorageChest(entry.row, entry.chest, position);
         storage.getChests().add(chest);
       }
-      StoredItem item = chest.findItem(entry.item, null);
+      StoredItem item = chest.findItem(entry.item, null, false);
       if (item == null) {
-        chest.getItems().add(new StoredItem(entry.item, null, entry.amount));
+        chest.getItems().add(new StoredItem(entry.item, null, entry.amount, false));
       } else {
         item.setAmount(item.getAmount() + entry.amount);
       }

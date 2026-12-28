@@ -14,6 +14,8 @@ public class LagerStore {
   private int version = CURRENT_VERSION;
   private String activeStorage;
   private List<Storage> storages = new ArrayList<>();
+  /** HUD-Tafeln, für alle Lager gleich. Leer = noch nicht aus den alten Einstellungen übernommen. */
+  private List<HudPanel> hudPanels = new ArrayList<>();
 
   /** Macht eine (evtl. unvollständig geladene) Datei gültig. */
   public void repair() {
@@ -30,6 +32,13 @@ public class LagerStore {
     if (this.findStorage(this.activeStorage) == null) {
       this.activeStorage = this.storages.get(0).getId();
     }
+    if (this.hudPanels == null) {
+      this.hudPanels = new ArrayList<>();
+    }
+    this.hudPanels.removeIf(panel -> panel == null);
+    for (HudPanel panel : this.hudPanels) {
+      panel.repair();
+    }
     this.version = CURRENT_VERSION;
   }
 
@@ -45,9 +54,23 @@ public class LagerStore {
     return null;
   }
 
+  public void setActiveStorage(String id) {
+    if (this.findStorage(id) != null) {
+      this.activeStorage = id;
+    }
+  }
+
   public Storage getActiveStorage() {
     Storage active = this.findStorage(this.activeStorage);
     return active != null ? active : this.storages.get(0);
+  }
+
+  public List<HudPanel> getHudPanels() {
+    return this.hudPanels;
+  }
+
+  void setHudPanels(List<HudPanel> panels) {
+    this.hudPanels = panels;
   }
 
   public int getVersion() {

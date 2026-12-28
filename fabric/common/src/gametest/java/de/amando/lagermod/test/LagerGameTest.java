@@ -1,5 +1,6 @@
 package de.amando.lagermod.test;
 
+import de.amando.lagermod.core.update.UpdateCheck;
 import de.amando.lagermod.fabric.ActivityScreen;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
 import de.amando.lagermod.laby.util.I18n;
@@ -12,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -56,6 +58,7 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.guide(world);
       this.hudEditor();
       this.command();
+      this.updateNotice();
     }
   }
 
@@ -242,7 +245,48 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.expectWindow(false);
   }
 
+  /** Tut so, als wäre eine neuere Version online. Ohne sie darf kein Hinweis da sein. */
+  private void updateNotice() {
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    this.check(!this.hasId("lager-btn-update"), "Update-Hinweis, obwohl es kein Update gibt");
+    this.press(Keys.F8);
+    this.game.runOnClient(client -> {
+      // Die Neuigkeiten richten sich nach der Sprache des Computers
+      Locale.setDefault(LANGUAGE.startsWith("de") ? Locale.GERMANY : Locale.US);
+      setUpdate("changesDe", List.of("Hier steht, was neu ist", "Noch eine Neuigkeit"));
+      setUpdate("changesEn", List.of("Here you see what is new", "One more new thing"));
+      setUpdate("fabricUrl", "https://www.curseforge.com/minecraft/mc-mods/lagermod");
+      setUpdate("latest", "1.1.0");
+    });
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    this.picture("60-update-knopf");
+    this.clickId("lager-btn-update");
+    this.check(this.hasId("lager-btn-update-open"), "Der Knopf zu CurseForge fehlt");
+    this.picture("61-update-box");
+    this.clickText("lagermod.update.later");
+    this.check(!this.hasId("lager-btn-update-open"), "Die Update-Box ist noch offen");
+    this.press(Keys.F8);
+    this.expectWindow(false);
+  }
+
+  private static void setUpdate(String field, Object value) {
+    try {
+      var target = UpdateCheck.class.getDeclaredField(field);
+      target.setAccessible(true);
+      target.set(null, value);
+    } catch (ReflectiveOperationException exception) {
+      throw new AssertionError(exception);
+    }
+  }
+
   // ----- Hilfen -----
+
+  private boolean hasId(String id) {
+    return this.game.computeOnClient(
+        client -> allWidgets().stream().anyMatch(widget -> widget.hasId(id)));
+  }
 
   private void press(int key) {
     this.game.getInput().pressKey(key);

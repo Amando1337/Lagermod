@@ -66,6 +66,8 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.updateNotice();
       this.updateColor();
       this.startScreen();
+    } catch (ReflectiveOperationException | IOException exception) {
+      throw new AssertionError(exception);
     }
   }
 
@@ -292,7 +294,7 @@ public final class LagerGameTest implements FabricClientGameTest {
   }
 
   /** Farbe vom Update-Knopf im HUD-Editor auf Türkis stellen und im Lager ansehen. */
-  private void updateColor() {
+  private void updateColor() throws ReflectiveOperationException, IOException {
     this.press(Keys.F9);
     this.expectWindow(true);
     this.game.runOnClient(client -> {
@@ -322,12 +324,8 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.picture("64-update-knopf-tuerkis");
     this.press(Keys.F8);
     this.expectWindow(false);
-    try {
-      String saved = Files.readString(Path.of("config", "lagermod", "einstellungen.json"));
-      this.check(saved.contains(String.valueOf(0x22D3EE)), "Die Farbe wurde nicht gespeichert");
-    } catch (IOException exception) {
-      throw new UncheckedIOException(exception);
-    }
+    String saved = Files.readString(Path.of("config", "lagermod", "einstellungen.json"));
+    this.check(saved.contains(String.valueOf(0x22D3EE)), "Die Farbe wurde nicht gespeichert");
   }
 
   private static Object editor() {

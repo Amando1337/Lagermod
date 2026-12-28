@@ -331,7 +331,18 @@ public class LagerScreen extends SimpleActivity {
             this.reload();
           });
       update.addId(updateOpen ? "lager-btn-update-active" : "lager-btn-update");
-      actions.addEntry(update);
+      if (this.addon.configuration().updateGlow().get()) {
+        // Leuchtender Rand: halbdurchsichtige gelbe Fläche hinter dem Knopf
+        DivWidget glowOuter = new DivWidget();
+        glowOuter.addId("lager-upd-glow-outer");
+        DivWidget glow = new DivWidget();
+        glow.addId("lager-upd-glow");
+        glow.addChild(update);
+        glowOuter.addChild(glow);
+        actions.addEntry(glowOuter);
+      } else {
+        actions.addEntry(update);
+      }
     }
 
     if (this.scan == null && this.addon.configuration().helpButton().get()) {

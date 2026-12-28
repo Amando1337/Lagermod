@@ -85,6 +85,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> helpSeen = new ConfigProperty<>(false);
   /** Orangenes Schild im Lager, wenn eine neuere Version da ist. */
   private final ConfigProperty<Boolean> updateHint = new ConfigProperty<>(true);
+  /** Leuchtender Rand um den Update-Knopf. */
+  private final ConfigProperty<Boolean> updateGlow = new ConfigProperty<>(true);
   /** Uhrzeit und Datum im HUD: was angezeigt wird. */
   private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
@@ -270,6 +272,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> helpButton() {
     return this.helpButton;
+  }
+
+  public ConfigProperty<Boolean> updateGlow() {
+    return this.updateGlow;
   }
 
   public ConfigProperty<Boolean> updateHint() {

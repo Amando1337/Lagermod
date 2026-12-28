@@ -102,7 +102,9 @@ public final class HorizontalListWidget extends Widget {
     float x = left;
     for (int i = 0; i < widths.length; i++) {
       Widget child = children.get(i);
-      child.place(x, top, widths[i], child.heightIn(widths[i], innerHeight));
+      float height = child.heightIn(widths[i], innerHeight);
+      // Höher als die Zeile (leuchtender Rand): oben und unten gleich weit herausragen lassen
+      child.place(x, top + Math.min(0.0F, (innerHeight - height) / 2.0F), widths[i], height);
       x += widths[i] + gap;
     }
   }

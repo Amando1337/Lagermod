@@ -9,3 +9,8 @@
 .lager-upd-box {
     width: 330;
 }
+
+.lager-upd-title,
+.lager-upd-arrow {
+    text-alignment-y: center;
+}

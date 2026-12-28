@@ -39,13 +39,21 @@ public final class Style implements Cloneable {
   public int cursorColor = 0xFFFFFFFF;
   public float fontSize = 1.0F;
   public boolean shadow;
+  /** Erhabener Knopf mit dunklem Rand; seine Schriftfarbe ist {@link #raisedTextColor}. */
+  public boolean raised;
+  public int raisedTextColor = 0xFFEDEEF2;
   public Align textAlignX = Align.START;
   public Align textAlignY = Align.START;
 
   public Style withTextColor(int color) {
+    return this.withText(color, this.fontSize);
+  }
+
+  public Style withText(int color, float size) {
     try {
       Style copy = (Style) this.clone();
       copy.textColor = color;
+      copy.fontSize = size;
       return copy;
     } catch (CloneNotSupportedException exception) {
       throw new IllegalStateException(exception);
@@ -76,6 +84,8 @@ public final class Style implements Cloneable {
       case "cursor-color" -> this.cursorColor = color(value);
       case "font-size" -> this.fontSize = Float.parseFloat(value);
       case "shadow" -> this.shadow = Boolean.parseBoolean(value);
+      case "raised" -> this.raised = Boolean.parseBoolean(value);
+      case "raised-text-color" -> this.raisedTextColor = color(value);
       case "text-alignment-x" -> this.textAlignX = align(value);
       case "text-alignment-y" -> this.textAlignY = align(value);
       default -> {

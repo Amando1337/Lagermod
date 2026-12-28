@@ -201,11 +201,15 @@ public abstract class Widget {
     float mouseY = (float) mouse.getYDouble();
     boolean hover = this.contains(mouseX, mouseY);
     Style current = hover ? this.hoverStyle : this.style;
+    this.renderBackground(canvas, current, hover);
+    this.renderContent(canvas, mouse, current);
+  }
+
+  protected void renderBackground(ScreenCanvas canvas, Style current, boolean hover) {
     if ((current.background >>> 24) != 0) {
       canvas.submitRelativeRoundedRect(this.x, this.y, this.width, this.height,
           current.background, new RoundedData(current.radius, 0.0F, 0));
     }
-    this.renderContent(canvas, mouse, current);
   }
 
   protected void renderContent(ScreenCanvas canvas, MutableMouse mouse, Style current) {

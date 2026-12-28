@@ -2,6 +2,7 @@
 
 /* Die Schild-Zeilen sind anklickbar, sollen aber wie Text auf dem Holz aussehen */
 .lager-sign-line {
+    raised: false;
     background-color: rgba(0, 0, 0, 0);
 }
 
@@ -13,4 +14,37 @@
 .lager-upd-title,
 .lager-upd-arrow {
     text-alignment-y: center;
+}
+
+/* Knöpfe und Felder wie im LabyMod-Design von Amando. Hier bleibt die Farbe, sie sagt etwas aus */
+.lager-map-cell,
+.lager-map-cell-warn,
+.lager-map-cell-full,
+.lager-map-cell-empty,
+.lager-schem-thumb-empty {
+    raised: false;
+}
+
+.lager-tab-active,
+.lager-tab-help,
+.lager-chip-active,
+.lager-btn-active,
+.lager-btn-help-active,
+.lager-btn-update-active {
+    raised-text-color: #22D3EE;
+}
+
+.lager-btn-undo-off {
+    raised-text-color: #6B7080;
+}
+
+.lager-field,
+.lager-field-amount {
+    font-size: 1;
+    padding: 0 5;
+    text-alignment-x: left;
+}
+
+.lager-search {
+    padding: 0 5;
 }

@@ -6,6 +6,7 @@ import de.amando.lagermod.laby.client.component.Component;
 import de.amando.lagermod.laby.client.gfx.pipeline.renderer.text.TextRenderingOptions;
 import de.amando.lagermod.laby.client.gui.mouse.MutableMouse;
 import de.amando.lagermod.laby.client.gui.screen.state.ClipShape;
+import de.amando.lagermod.laby.client.gui.screen.state.RoundedData;
 import de.amando.lagermod.laby.client.gui.screen.state.ScreenCanvas;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
 import de.amando.lagermod.laby.client.gui.screen.widget.widgets.TextLine;
@@ -16,6 +17,12 @@ import net.minecraft.client.Minecraft;
 public final class TextFieldWidget extends Widget {
 
   private static final int MAX_LENGTH = 256;
+  private static final int EDGE = 0xFF04060B;
+  private static final int SIDE = 0xFF292639;
+  private static final int TOP = 0xFF1F1F2B;
+  private static final int SHADE = 0xFF120F1A;
+  private static final int BOTTOM = 0xFF363445;
+  private static final int BODY = 0xFF1E192C;
 
   private Component placeholder = Component.empty();
   private String text = "";
@@ -160,14 +167,29 @@ public final class TextFieldWidget extends Widget {
     return 14.0F;
   }
 
+  /** Vertieftes Feld: dunkler Rand, oben Schatten, unten helle Kante. */
+  @Override
+  protected void renderBackground(ScreenCanvas canvas, Style current, boolean hover) {
+    RoundedData flat = new RoundedData(3.0F, 0.0F, 0);
+    canvas.submitRelativeRoundedRect(this.x, this.y, this.width, this.height,
+        this.focused ? current.cursorColor : EDGE, new RoundedData(4.0F, 0.0F, 0));
+    float left = this.x + 1.0F;
+    float inner = this.width - 2.0F;
+    float tall = this.height - 2.0F;
+    canvas.submitRelativeRoundedRect(left, this.y + 1.0F, inner, tall, BOTTOM, flat);
+    canvas.submitRelativeRoundedRect(left, this.y + 1.0F, inner, tall - 1.0F, SIDE, flat);
+    canvas.submitRelativeRoundedRect(left, this.y + 1.0F, inner, 4.0F, TOP,
+        new RoundedData(2.0F, 0.0F, 0));
+    canvas.submitRelativeRoundedRect(left + 1.0F, this.y + 2.0F, inner - 2.0F, tall - 2.0F,
+        SHADE, new RoundedData(2.0F, 0.0F, 0));
+    canvas.submitRelativeRoundedRect(left + 1.0F, this.y + 3.0F, inner - 2.0F, tall - 3.0F,
+        BODY, new RoundedData(2.0F, 0.0F, 0));
+  }
+
   @Override
   protected void renderContent(ScreenCanvas canvas, MutableMouse mouse, Style current) {
     float size = current.fontSize;
     float textY = this.y + (this.height - TextLine.HEIGHT * size) / 2.0F;
-    if (this.focused) {
-      canvas.submitRelativeOutlineRect(this.x, this.y, this.width, this.height, 0.5F,
-          current.cursorColor, current.cursorColor);
-    }
     if (this.text.isEmpty() && !this.focused) {
       Style hint = current.withTextColor(current.placeholderColor);
       TextLine.draw(canvas, this.placeholder, hint, this.x, this.y, this.width, this.height);

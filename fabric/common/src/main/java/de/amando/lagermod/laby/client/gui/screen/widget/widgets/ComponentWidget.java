@@ -33,6 +33,10 @@ public class ComponentWidget extends Widget {
     return this.component.plain();
   }
 
+  protected Component component() {
+    return this.component;
+  }
+
   boolean isRightAligned() {
     return this.style().right != null;
   }

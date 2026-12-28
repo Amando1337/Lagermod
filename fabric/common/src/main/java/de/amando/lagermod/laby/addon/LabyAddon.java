@@ -6,6 +6,7 @@ import de.amando.lagermod.laby.api.LabyAPI;
 import de.amando.lagermod.laby.client.chat.command.Command;
 import de.amando.lagermod.laby.configuration.exception.ConfigurationSaveException;
 import de.amando.lagermod.laby.event.EventBus;
+import de.amando.lagermod.laby.models.addon.info.InstalledAddonInfo;
 import de.amando.lagermod.laby.util.logging.Logging;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -48,6 +49,10 @@ public abstract class LabyAddon<T extends AddonConfig> {
 
   public Logging logger() {
     return this.logger;
+  }
+
+  public InstalledAddonInfo addonInfo() {
+    return new InstalledAddonInfo();
   }
 
   public LabyAPI labyAPI() {

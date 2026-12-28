@@ -407,5 +407,6 @@
   "lagermod.update.headline": "Neues Update da!",
   "lagermod.update.you_have": "Du hast %s",
   "lagermod.update.new_version": "Neu: %s",
-  "lagermod.update.whats_new": "Was ist neu?"
+  "lagermod.update.whats_new": "Was ist neu?",
+  "lagermod.editor.updateGlow": "Update-Knopf leuchten lassen"
 }

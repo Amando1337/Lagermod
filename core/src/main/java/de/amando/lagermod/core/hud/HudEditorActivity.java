@@ -353,6 +353,8 @@ public class HudEditorActivity extends Activity {
         config.helpButton()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.updateHint"),
         config.updateHint()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.updateGlow"),
+        config.updateGlow()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockTime"),
         config.clockTime()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockSeconds"),

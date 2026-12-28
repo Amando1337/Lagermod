@@ -87,6 +87,8 @@ public class LagerConfig extends AddonConfig {
   private final ConfigProperty<Boolean> updateHint = new ConfigProperty<>(true);
   /** Leuchtender Rand um den Update-Knopf. */
   private final ConfigProperty<Boolean> updateGlow = new ConfigProperty<>(true);
+  /** Farbe vom Update-Knopf und seinem Leuchten (eine der Farben aus HudPanel.TITLE_COLORS). */
+  private final ConfigProperty<Integer> updateColor = new ConfigProperty<>(0xF97316);
   /** Uhrzeit und Datum im HUD: was angezeigt wird. */
   private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
@@ -272,6 +274,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> helpButton() {
     return this.helpButton;
+  }
+
+  public ConfigProperty<Integer> updateColor() {
+    return this.updateColor;
   }
 
   public ConfigProperty<Boolean> updateGlow() {

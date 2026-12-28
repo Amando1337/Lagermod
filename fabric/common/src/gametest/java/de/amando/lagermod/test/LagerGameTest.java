@@ -64,6 +64,7 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.hudEditor();
       this.command();
       this.updateNotice();
+      this.updateColor();
       this.startScreen();
     }
   }
@@ -288,6 +289,75 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.check(!this.hasId("lager-btn-update-open"), "Die Update-Box ist noch offen");
     this.press(Keys.F8);
     this.expectWindow(false);
+  }
+
+  /** Farbe vom Update-Knopf im HUD-Editor auf Türkis stellen und im Lager ansehen. */
+  private void updateColor() {
+    this.press(Keys.F9);
+    this.expectWindow(true);
+    this.game.runOnClient(client -> {
+      Object editor = editor();
+      float y = (float) field(colorRow(editor), "y").get(colorRow(editor));
+      field(editor, "scroll").set(editor, y - (float) field(editor, "contentTop").get(editor) - 60);
+    });
+    this.game.waitTicks(3);
+    this.picture("62-farbe-orange");
+    // Zweites Farbfeld: Türkis
+    float[] place = this.game.computeOnClient(client -> {
+      Object editor = editor();
+      var rowX = editor.getClass().getDeclaredMethod("rowX");
+      rowX.setAccessible(true);
+      Object row = colorRow(editor);
+      return new float[] {(float) rowX.invoke(editor) + 19, (float) field(row, "y").get(row) + 5};
+    });
+    this.moveMouse(place[0], place[1]);
+    this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
+    this.game.waitTicks(3);
+    this.picture("63-farbe-tuerkis");
+    this.press(Keys.F9);
+    this.expectWindow(false);
+    this.press(Keys.F8);
+    this.expectWindow(true);
+    this.check(this.hasId("lager-upd-pill-c1"), "Der Update-Knopf hat nicht die neue Farbe");
+    this.picture("64-update-knopf-tuerkis");
+    this.press(Keys.F8);
+    this.expectWindow(false);
+    try {
+      String saved = Files.readString(Path.of("config", "lagermod", "einstellungen.json"));
+      this.check(saved.contains(String.valueOf(0x22D3EE)), "Die Farbe wurde nicht gespeichert");
+    } catch (IOException exception) {
+      throw new UncheckedIOException(exception);
+    }
+  }
+
+  private static Object editor() {
+    return ((ActivityScreen) Compat.currentScreen()).activity();
+  }
+
+  /** Die Zeile mit den Farbfeldern steht direkt unter ihrer Überschrift. */
+  private static Object colorRow(Object editor) throws ReflectiveOperationException {
+    List<?> rows = (List<?>) field(editor, "rows").get(editor);
+    for (int i = 0; i < rows.size(); i++) {
+      if (rows.get(i).getClass().getSimpleName().equals("HintRow")
+          && field(rows.get(i), "key").get(rows.get(i)).equals("lagermod.editor.updateColor")) {
+        return rows.get(i + 1);
+      }
+    }
+    throw new AssertionError("Die Farbe vom Update-Knopf fehlt im HUD-Editor");
+  }
+
+  private static java.lang.reflect.Field field(Object target, String name)
+      throws NoSuchFieldException {
+    for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+      try {
+        java.lang.reflect.Field found = type.getDeclaredField(name);
+        found.setAccessible(true);
+        return found;
+      } catch (NoSuchFieldException exception) {
+        // In der Oberklasse weitersuchen
+      }
+    }
+    throw new NoSuchFieldException(name);
   }
 
   /** Eigenes Ladebild: am Anfang aus, im HUD-Editor einschalten, neu laden und ansehen. */

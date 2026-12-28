@@ -474,7 +474,9 @@ public class LagerScreen extends SimpleActivity {
         ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
         UpdateCheck::openDownloadPage);
     open.addId("lager-btn-update-open");
-    buttons.addEntry(open);
+    if (UpdateCheck.hasDownloadPage()) {
+      buttons.addEntry(open);
+    }
     ButtonWidget close = ButtonWidget.component(Component.translatable("lagermod.update.later"),
         () -> {
           updateOpen = false;

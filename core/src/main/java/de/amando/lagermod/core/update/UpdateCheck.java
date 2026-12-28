@@ -29,7 +29,8 @@ public final class UpdateCheck {
   private static volatile boolean started;
   /** Wohin der Knopf führt; kann in version.json geändert werden, ohne neue Version. */
   private static volatile String labyUrl = "https://laby.net/addon/kistenlagermod";
-  private static volatile String fabricUrl = "https://www.curseforge.com/minecraft/mc-mods/lagermod";
+  /** Fabric: nur wenn in version.json gesetzt (keine geratene Adresse). */
+  private static volatile String fabricUrl;
 
   private UpdateCheck() {
   }
@@ -59,11 +60,17 @@ public final class UpdateCheck {
   private static void parse(String body) {
     try {
       JsonObject json = JsonParser.parseString(body).getAsJsonObject();
-      changesDe = list(json.get("changes_de"));
-      changesEn = list(json.get("changes_en"));
       labyUrl = url(json.get("laby_url"), labyUrl);
       fabricUrl = url(json.get("fabric_url"), fabricUrl);
-      latest = json.get("version").getAsString().trim();
+      // Fabric hat eine eigene Versionsreihe: ohne fabric_version kein Hinweis
+      String prefix = isLabyMod() ? "" : "fabric_";
+      JsonElement version = json.get(prefix + "version");
+      if (version == null || !version.isJsonPrimitive()) {
+        return;
+      }
+      changesDe = list(json.get(prefix + "changes_de"));
+      changesEn = list(json.get(prefix + "changes_en"));
+      latest = version.getAsString().trim();
     } catch (Exception ignored) {
       // kaputte Datei: kein Hinweis
     }
@@ -89,8 +96,16 @@ public final class UpdateCheck {
     return isLabyMod() ? labyUrl : fabricUrl;
   }
 
+  /** Gibt es eine Seite für den Knopf? (Fabric erst, wenn fabric_url gesetzt ist.) */
+  public static boolean hasDownloadPage() {
+    return downloadUrl() != null;
+  }
+
   /** Öffnet die Seite im Browser (nur nach Klick des Spielers). */
   public static void openDownloadPage() {
+    if (!hasDownloadPage()) {
+      return;
+    }
     try {
       net.labymod.api.models.OperatingSystem.getPlatform().openUrl(downloadUrl());
     } catch (Exception ignored) {

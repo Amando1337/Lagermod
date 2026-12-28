@@ -395,5 +395,11 @@
   "lagermod.marker.top_arrived": "✔ Angekommen: %s",
   "lagermod.marker.top_way": "noch %s Blöcke",
   "lagermod.marker.top_up": "noch %s Blöcke · %s höher",
-  "lagermod.marker.top_down": "noch %s Blöcke · %s tiefer"
+  "lagermod.marker.top_down": "noch %s Blöcke · %s tiefer",
+  "lagermod.editor.updateHint": "Hinweis bei neuem Update",
+  "lagermod.update.badge": "⬆ Update %s",
+  "lagermod.update.title": "Neue Version %s ist da (du hast %s)",
+  "lagermod.update.whats_new": "Was ist neu?",
+  "lagermod.update.restart": "Starte Minecraft neu, dann holt LabyMod das Update von selbst.",
+  "lagermod.update.later": "Später"
 }

@@ -1,0 +1,13 @@
+{
+  "version": "2.15.0",
+  "changes_de": [
+    "Wegweiser mit leuchtender Kiste und Pfeil",
+    "CB bei Kisten und Items",
+    "Schematics-Reiter"
+  ],
+  "changes_en": [
+    "Guide with glowing chest and arrow",
+    "CB for chests and items",
+    "Schematics tab"
+  ]
+}

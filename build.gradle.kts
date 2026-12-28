@@ -8,7 +8,7 @@ plugins {
 val versions = providers.gradleProperty("net.labymod.minecraft-versions").get().split(";")
 
 group = "de.amando"
-version = providers.environmentVariable("VERSION").getOrElse("2.15.0")
+version = providers.environmentVariable("VERSION").getOrElse("2.16.0-beta.1")
 
 labyMod {
     defaultPackageName = "de.amando.lagermod"
@@ -30,8 +30,8 @@ labyMod {
         description = "Lagerverwaltung für OPSUCHT: Kisten eintragen, Items finden, Bestand im Blick / Storage manager for OPSUCHT"
         minecraftVersion = "1.21.11<26.4"
         version = rootProject.version.toString()
-        // LagerMod speichert lager.json, Backups und Schematics als Dateien
-        permission(AddonPermission.FILE_SYSTEM)
+        // Dateien: lager.json, Backups, Schematics. Internet: nur version.json lesen (Update-Hinweis)
+        permission(AddonPermission.FILE_SYSTEM, AddonPermission.EXTERNAL_SERVERS_GET)
     }
 }
 

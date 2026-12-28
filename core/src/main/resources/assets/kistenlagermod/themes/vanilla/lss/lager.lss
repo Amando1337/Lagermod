@@ -1130,3 +1130,30 @@
 .lager-help-btn-main:hover {
     background-color: #9333EA;
 }
+
+.lager-btn-update,
+.lager-btn-update-active {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    height: 18;
+    width: 90;
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 4;
+    background-color: #F97316;
+    text-color: #120E1C;
+    font-size: 0.85;
+}
+
+.lager-btn-update:hover {
+    background-color: #FB923C;
+}
+
+.lager-btn-update-active {
+    background-color: #22D3EE;
+}
+
+.lager-update-title {
+    text-color: #F97316;
+    font-size: 1.1;
+}

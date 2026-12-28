@@ -323,14 +323,19 @@ public class LagerScreen extends SimpleActivity {
     }
 
     if (this.scan == null && this.updateShown()) {
-      ButtonWidget update = ButtonWidget.component(Component.translatable(
-          "lagermod.update.badge", Component.text(UpdateCheck.latest())), () -> {
-            this.keepForm();
-            updateOpen = !updateOpen;
-            helpStep = 0;
-            this.reload();
-          });
-      update.addId(updateOpen ? "lager-btn-update-active" : "lager-btn-update");
+      // Eigenes oranges Schild statt ButtonWidget: Themes wie LabySky färben Knöpfe sonst grau
+      DivWidget update = new DivWidget();
+      update.addId(updateOpen ? "lager-upd-pill-active" : "lager-upd-pill");
+      ComponentWidget updateText = ComponentWidget.component(Component.translatable(
+          "lagermod.update.badge", Component.text(UpdateCheck.latest())));
+      updateText.addId("lager-upd-pill-text");
+      update.addChild(updateText);
+      update.setPressable(() -> {
+        this.keepForm();
+        updateOpen = !updateOpen;
+        helpStep = 0;
+        this.reload();
+      });
       if (this.addon.configuration().updateGlow().get()) {
         // Leuchtender Rand: halbdurchsichtige gelbe Fläche hinter dem Knopf
         DivWidget glowOuter = new DivWidget();

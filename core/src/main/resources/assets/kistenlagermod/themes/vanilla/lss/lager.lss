@@ -1344,7 +1344,7 @@
 .lager-upd-glow-outer {
     width: 118;
     height: 26;
-    background-color: rgba(234, 179, 8, 0.18);
+    background-color: rgba(249, 115, 22, 0.07);
     border-radius: 8;
 }
 
@@ -1355,14 +1355,43 @@
     alignment-y: center;
     width: 114;
     height: 22;
-    background-color: rgba(234, 179, 8, 0.45);
+    background-color: rgba(249, 115, 22, 0.22);
     border-radius: 6;
 }
 
-.lager-upd-glow .lager-btn-update,
-.lager-upd-glow .lager-btn-update-active {
+.lager-upd-glow .lager-upd-pill,
+.lager-upd-glow .lager-upd-pill-active {
     left: 50%;
     top: 50%;
     alignment-x: center;
     alignment-y: center;
+}
+
+/* Update-Schild (2.17.0-beta.2): orange wie Vorschau B, als DivWidget, damit kein Theme es grau färbt */
+.lager-upd-pill,
+.lager-upd-pill-active {
+    width: 110;
+    height: 18;
+    background-color: #F97316;
+    border-radius: 9;
+}
+
+.lager-upd-pill:hover {
+    background-color: #FB923C;
+}
+
+.lager-upd-pill-active {
+    background-color: #22D3EE;
+}
+
+.lager-upd-pill-text {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #FFFFFF;
+    font-size: 0.85;
+    shadow: false;
 }

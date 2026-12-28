@@ -1,4 +1,5 @@
-rootProject.name = "lagermod"
+// Muss genau der Namespace sein, sonst laden die Mixins (Startbild) außerhalb der Entwicklung nicht
+rootProject.name = "kistenlagermod"
 
 pluginManagement {
     repositories {

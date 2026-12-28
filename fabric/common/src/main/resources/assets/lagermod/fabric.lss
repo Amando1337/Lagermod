@@ -4,3 +4,8 @@
 .lager-sign-line {
     background-color: rgba(0, 0, 0, 0);
 }
+
+/* Der Hinweis auf CurseForge ist länger als der Neustart-Hinweis in LabyMod */
+.lager-upd-box {
+    width: 330;
+}

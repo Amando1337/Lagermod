@@ -254,8 +254,10 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.game.runOnClient(client -> {
       // Die Neuigkeiten richten sich nach der Sprache des Computers
       Locale.setDefault(LANGUAGE.startsWith("de") ? Locale.GERMANY : Locale.US);
-      setUpdate("changesDe", List.of("Hier steht, was neu ist", "Noch eine Neuigkeit"));
-      setUpdate("changesEn", List.of("Here you see what is new", "One more new thing"));
+      setUpdate("changesDe", List.of("Hinweis im Lager (F8), wenn ein neues Update da ist",
+          "Der Knopf führt direkt zu CurseForge"));
+      setUpdate("changesEn", List.of("Notice in the storage (F8) when a new update is out",
+          "The button takes you straight to CurseForge"));
       setUpdate("fabricUrl", "https://www.curseforge.com/minecraft/mc-mods/lagermod");
       setUpdate("latest", "1.1.0");
     });
@@ -263,6 +265,8 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.expectWindow(true);
     this.picture("60-update-knopf");
     this.clickId("lager-btn-update");
+    String version = this.game.computeOnClient(client -> UpdateCheck.current());
+    this.check(version.matches("[0-9.]+(-beta\\.[0-9]+)?"), "Falsche Version: " + version);
     this.check(this.hasId("lager-btn-update-open"), "Der Knopf zu CurseForge fehlt");
     this.picture("61-update-box");
     this.clickText("lagermod.update.later");

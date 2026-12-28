@@ -395,5 +395,13 @@
   "lagermod.marker.top_arrived": "✔ Angekommen: %s",
   "lagermod.marker.top_way": "noch %s Blöcke",
   "lagermod.marker.top_up": "noch %s Blöcke · %s höher",
-  "lagermod.marker.top_down": "noch %s Blöcke · %s tiefer"
+  "lagermod.marker.top_down": "noch %s Blöcke · %s tiefer",
+  "lagermod.editor.updateHint": "Hinweis bei neuem Update",
+  "lagermod.update.badge": "⬆ Update %s da",
+  "lagermod.update.title": "Was ist neu in %s?",
+  "lagermod.update.restart": "Du hast %s. Starte Minecraft neu, dann ist das Update drin.",
+  "lagermod.update.later": "Schließen",
+  "lagermod.update.open_laby": "Zur LabyMod-Seite",
+  "lagermod.update.open_fabric": "Zu CurseForge",
+  "lagermod.update.restart_fabric": "Du hast %s. Lade die neue Datei bei CurseForge herunter und lege sie in deinen mods-Ordner."
 }

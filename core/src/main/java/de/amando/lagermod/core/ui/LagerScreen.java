@@ -1,5 +1,7 @@
 package de.amando.lagermod.core.ui;
 
+import de.amando.lagermod.core.update.UpdateCheck;
+
 import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.data.ChangeResult;
 import de.amando.lagermod.core.LagerConfig;
@@ -108,6 +110,8 @@ public class LagerScreen extends SimpleActivity {
   private static String cbFilter;
   /** Kurze Hilfe: 0 = zu, sonst Schritt 1 bis HELP_STEPS. */
   private static int helpStep;
+  /** Box "Neue Version" statt des Reiter-Inhalts. */
+  private static boolean updateOpen;
   private static final int HELP_STEPS = 4;
 
   private final LagerAddon addon;
@@ -232,7 +236,9 @@ public class LagerScreen extends SimpleActivity {
       this.buildScanView(root);
     } else {
       root.addContent(this.buildTabs());
-      if (helpStep > 0) {
+      if (updateOpen && this.updateShown()) {
+        this.buildUpdateView(root);
+      } else if (helpStep > 0) {
         this.buildHelpView(root);
       } else switch (this.tab) {
         case ITEMS, CHESTS -> this.buildStockView(root);
@@ -316,10 +322,23 @@ public class LagerScreen extends SimpleActivity {
       actions.addEntry(badge);
     }
 
+    if (this.scan == null && this.updateShown()) {
+      ButtonWidget update = ButtonWidget.component(Component.translatable(
+          "lagermod.update.badge", Component.text(UpdateCheck.latest())), () -> {
+            this.keepForm();
+            updateOpen = !updateOpen;
+            helpStep = 0;
+            this.reload();
+          });
+      update.addId(updateOpen ? "lager-btn-update-active" : "lager-btn-update");
+      actions.addEntry(update);
+    }
+
     if (this.scan == null && this.addon.configuration().helpButton().get()) {
       ButtonWidget help = ButtonWidget.component(Component.text("?"), () -> {
         this.keepForm();
         helpStep = helpStep > 0 ? 0 : 1;
+        updateOpen = false;
         this.reload();
       });
       help.addId(helpStep > 0 ? "lager-btn-help-active" : "lager-btn-help");
@@ -417,6 +436,58 @@ public class LagerScreen extends SimpleActivity {
           || value == Tab.TOOLS || value == Tab.SIGNS || value == Tab.SCHEMATICS;
       default -> false;
     };
+  }
+
+  private boolean updateShown() {
+    return this.addon.configuration().updateHint().get() && UpdateCheck.available();
+  }
+
+  /** Kleine Box: neue Version, was neu ist, und dass ein Neustart reicht. */
+  private void buildUpdateView(FlexibleContentWidget root) {
+    DivWidget area = new DivWidget();
+    area.addId("lager-help-area");
+    FlexibleContentWidget box = new FlexibleContentWidget();
+    box.orientation().set(FlexibleContentOrientation.VERTICAL);
+    box.addId("lager-help-box");
+
+    ComponentWidget title = ComponentWidget.component(Component.translatable(
+        "lagermod.update.title", Component.text(UpdateCheck.latest())));
+    title.addId("lager-update-title");
+    box.addContent(title);
+
+    boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+    for (String change : UpdateCheck.changes(german)) {
+      ComponentWidget line = ComponentWidget.component(Component.text("• " + change));
+      line.addId("lager-help-text");
+      box.addContent(line);
+    }
+
+    ComponentWidget restart = ComponentWidget.component(Component.translatable(
+        UpdateCheck.isLabyMod() ? "lagermod.update.restart" : "lagermod.update.restart_fabric",
+        Component.text(UpdateCheck.current())));
+    restart.addId("lager-update-note");
+    box.addContent(restart);
+
+    HorizontalListWidget buttons = new HorizontalListWidget();
+    buttons.addId("lager-help-buttons");
+    ButtonWidget open = ButtonWidget.component(Component.translatable(UpdateCheck.isLabyMod()
+        ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
+        UpdateCheck::openDownloadPage);
+    open.addId("lager-btn-update-open");
+    if (UpdateCheck.hasDownloadPage()) {
+      buttons.addEntry(open);
+    }
+    ButtonWidget close = ButtonWidget.component(Component.translatable("lagermod.update.later"),
+        () -> {
+          updateOpen = false;
+          this.reload();
+        });
+    close.addId("lager-help-btn");
+    buttons.addEntry(close);
+    box.addContent(buttons);
+
+    area.addChild(box);
+    root.addFlexibleContent(area);
   }
 
   private void buildHelpView(FlexibleContentWidget root) {

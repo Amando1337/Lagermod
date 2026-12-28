@@ -395,5 +395,13 @@
   "lagermod.marker.top_arrived": "✔ Arrived: %s",
   "lagermod.marker.top_way": "%s blocks to go",
   "lagermod.marker.top_up": "%s blocks to go · %s up",
-  "lagermod.marker.top_down": "%s blocks to go · %s down"
+  "lagermod.marker.top_down": "%s blocks to go · %s down",
+  "lagermod.editor.updateHint": "Notice for new updates",
+  "lagermod.update.badge": "⬆ Update %s out",
+  "lagermod.update.title": "What's new in %s?",
+  "lagermod.update.restart": "You have %s. Restart Minecraft and the update is in.",
+  "lagermod.update.later": "Close",
+  "lagermod.update.open_laby": "Open LabyMod page",
+  "lagermod.update.open_fabric": "Open CurseForge",
+  "lagermod.update.restart_fabric": "You have %s. Download the new file from CurseForge and put it in your mods folder."
 }

@@ -1,10 +1,16 @@
 {
-  "version": "2.16.0",
+  "version": "2.17.0",
   "changes_de": [
-    "Hinweis im Lager (F8), wenn ein neues Update da ist"
+    "Oranger Update-Knopf mit sanftem Leuchten",
+    "Farbe vom Update-Knopf in F9 wählbar",
+    "Kategorien in eigener Zeile, nichts wird mehr abgeschnitten",
+    "Allingtonia-Startbild (in F9 einschalten)"
   ],
   "changes_en": [
-    "Notice in the storage (F8) when a new update is out"
+    "Orange update button with a soft glow",
+    "Update button colour selectable in F9",
+    "Categories in their own row, nothing is cut off any more",
+    "Allingtonia start screen (switch on in F9)"
   ],
   "fabric_version": "1.0.0",
   "fabric_changes_de": [

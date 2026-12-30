@@ -397,7 +397,8 @@ public final class LagerGameTest implements FabricClientGameTest {
     Widget field = this.game.computeOnClient(client -> {
       List<Widget> fields = new ArrayList<>(allWidgets());
       fields.removeIf(widget -> !widget.hasId("lager-field"));
-      return fields.get(fields.size() - 1);
+      // 0 = Name vom Lager, 1 = Name vom Server, danach die Kategorie
+      return fields.get(1);
     });
     this.clickFirst("Feld für den Server-Namen", widget -> widget == field);
     this.game.getInput().typeChars("Tom-Server");

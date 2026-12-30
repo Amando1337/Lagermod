@@ -15,7 +15,7 @@ public final class StartbildPreview {
   /** Höhe der Zeile im Editor. */
   public static final float HEIGHT = IMAGE_HEIGHT + 2.0F + GAP * 2.0F;
 
-  private static final int BORDER_ON = 0xFF39FF14;
+  private static final int BORDER_ON = 0xFF3FC8FF;
   private static final int BORDER_OFF = 0xFF434048;
   private static final int BACKGROUND_OFF = 0xFF26222F;
   private static final int TEXT_OFF = 0xFF8F8B9C;

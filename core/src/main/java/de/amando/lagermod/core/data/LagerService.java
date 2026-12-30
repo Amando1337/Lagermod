@@ -59,6 +59,17 @@ public final class LagerService {
     return active;
   }
 
+  /** Eigener Name des aktuellen Servers, oder null. */
+  public String serverName() {
+    return this.store.serverName(this.store.currentServer());
+  }
+
+  public void setServerName(String name) {
+    this.remember();
+    this.store.setServerName(this.store.currentServer(), name);
+    this.changed();
+  }
+
   /** Server des aktiven Lagers, für die Anzeige oben im Fenster. */
   public String currentServer() {
     return this.store.currentServer();

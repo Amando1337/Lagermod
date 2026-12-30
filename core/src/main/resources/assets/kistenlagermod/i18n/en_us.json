@@ -416,5 +416,11 @@
   "lagermod.editor.startbildOff2": "picture stays",
   "lagermod.editor.updateColor": "Update button colour:",
   "lagermod.gui.subtitle_server": "Storage: %s · Server: %s",
-  "lagermod.gui.singleplayer": "Singleplayer"
+  "lagermod.gui.singleplayer": "Singleplayer",
+  "lagermod.server.address": "Server: %s",
+  "lagermod.placeholder.server_name": "Name for this server (e.g. Tom's server)",
+  "lagermod.btn.save": "Save",
+  "lagermod.btn.reset_name": "Reset",
+  "lagermod.feedback.server_named": "Saved: this server is now called \"%s\".",
+  "lagermod.feedback.server_name_reset": "Name removed, the address is shown again."
 }

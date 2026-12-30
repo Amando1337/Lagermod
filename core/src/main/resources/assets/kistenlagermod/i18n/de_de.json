@@ -416,5 +416,11 @@
   "lagermod.editor.startbildOff2": "Minecraft-Bild",
   "lagermod.editor.updateColor": "Farbe vom Update-Knopf:",
   "lagermod.gui.subtitle_server": "Lager: %s · Server: %s",
-  "lagermod.gui.singleplayer": "Einzelspieler"
+  "lagermod.gui.singleplayer": "Einzelspieler",
+  "lagermod.server.address": "Server: %s",
+  "lagermod.placeholder.server_name": "Name für diesen Server (z. B. Tom-Server)",
+  "lagermod.btn.save": "Speichern",
+  "lagermod.btn.reset_name": "Zurücksetzen",
+  "lagermod.feedback.server_named": "Gespeichert: Dieser Server heißt jetzt „%s“.",
+  "lagermod.feedback.server_name_reset": "Name entfernt, oben steht wieder die Adresse."
 }

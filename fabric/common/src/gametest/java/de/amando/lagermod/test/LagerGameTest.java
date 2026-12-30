@@ -380,6 +380,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.press(Keys.F8);
     this.check(!this.hasId("lager-card"), "Auf dem neuen Server sind fremde Items zu sehen");
     this.picture("66-lager-anderer-server");
+    this.serverName();
     this.press(Keys.F8);
 
     this.game.runOnClient(client -> LagerStore.setServerSupplier(real));
@@ -388,6 +389,34 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.picture("67-lager-wieder-zurueck");
     this.press(Keys.F8);
     this.expectWindow(false);
+  }
+
+  /** Eigenen Namen für den Server eintippen, speichern und wieder wegnehmen. */
+  private void serverName() {
+    this.clickText("lagermod.tab.storages");
+    Widget field = this.game.computeOnClient(client -> {
+      List<Widget> fields = new ArrayList<>(allWidgets());
+      fields.removeIf(widget -> !widget.hasId("lager-field"));
+      return fields.get(fields.size() - 1);
+    });
+    this.clickFirst("Feld für den Server-Namen", widget -> widget == field);
+    this.game.getInput().typeChars("Tom-Server");
+    this.game.waitTicks(3);
+    this.clickText("lagermod.btn.save");
+    this.check(this.subtitle().contains("Tom-Server"), "Der Name fehlt: " + this.subtitle());
+    this.picture("68-server-name");
+    this.clickText("lagermod.btn.reset_name");
+    this.check(this.subtitle().contains("tom-server.de"),
+        "Die Adresse ist nicht zurück: " + this.subtitle());
+    this.clickText("lagermod.tab.items");
+  }
+
+  /** Die Zeile oben im Fenster mit Lager und Server. */
+  private String subtitle() {
+    String start = this.game.computeOnClient(client -> I18n.translate(
+        "lagermod.gui.subtitle_server", "Mein Lager", ""));
+    return this.game.computeOnClient(client -> allWidgets().stream().map(Widget::plainText)
+        .filter(text -> text.startsWith(start.strip())).findFirst().orElse(""));
   }
 
   private static Object editor() {

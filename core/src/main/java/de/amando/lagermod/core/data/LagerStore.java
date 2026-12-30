@@ -24,6 +24,8 @@ public class LagerStore {
   private String lastServer;
   /** 2 = Server-Namen ohne Kürzung auf die Hauptdomain (2.18.0-beta.3). */
   private int serverKeyVersion;
+  /** Eigene Namen für Server (Server → Name), z. B. "tom.aternos.me" → "Tom-Server". */
+  private Map<String, String> serverNames = new LinkedHashMap<>();
 
   /** Liefert den Server, auf dem man gerade ist (normalisiert), oder null ohne Welt. */
   private static volatile Supplier<String> serverSupplier = () -> null;
@@ -100,6 +102,9 @@ public class LagerStore {
     }
     if (this.activeByServer == null) {
       this.activeByServer = new LinkedHashMap<>();
+    }
+    if (this.serverNames == null) {
+      this.serverNames = new LinkedHashMap<>();
     }
     if (this.serverKeyVersion < 2) {
       // beta.1/2 kürzten auf die Hauptdomain: Lager mit Kisten-Orten neu zuordnen
@@ -253,6 +258,23 @@ public class LagerStore {
 
   public void removeStorage(Storage storage) {
     this.storages.remove(storage);
+  }
+
+  /** Eigener Name des Servers, oder null. */
+  public String serverName(String server) {
+    return server == null ? null : this.serverNames.get(server);
+  }
+
+  /** Setzt den eigenen Namen; leer oder null nimmt ihn weg. */
+  public void setServerName(String server, String name) {
+    if (server == null) {
+      return;
+    }
+    if (name == null || name.isBlank()) {
+      this.serverNames.remove(server);
+    } else {
+      this.serverNames.put(server, name.trim());
+    }
   }
 
   /** Alle Lager aller Server (für Speichern und Tafeln). */

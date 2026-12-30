@@ -158,6 +158,8 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget rowInput;
   private TextFieldWidget chestInput;
   private TextFieldWidget nameInput;
+  private TextFieldWidget serverNameInput;
+  private String keptServerName;
   private TextFieldWidget categoryInput;
   private TextFieldWidget noteInput;
   private TextFieldWidget projectNameInput;
@@ -279,9 +281,11 @@ public class LagerScreen extends SimpleActivity {
     ComponentWidget title = ComponentWidget.component(Component.translatable("lagermod.gui.title"));
     title.addId("lager-title");
     String server = this.lager().currentServer();
+    String serverName = this.lager().serverName();
     ComponentWidget subtitle = ComponentWidget.component(Component.translatable(
         "lagermod.gui.subtitle_server", Component.text(this.lager().activeStorage().getName()),
-        "local".equals(server) ? Component.translatable("lagermod.gui.singleplayer")
+        serverName != null ? Component.text(serverName)
+            : "local".equals(server) ? Component.translatable("lagermod.gui.singleplayer")
             : Component.text(server)));
     subtitle.addId("lager-subtitle");
     headerText.addContent(title);
@@ -2942,6 +2946,44 @@ public class LagerScreen extends SimpleActivity {
     rename.addId("lager-btn-small");
     panel.addContent(this.row("lager-form-row", this.column(this.nameInput), create, rename));
 
+    // Eigener Name für den Server, auf dem man gerade ist (2.18.0)
+    String server = this.lager().currentServer();
+    ComponentWidget serverLabel = ComponentWidget.component(Component.translatable(
+        "lagermod.server.address", "local".equals(server)
+            ? Component.translatable("lagermod.gui.singleplayer") : Component.text(server)));
+    serverLabel.addId("lager-form-title");
+    panel.addContent(serverLabel);
+    if (this.keptServerName == null) {
+      String saved = this.lager().serverName();
+      this.keptServerName = saved == null ? "" : saved;
+    }
+    this.serverNameInput = this.field("lagermod.placeholder.server_name", "lager-field",
+        this.keptServerName);
+    ButtonWidget saveServer = ButtonWidget.component(Component.translatable("lagermod.btn.save"),
+        () -> {
+          this.keepForm();
+          if (this.keptServerName.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.name_missing"), true);
+          } else {
+            this.lager().setServerName(this.keptServerName);
+            this.say(Component.translatable("lagermod.feedback.server_named",
+                Component.text(this.keptServerName)), false);
+          }
+          this.reload();
+        });
+    saveServer.addId("lager-btn-add");
+    ButtonWidget resetServer = ButtonWidget.component(
+        Component.translatable("lagermod.btn.reset_name"), () -> {
+          this.keepForm();
+          this.lager().setServerName(null);
+          this.keptServerName = "";
+          this.say(Component.translatable("lagermod.feedback.server_name_reset"), false);
+          this.reload();
+        });
+    resetServer.addId("lager-btn-small");
+    panel.addContent(this.row("lager-form-row", this.column(this.serverNameInput), saveServer,
+        resetServer));
+
     ButtonWidget export = ButtonWidget.component(Component.translatable("lagermod.btn.export"),
         () -> {
           this.keepForm();
@@ -3626,6 +3668,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptRow = textOf(this.rowInput, this.keptRow);
     this.keptChest = textOf(this.chestInput, this.keptChest);
     this.keptName = textOf(this.nameInput, this.keptName);
+    this.keptServerName = textOf(this.serverNameInput, this.keptServerName);
     this.keptCategory = textOf(this.categoryInput, this.keptCategory);
     this.keptNote = textOf(this.noteInput, this.keptNote);
     this.keptProjectName = textOf(this.projectNameInput, this.keptProjectName);

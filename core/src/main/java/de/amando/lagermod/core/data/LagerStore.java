@@ -22,6 +22,8 @@ public class LagerStore {
   private Map<String, String> activeByServer = new LinkedHashMap<>();
   /** Zuletzt benutzter Server: gilt im Hauptmenü, wenn man mit keinem Server verbunden ist. */
   private String lastServer;
+  /** 2 = Server-Namen ohne Kürzung auf die Hauptdomain (2.18.0-beta.3). */
+  private int serverKeyVersion;
 
   /** Liefert den Server, auf dem man gerade ist (normalisiert), oder null ohne Welt. */
   private static volatile Supplier<String> serverSupplier = () -> null;
@@ -63,11 +65,26 @@ public class LagerStore {
     if (colon > 0 && value.indexOf(':', colon + 1) < 0) {
       value = value.substring(0, colon);
     }
+    if (value.equals("opsucht.net") || value.endsWith(".opsucht.net")) {
+      return "opsucht.net";
+    }
     if (value.matches("[0-9.]+") || !value.contains(".")) {
       return value;
     }
-    String[] parts = value.split("\\.");
-    return parts[parts.length - 2] + "." + parts[parts.length - 1];
+    // Nur bekannte Vorsilben weg ("mc.", "play." …), sonst bleibt der ganze Name:
+    // "tom.aternos.me" und "max.aternos.me" sind verschiedene Server
+    String[] prefixes = {"mc.", "play.", "www.", "join.", "server.", "srv.", "lobby.", "pvp."};
+    boolean stripped = true;
+    while (stripped) {
+      stripped = false;
+      for (String prefix : prefixes) {
+        if (value.startsWith(prefix) && value.indexOf('.', prefix.length()) > 0) {
+          value = value.substring(prefix.length());
+          stripped = true;
+        }
+      }
+    }
+    return value;
   }
   /** HUD-Tafeln, für alle Lager gleich. Leer = noch nicht aus den alten Einstellungen übernommen. */
   private List<HudPanel> hudPanels = new ArrayList<>();
@@ -83,6 +100,20 @@ public class LagerStore {
     }
     if (this.activeByServer == null) {
       this.activeByServer = new LinkedHashMap<>();
+    }
+    if (this.serverKeyVersion < 2) {
+      // beta.1/2 kürzten auf die Hauptdomain: Lager mit Kisten-Orten neu zuordnen
+      for (Storage storage : this.storages) {
+        for (StorageChest chest : storage.getChests()) {
+          if (chest.getLocation() != null && chest.getLocation().getServer() != null) {
+            storage.setServer(null);
+            break;
+          }
+        }
+      }
+      this.activeByServer.clear();
+      this.lastServer = null;
+      this.serverKeyVersion = 2;
     }
     this.assignServers();
     String server = this.currentServer();

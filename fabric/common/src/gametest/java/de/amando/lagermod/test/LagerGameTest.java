@@ -338,7 +338,7 @@ public final class LagerGameTest implements FabricClientGameTest {
   /** Lager aus älteren Versionen: jede Kiste kommt zu dem Server, auf dem sie gescannt wurde. */
   private static void oldStorages() {
     Storage old = new Storage("Mein Lager");
-    String[] servers = {"mc.opsucht.net", "opsucht.net", "tom-server.de", null};
+    String[] servers = {"mc.opsucht.net", "OPSUCHT.net", "tom.aternos.me", "max.aternos.me", null};
     for (int i = 0; i < servers.length; i++) {
       StorageChest chest = new StorageChest("1", String.valueOf(i + 1), ChestPosition.values()[0]);
       if (servers[i] != null) {
@@ -354,7 +354,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     for (Storage storage : store.allStorages()) {
       if ("opsucht.net".equals(storage.getServer())) {
         opsucht += storage.getChests().size();
-      } else if ("tom-server.de".equals(storage.getServer())) {
+      } else if ("tom.aternos.me".equals(storage.getServer())) {
         tom += storage.getChests().size();
       }
     }

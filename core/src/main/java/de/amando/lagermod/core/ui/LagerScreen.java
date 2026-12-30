@@ -278,8 +278,11 @@ public class LagerScreen extends SimpleActivity {
 
     ComponentWidget title = ComponentWidget.component(Component.translatable("lagermod.gui.title"));
     title.addId("lager-title");
+    String server = this.lager().currentServer();
     ComponentWidget subtitle = ComponentWidget.component(Component.translatable(
-        "lagermod.gui.subtitle_storage", Component.text(this.lager().activeStorage().getName())));
+        "lagermod.gui.subtitle_server", Component.text(this.lager().activeStorage().getName()),
+        "local".equals(server) ? Component.translatable("lagermod.gui.singleplayer")
+            : Component.text(server)));
     subtitle.addId("lager-subtitle");
     headerText.addContent(title);
     headerText.addContent(subtitle);

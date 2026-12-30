@@ -43,6 +43,15 @@ public class LagerAddon extends LabyAddon<LagerConfig> {
     if (this.configuration().updateHint().get()) {
       de.amando.lagermod.core.update.UpdateCheck.start(this.addonInfo().getVersion());
     }
+    // Jeder Server hat sein eigenes Lager (2.18.0). Ohne Welt (Hauptmenü) gilt der letzte Server.
+    de.amando.lagermod.core.data.LagerStore.setServerSupplier(() -> {
+      if (net.labymod.api.Laby.labyAPI().minecraft().clientWorld() == null) {
+        return null;
+      }
+      String server = de.amando.lagermod.core.scan.ScanController.currentServer();
+      return "unknown".equals(server) ? null
+          : de.amando.lagermod.core.data.LagerStore.normalizeServer(server);
+    });
     LagerRepository repository = new LagerRepository(this.logger(), DATA_DIRECTORY, LEGACY_FILE);
     this.lagerService = new LagerService(repository, ItemNames::resolveExactId);
     // Synchron laden: Fenster und HUD sehen nie ein halb geladenes Lager

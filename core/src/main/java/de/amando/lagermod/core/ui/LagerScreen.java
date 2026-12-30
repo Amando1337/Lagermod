@@ -2163,7 +2163,18 @@ public class LagerScreen extends SimpleActivity {
         shown += " (" + file.getFileName().toString().substring(
             SchematicLibrary.baseName(file).length()) + ")";
       }
-      ComponentWidget label = ComponentWidget.component(Component.text(shown));
+      Component labelText = Component.text(shown);
+      if (images && this.addon.configuration().schematicImageTag().get()) {
+        SchematicLibrary.ImageSource source = SchematicLibrary.imageSource(file);
+        if (source != null) {
+          labelText = Component.empty().append(labelText).append(Component.text("  "))
+              .append(Component.translatable("lagermod.schematics.source."
+                  + source.name().toLowerCase(java.util.Locale.ROOT)).color(net.labymod.api.client.component.format.TextColor.color(
+                  source == SchematicLibrary.ImageSource.PRO_LITEMATICA ? 0x22D3EE
+                      : source == SchematicLibrary.ImageSource.LAGERMOD ? 0xC084FC : 0xB4B4C4)));
+        }
+      }
+      ComponentWidget label = ComponentWidget.component(labelText);
       label.addId("lager-schem-label");
       ComponentWidget info = ComponentWidget.component(Component.text(this.schematicInfo(file)));
       info.addId("lager-schem-info");
@@ -2395,7 +2406,7 @@ public class LagerScreen extends SimpleActivity {
   }
 
   private void pickSchematic() {
-    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic", "*.schem"},
+    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic", "*.schem", "*.nbt"},
         "lagermod.schematics.pick_description", path -> {
           try {
             java.nio.file.Path copied = SchematicLibrary.importSchematic(path);

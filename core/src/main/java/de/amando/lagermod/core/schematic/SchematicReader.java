@@ -36,6 +36,31 @@ public final class SchematicReader {
           countLitematicRegion(cast(map), counts);
         }
       }
+    } else if (isStructure(root)) {
+      // Minecraft-Struktur (.nbt, Konstruktionsblock)
+      List<Map<String, Object>> palette = structurePalette(root);
+      long[] perIndex = new long[palette.size()];
+      for (Object block : (List<?>) root.get("blocks")) {
+        if (block instanceof Map<?, ?> map) {
+          int state = (int) toLong(map.get("state"));
+          if (state >= 0 && state < perIndex.length) {
+            perIndex[state]++;
+          }
+        }
+      }
+      for (int index = 0; index < palette.size(); index++) {
+        if (perIndex[index] == 0) {
+          continue;
+        }
+        Map<String, Object> entry = palette.get(index);
+        Map<String, String> properties = new HashMap<>();
+        if (entry.get("Properties") instanceof Map<?, ?> props) {
+          for (Map.Entry<?, ?> prop : props.entrySet()) {
+            properties.put(String.valueOf(prop.getKey()), String.valueOf(prop.getValue()));
+          }
+        }
+        addBlock(String.valueOf(entry.get("Name")), properties, perIndex[index], counts);
+      }
     } else {
       Map<String, Object> sponge = root.get("Schematic") instanceof Map<?, ?> inner
           ? cast(inner) : root;
@@ -155,6 +180,37 @@ public final class SchematicReader {
       }
       return new Grid(sx, sy, sz, cells, names, preview);
     }
+    if (isStructure(root)) {
+      List<?> size = (List<?>) root.get("size");
+      int sx = (int) toLong(size.get(0));
+      int sy = (int) toLong(size.get(1));
+      int sz = (int) toLong(size.get(2));
+      if (sx <= 0 || sy <= 0 || sz <= 0 || (long) sx * sy * sz > MAX_GRID) {
+        return new Grid(0, 0, 0, new int[0], names, preview);
+      }
+      List<Map<String, Object>> palette = structurePalette(root);
+      int[] map = new int[palette.size()];
+      for (int i = 0; i < palette.size(); i++) {
+        map[i] = intern(String.valueOf(palette.get(i).get("Name")), names, nameIndex);
+      }
+      int[] cells = new int[sx * sy * sz];
+      for (Object block : (List<?>) root.get("blocks")) {
+        if (!(block instanceof Map<?, ?> entry) || !(entry.get("pos") instanceof List<?> pos)
+            || pos.size() < 3) {
+          continue;
+        }
+        int state = (int) toLong(entry.get("state"));
+        int x = (int) toLong(pos.get(0));
+        int y = (int) toLong(pos.get(1));
+        int z = (int) toLong(pos.get(2));
+        if (state < 0 || state >= map.length || x < 0 || y < 0 || z < 0 || x >= sx || y >= sy
+            || z >= sz) {
+          continue;
+        }
+        cells[(y * sz + z) * sx + x] = map[state];
+      }
+      return new Grid(sx, sy, sz, cells, names, preview);
+    }
     Map<String, Object> sponge = root.get("Schematic") instanceof Map<?, ?> inner
         ? cast(inner) : root;
     int sx = (int) toLong(sponge.get("Width")) & 0xFFFF;
@@ -212,6 +268,27 @@ public final class SchematicReader {
       }
     }
     return new Grid(sx, sy, sz, cells, names, preview);
+  }
+
+  private static boolean isStructure(Map<String, Object> root) {
+    return root.get("blocks") instanceof List<?> && root.get("size") instanceof List<?> size
+        && size.size() >= 3;
+  }
+
+  /** Palette einer Struktur (bei mehreren Paletten die erste). */
+  private static List<Map<String, Object>> structurePalette(Map<String, Object> root) {
+    Object palette = root.get("palette");
+    if (!(palette instanceof List<?>) && root.get("palettes") instanceof List<?> palettes
+        && !palettes.isEmpty()) {
+      palette = palettes.get(0);
+    }
+    List<Map<String, Object>> result = new ArrayList<>();
+    if (palette instanceof List<?> list) {
+      for (Object entry : list) {
+        result.add(entry instanceof Map<?, ?> map ? cast(map) : Map.of("Name", "minecraft:air"));
+      }
+    }
+    return result;
   }
 
   private static int intern(String rawName, List<String> names, Map<String, Integer> index) {

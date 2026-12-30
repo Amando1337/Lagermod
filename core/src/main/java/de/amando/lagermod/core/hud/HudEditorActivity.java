@@ -339,6 +339,8 @@ public class HudEditorActivity extends Activity {
         config.schematicsTab()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImages"),
         config.schematicImages()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicAutoImage"),
+        config.schematicAutoImage()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.cbTag"),
         config.cbTag()));
     this.rows.add(new HintRow("cbOwnColor"));

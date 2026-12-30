@@ -2149,8 +2149,10 @@ public class LagerScreen extends SimpleActivity {
           thumb.addId("lager-schem-thumb");
           row.addChild(thumb);
         } else {
-          ComponentWidget none = ComponentWidget.component(Component.translatable(
-              "lagermod.schematics.no_image"));
+          boolean making = this.addon.configuration().schematicAutoImage().get()
+              && SchematicImages.generate(file, this::reloadSchematics);
+          ComponentWidget none = ComponentWidget.component(Component.translatable(making
+              ? "lagermod.schematics.making_image" : "lagermod.schematics.no_image"));
           none.addId("lager-schem-thumb-empty");
           row.addChild(none);
         }
@@ -2183,6 +2185,13 @@ public class LagerScreen extends SimpleActivity {
     root.addFlexibleContent(scroll);
   }
 
+  /** Ein neues Schematic-Bild ist fertig: Reiter neu aufbauen, wenn er noch offen ist. */
+  private void reloadSchematics() {
+    if (this.tab == Tab.SCHEMATICS) {
+      this.reload();
+    }
+  }
+
   private void buildSchematicDetail(FlexibleContentWidget root, java.nio.file.Path file) {
     Map<String, Integer> counts;
     String error = null;
@@ -2209,6 +2218,12 @@ public class LagerScreen extends SimpleActivity {
         picture.setCleanupOnDispose(false);
         picture.addId("lager-schem-image");
         top.addEntry(picture);
+      } else if (this.addon.configuration().schematicAutoImage().get()
+          && SchematicImages.generate(file, this::reloadSchematics)) {
+        ComponentWidget making = ComponentWidget.component(Component.translatable(
+            "lagermod.schematics.making_image"));
+        making.addId("lager-schem-thumb-empty");
+        top.addEntry(making);
       }
     }
     FlexibleContentWidget side = new FlexibleContentWidget();

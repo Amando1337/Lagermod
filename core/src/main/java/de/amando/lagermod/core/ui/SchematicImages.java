@@ -1,6 +1,7 @@
 package de.amando.lagermod.core.ui;
 
 import de.amando.lagermod.core.schematic.SchematicLibrary;
+import de.amando.lagermod.core.schematic.SchematicRenderer;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -81,6 +82,49 @@ final class SchematicImages {
     graphics.drawImage(source, 0, 0, targetWidth, targetHeight, null);
     graphics.dispose();
     return result;
+  }
+
+  private static final java.util.Set<String> RUNNING = new java.util.HashSet<>();
+  private static final java.util.Set<String> FAILED = new java.util.HashSet<>();
+  private static final java.util.concurrent.ExecutorService WORKER =
+      java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "LagerMod-Schematic-Bild");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+      });
+
+  /**
+   * Hat die Schematic noch kein Bild, wird im Hintergrund ein 3D-Bild gemacht und neben der
+   * Datei gespeichert. Danach läuft {@code done} im Spiel-Thread. True, solange es gemacht wird.
+   */
+  static synchronized boolean generate(Path schematic, Runnable done) {
+    if (SchematicLibrary.imageFor(schematic) != null) {
+      return false;
+    }
+    String key = schematic.toAbsolutePath() + "@" + SchematicLibrary.modified(schematic);
+    if (FAILED.contains(key)) {
+      return false;
+    }
+    if (!RUNNING.add(key)) {
+      return true;
+    }
+    WORKER.execute(() -> {
+      boolean ok = false;
+      try {
+        ok = SchematicRenderer.createImage(schematic) != null;
+      } catch (Exception | LinkageError | OutOfMemoryError ignored) {
+        // Datei kaputt, zu groß oder Ordner schreibgeschützt: dann eben ohne Bild
+      }
+      synchronized (SchematicImages.class) {
+        RUNNING.remove(key);
+        if (!ok) {
+          FAILED.add(key);
+        }
+      }
+      Laby.labyAPI().minecraft().executeOnRenderThread(done);
+    });
+    return true;
   }
 
   private record Entry(long modified, Icon icon, ResourceLocation location) {

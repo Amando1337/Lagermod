@@ -338,6 +338,8 @@
   "lagermod.schematics.list": "Alle Schematics · %s",
   "lagermod.empty.schematics": "Noch keine Schematics. Klick auf „+ Schematic hinzufügen“ oder „Ordner öffnen“.",
   "lagermod.schematics.no_image": "kein Bild",
+  "lagermod.editor.schematicAutoImage": "Schematics: 3D-Bild selbst machen",
+  "lagermod.schematics.making_image": "Bild wird gemacht …",
   "lagermod.schematics.total": "Insgesamt %s Blöcke, %s Arten",
   "lagermod.schematics.read_error": "Konnte die Datei nicht lesen: %s",
   "lagermod.schematics.nothing": "Die Schematic ist leer (nur Luft). Speichere sie in Litematica neu und wähle dabei den Bereich aus.",

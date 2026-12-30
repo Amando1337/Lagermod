@@ -78,6 +78,8 @@ public class LagerConfig extends AddonConfig {
   /** Reiter "Schematics" und ob die Bilder geladen werden. */
   private final ConfigProperty<Boolean> schematicsTab = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> schematicImages = new ConfigProperty<>(true);
+  /** Fehlt das Bild, macht LagerMod selbst ein 3D-Bild und legt es neben die Datei. */
+  private final ConfigProperty<Boolean> schematicAutoImage = new ConfigProperty<>(true);
   /** Kurze Hilfe beim ersten Öffnen und der "?"-Knopf oben. */
   private final ConfigProperty<Boolean> firstStartHelp = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> helpButton = new ConfigProperty<>(true);
@@ -254,6 +256,10 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> schematicImages() {
     return this.schematicImages;
+  }
+
+  public ConfigProperty<Boolean> schematicAutoImage() {
+    return this.schematicAutoImage;
   }
 
   public ConfigProperty<Boolean> cbTag() {

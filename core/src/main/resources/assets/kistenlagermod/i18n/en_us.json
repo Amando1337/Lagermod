@@ -338,6 +338,8 @@
   "lagermod.schematics.list": "All schematics · %s",
   "lagermod.empty.schematics": "No schematics yet. Click “+ Add schematic” or “Open folder”.",
   "lagermod.schematics.no_image": "no picture",
+  "lagermod.editor.schematicAutoImage": "Schematics: make 3D picture",
+  "lagermod.schematics.making_image": "Making picture …",
   "lagermod.schematics.total": "%s blocks in total, %s kinds",
   "lagermod.schematics.read_error": "Could not read the file: %s",
   "lagermod.schematics.nothing": "The schematic is empty (only air). Save it again in Litematica with the area selected.",

@@ -63,6 +63,196 @@ public final class SchematicReader {
     return result;
   }
 
+  /** Alle Blöcke als Gitter (für das 3D-Bild). Index = (y * sizeZ + z) * sizeX + x. */
+  public record Grid(int sizeX, int sizeY, int sizeZ, int[] cells, List<String> names,
+      int[] preview) {
+  }
+
+  /** Höchstens so viele Blöcke werden für das Bild gelesen (sonst zu viel Speicher). */
+  private static final long MAX_GRID = 24L * 1024 * 1024;
+
+  /** Liest die Blöcke (nur lesen). Ist ein Litematica-Vorschaubild drin, kommt es mit. */
+  public static Grid readGrid(Path file) throws IOException {
+    Map<String, Object> root = readNbt(file);
+    int[] preview = null;
+    if (root.get("Metadata") instanceof Map<?, ?> meta
+        && cast(meta).get("PreviewImageData") instanceof int[] pixels && pixels.length > 0) {
+      int side = (int) Math.round(Math.sqrt(pixels.length));
+      if (side * side == pixels.length) {
+        preview = pixels;
+      }
+    }
+    List<String> names = new ArrayList<>();
+    names.add("minecraft:air");
+    Map<String, Integer> nameIndex = new HashMap<>();
+    nameIndex.put("minecraft:air", 0);
+    if (root.get("Regions") instanceof Map<?, ?> regions) {
+      // Grenzen aller Regionen
+      long minX = Long.MAX_VALUE, minY = Long.MAX_VALUE, minZ = Long.MAX_VALUE;
+      long maxX = Long.MIN_VALUE, maxY = Long.MIN_VALUE, maxZ = Long.MIN_VALUE;
+      List<Map<String, Object>> list = new ArrayList<>();
+      for (Object value : regions.values()) {
+        if (!(value instanceof Map<?, ?> map) || !(cast(map).get("Size") instanceof Map<?, ?> size)) {
+          continue;
+        }
+        Map<String, Object> region = cast(map);
+        list.add(region);
+        long[] min = regionMin(position(region), cast(size));
+        long[] dim = regionSize(cast(size));
+        minX = Math.min(minX, min[0]);
+        minY = Math.min(minY, min[1]);
+        minZ = Math.min(minZ, min[2]);
+        maxX = Math.max(maxX, min[0] + dim[0]);
+        maxY = Math.max(maxY, min[1] + dim[1]);
+        maxZ = Math.max(maxZ, min[2] + dim[2]);
+      }
+      if (list.isEmpty()) {
+        return new Grid(0, 0, 0, new int[0], names, preview);
+      }
+      int sx = (int) (maxX - minX), sy = (int) (maxY - minY), sz = (int) (maxZ - minZ);
+      if ((long) sx * sy * sz > MAX_GRID) {
+        return new Grid(0, 0, 0, new int[0], names, preview);
+      }
+      int[] cells = new int[sx * sy * sz];
+      for (Map<String, Object> region : list) {
+        if (!(region.get("BlockStatePalette") instanceof List<?> palette)
+            || !(region.get("BlockStates") instanceof long[] states)) {
+          continue;
+        }
+        long[] min = regionMin(position(region), cast((Map<?, ?>) region.get("Size")));
+        long[] dim = regionSize(cast((Map<?, ?>) region.get("Size")));
+        int[] map = new int[palette.size()];
+        for (int i = 0; i < palette.size(); i++) {
+          String name = palette.get(i) instanceof Map<?, ?> entry
+              ? String.valueOf(entry.get("Name")) : "minecraft:air";
+          map[i] = intern(name, names, nameIndex);
+        }
+        int bits = Math.max(2, 32 - Integer.numberOfLeadingZeros(Math.max(1, palette.size() - 1)));
+        long mask = (1L << bits) - 1L;
+        int rx = (int) dim[0], ry = (int) dim[1], rz = (int) dim[2];
+        long volume = (long) rx * ry * rz;
+        for (long i = 0; i < volume; i++) {
+          long startOffset = i * bits;
+          int startIndex = (int) (startOffset >> 6);
+          int endIndex = (int) (((i + 1) * bits - 1) >> 6);
+          if (endIndex >= states.length) {
+            break;
+          }
+          int startBit = (int) (startOffset & 63);
+          long value = startIndex == endIndex ? (states[startIndex] >>> startBit) & mask
+              : ((states[startIndex] >>> startBit) | (states[endIndex] << (64 - startBit))) & mask;
+          if (value <= 0 || value >= map.length || map[(int) value] == 0) {
+            continue;
+          }
+          int x = (int) (i % rx);
+          int z = (int) ((i / rx) % rz);
+          int y = (int) (i / ((long) rx * rz));
+          int gx = (int) (min[0] - minX) + x;
+          int gy = (int) (min[1] - minY) + y;
+          int gz = (int) (min[2] - minZ) + z;
+          cells[(gy * sz + gz) * sx + gx] = map[(int) value];
+        }
+      }
+      return new Grid(sx, sy, sz, cells, names, preview);
+    }
+    Map<String, Object> sponge = root.get("Schematic") instanceof Map<?, ?> inner
+        ? cast(inner) : root;
+    int sx = (int) toLong(sponge.get("Width")) & 0xFFFF;
+    int sy = (int) toLong(sponge.get("Height")) & 0xFFFF;
+    int sz = (int) toLong(sponge.get("Length")) & 0xFFFF;
+    if (sx == 0 || sy == 0 || sz == 0 || (long) sx * sy * sz > MAX_GRID) {
+      return new Grid(0, 0, 0, new int[0], names, preview);
+    }
+    int[] cells = new int[sx * sy * sz];
+    Object paletteObject = null;
+    Object dataObject = null;
+    if (sponge.get("Blocks") instanceof Map<?, ?> blocks) {
+      paletteObject = cast(blocks).get("Palette");
+      dataObject = cast(blocks).get("Data");
+    } else if (sponge.get("Palette") instanceof Map<?, ?>) {
+      paletteObject = sponge.get("Palette");
+      dataObject = sponge.get("BlockData");
+    } else if (sponge.get("Blocks") instanceof byte[] legacy) {
+      byte[] add = sponge.get("AddBlocks") instanceof byte[] a ? a : null;
+      for (int i = 0; i < legacy.length && i < cells.length; i++) {
+        int id = legacy[i] & 0xFF;
+        if (add != null && (i >> 1) < add.length) {
+          int high = (i & 1) == 0 ? (add[i >> 1] & 0x0F) : ((add[i >> 1] >> 4) & 0x0F);
+          id |= high << 8;
+        }
+        String name = id == 0 ? null : LegacyIds.name(id);
+        if (name != null) {
+          cells[i] = intern(name, names, nameIndex);
+        }
+      }
+      return new Grid(sx, sy, sz, cells, names, preview);
+    }
+    if (paletteObject instanceof Map<?, ?> palette && dataObject instanceof byte[] data) {
+      Map<Integer, Integer> byIndex = new HashMap<>();
+      for (Map.Entry<?, ?> entry : palette.entrySet()) {
+        String state = String.valueOf(entry.getKey());
+        int bracket = state.indexOf('[');
+        byIndex.put((int) toLong(entry.getValue()),
+            intern(bracket >= 0 ? state.substring(0, bracket) : state, names, nameIndex));
+      }
+      int position = 0;
+      int cell = 0;
+      while (position < data.length && cell < cells.length) {
+        int value = 0;
+        int shift = 0;
+        while (position < data.length) {
+          int b = data[position++];
+          value |= (b & 0x7F) << shift;
+          if ((b & 0x80) == 0) {
+            break;
+          }
+          shift += 7;
+        }
+        cells[cell++] = byIndex.getOrDefault(value, 0);
+      }
+    }
+    return new Grid(sx, sy, sz, cells, names, preview);
+  }
+
+  private static int intern(String rawName, List<String> names, Map<String, Integer> index) {
+    String name = rawName.toLowerCase(Locale.ROOT);
+    if (!name.contains(":")) {
+      name = "minecraft:" + name;
+    }
+    String path = name.substring(name.indexOf(':') + 1);
+    if (path.equals("air") || path.equals("cave_air") || path.equals("void_air")
+        || path.equals("structure_void") || path.equals("barrier") || path.equals("light")) {
+      return 0;
+    }
+    Integer known = index.get(name);
+    if (known != null) {
+      return known;
+    }
+    names.add(name);
+    index.put(name, names.size() - 1);
+    return names.size() - 1;
+  }
+
+  private static Map<String, Object> position(Map<String, Object> region) {
+    return region.get("Position") instanceof Map<?, ?> pos ? cast(pos) : Map.of();
+  }
+
+  private static long[] regionSize(Map<String, Object> size) {
+    return new long[] {Math.abs(toLong(size.get("x"))), Math.abs(toLong(size.get("y"))),
+        Math.abs(toLong(size.get("z")))};
+  }
+
+  private static long[] regionMin(Map<String, Object> pos, Map<String, Object> size) {
+    long[] result = new long[3];
+    String[] keys = {"x", "y", "z"};
+    for (int i = 0; i < 3; i++) {
+      long p = toLong(pos.get(keys[i]));
+      long s = toLong(size.get(keys[i]));
+      result[i] = s < 0 ? p + s + 1 : p;
+    }
+    return result;
+  }
+
   // ===== Litematica =====
 
   private static void countLitematicRegion(Map<String, Object> region, Map<String, Long> counts) {

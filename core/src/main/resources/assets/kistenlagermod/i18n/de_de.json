@@ -414,5 +414,7 @@
   "lagermod.editor.startbildHint": "Das Bild siehst du beim Laden. Gilt nach einem Neustart.",
   "lagermod.editor.startbildOff1": "So bleibt das normale",
   "lagermod.editor.startbildOff2": "Minecraft-Bild",
-  "lagermod.editor.updateColor": "Farbe vom Update-Knopf:"
+  "lagermod.editor.updateColor": "Farbe vom Update-Knopf:",
+  "lagermod.gui.subtitle_server": "Lager: %s · Server: %s",
+  "lagermod.gui.singleplayer": "Einzelspieler"
 }

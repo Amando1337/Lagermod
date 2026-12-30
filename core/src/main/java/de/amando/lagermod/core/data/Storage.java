@@ -13,6 +13,8 @@ public class Storage {
 
   private String id;
   private String name;
+  /** Server, zu dem dieses Lager gehört (z. B. "opsucht.net", "local" = Einzelspieler). */
+  private String server;
   /** Lager für die Endertruhe (Inhalt ist überall gleich, gehört zum Spieler). */
   private boolean ender;
   private List<StorageChest> chests = new ArrayList<>();
@@ -199,6 +201,14 @@ public class Storage {
 
   public boolean isEnder() {
     return this.ender;
+  }
+
+  public String getServer() {
+    return this.server;
+  }
+
+  public void setServer(String server) {
+    this.server = server;
   }
 
   public void setEnder(boolean ender) {

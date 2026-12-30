@@ -19,7 +19,8 @@ public final class Startbild {
   public static final double LOGO_HEIGHT = 0.4;
   public static final double LOGO_MAX_WIDTH = 0.5625;
 
-  private static final int GREEN = 0x39FF14;
+  /** Farbe vom Ladebalken: Blau wie die Wasserfälle im Logo (2.18.0). */
+  private static final int GREEN = 0x3FC8FF;
   /** Deckkraft des Leuchtens um den Balken, von innen nach außen. */
   private static final int[] GLOW = {90, 48, 24, 10};
   private static final String LOGO = "/assets/kistenlagermod/startbild/logo.png";

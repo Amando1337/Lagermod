@@ -1,5 +1,10 @@
 package de.amando.lagermod.test;
 
+import de.amando.lagermod.core.data.ChestLocation;
+import de.amando.lagermod.core.data.ChestPosition;
+import de.amando.lagermod.core.data.LagerStore;
+import de.amando.lagermod.core.data.Storage;
+import de.amando.lagermod.core.data.StorageChest;
 import de.amando.lagermod.core.update.UpdateCheck;
 import de.amando.lagermod.fabric.ActivityScreen;
 import de.amando.lagermod.laby.client.gui.screen.widget.Widget;
@@ -65,6 +70,8 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.command();
       this.updateNotice();
       this.updateColor();
+      oldStorages();
+      this.serverStorages();
       this.startScreen();
     } catch (ReflectiveOperationException | IOException exception) {
       throw new AssertionError(exception);
@@ -326,6 +333,61 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.expectWindow(false);
     String saved = Files.readString(Path.of("config", "lagermod", "einstellungen.json"));
     this.check(saved.contains(String.valueOf(0x22D3EE)), "Die Farbe wurde nicht gespeichert");
+  }
+
+  /** Lager aus älteren Versionen: jede Kiste kommt zu dem Server, auf dem sie gescannt wurde. */
+  private static void oldStorages() {
+    Storage old = new Storage("Mein Lager");
+    String[] servers = {"mc.opsucht.net", "opsucht.net", "tom-server.de", null};
+    for (int i = 0; i < servers.length; i++) {
+      StorageChest chest = new StorageChest("1", String.valueOf(i + 1), ChestPosition.values()[0]);
+      if (servers[i] != null) {
+        chest.setLocation(new ChestLocation(servers[i], "overworld", i, 64, 0));
+      }
+      old.getChests().add(chest);
+    }
+    LagerStore store = new LagerStore();
+    store.allStorages().add(old);
+    store.repair();
+    int opsucht = 0;
+    int tom = 0;
+    for (Storage storage : store.allStorages()) {
+      if ("opsucht.net".equals(storage.getServer())) {
+        opsucht += storage.getChests().size();
+      } else if ("tom-server.de".equals(storage.getServer())) {
+        tom += storage.getChests().size();
+      }
+    }
+    if (opsucht != 3 || tom != 1) {
+      throw new AssertionError("Alte Kisten falsch verteilt: OPSUCHT " + opsucht + ", Tom " + tom);
+    }
+  }
+
+  /** Jeder Server hat sein eigenes Lager: Einzelspieler, Tom-Server (leer) und wieder zurück. */
+  private void serverStorages() throws ReflectiveOperationException, IOException {
+    var supplier = LagerStore.class.getDeclaredField("serverSupplier");
+    supplier.setAccessible(true);
+    @SuppressWarnings("unchecked")
+    var real = (java.util.function.Supplier<String>) supplier.get(null);
+    this.check("local".equals(this.game.computeOnClient(client -> real.get())),
+        "Der Einzelspieler wird nicht erkannt");
+    this.press(Keys.F8);
+    this.check(this.hasId("lager-card"), "Das Lager im Einzelspieler ist leer");
+    this.picture("65-lager-einzelspieler");
+    this.press(Keys.F8);
+
+    this.game.runOnClient(client -> LagerStore.setServerSupplier(() -> "tom-server.de"));
+    this.press(Keys.F8);
+    this.check(!this.hasId("lager-card"), "Auf dem neuen Server sind fremde Items zu sehen");
+    this.picture("66-lager-anderer-server");
+    this.press(Keys.F8);
+
+    this.game.runOnClient(client -> LagerStore.setServerSupplier(real));
+    this.press(Keys.F8);
+    this.check(this.hasId("lager-card"), "Die Items sind nach der Rückkehr weg");
+    this.picture("67-lager-wieder-zurueck");
+    this.press(Keys.F8);
+    this.expectWindow(false);
   }
 
   private static Object editor() {

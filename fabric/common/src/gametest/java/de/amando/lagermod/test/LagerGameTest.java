@@ -30,6 +30,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.packs.resources.ReloadInstance;
 
@@ -72,6 +74,7 @@ public final class LagerGameTest implements FabricClientGameTest {
       this.updateColor();
       oldStorages();
       this.serverStorages();
+      this.schematicImages();
       this.startScreen();
     } catch (ReflectiveOperationException | IOException exception) {
       throw new AssertionError(exception);
@@ -195,6 +198,101 @@ public final class LagerGameTest implements FabricClientGameTest {
     } catch (IOException exception) {
       throw new UncheckedIOException(exception);
     }
+  }
+
+  /** Schematics ohne Bild bekommen von selbst ein 3D-Bild, vorhandene Bilder bleiben. */
+  private void schematicImages() throws IOException {
+    byte[] own = Files.readAllBytes(SCHEMATICS.resolve("haus.png"));
+    writeHut();
+    this.press(Keys.F8);
+    this.clickText("lagermod.tab.schematics");
+    Path hut = SCHEMATICS.resolve("huette.lagermod.png");
+    Path tower = SCHEMATICS.resolve("turm.lagermod.png");
+    this.game.waitFor(client -> Files.isRegularFile(hut) && Files.isRegularFile(tower), 200);
+    this.game.waitTicks(20);
+    this.picture("75-schematic-bilder");
+    float[] row = this.game.computeOnClient(client -> allWidgets().stream()
+        .filter(widget -> widget.plainText().startsWith("Huette")).findFirst()
+        .map(widget -> new float[] {widget.left() + 5, (widget.top() + widget.bottom()) / 2})
+        .orElse(null));
+    this.check(row != null, "Die Hütte fehlt in der Liste");
+    this.moveMouse(row[0], row[1]);
+    this.game.getInput().pressMouse(Keys.MOUSE_LEFT);
+    this.game.waitTicks(5);
+    this.picture("76-schematic-offen");
+    this.press(Keys.F8);
+    this.expectWindow(false);
+    this.check(java.util.Arrays.equals(own, Files.readAllBytes(SCHEMATICS.resolve("haus.png"))),
+        "Das eigene Bild wurde geändert");
+    this.check(Files.notExists(SCHEMATICS.resolve("haus.lagermod.png")),
+        "Trotz eigenem Bild wurde ein zweites gemacht");
+    BufferedImage image = ImageIO.read(hut.toFile());
+    this.check(image.getWidth() >= 160 && image.getHeight() >= 90, "Das 3D-Bild ist zu klein");
+  }
+
+  /** Eine Hütte als .schem und ein Turm als .nbt, beide ohne Bild. */
+  private static void writeHut() throws IOException {
+    String[] blocks = {"air", "stone_bricks", "oak_planks", "spruce_planks", "glass", "oak_log"};
+    CompoundTag palette = new CompoundTag();
+    for (int i = 0; i < blocks.length; i++) {
+      palette.putInt("minecraft:" + blocks[i], i);
+    }
+    int size = 9;
+    int height = 8;
+    byte[] data = new byte[size * size * height];
+    for (int y = 0; y < height; y++) {
+      for (int z = 0; z < size; z++) {
+        for (int x = 0; x < size; x++) {
+          int edge = Math.min(Math.min(x, size - 1 - x), Math.min(z, size - 1 - z));
+          int block = 0;
+          if (y == 0) {
+            block = 1;
+          } else if (y < 4 && edge == 0) {
+            boolean corner = (x == 0 || x == size - 1) && (z == 0 || z == size - 1);
+            block = corner ? 5 : y == 2 && (x + z) % 3 == 0 ? 4 : 2;
+          } else if (y >= 4 && edge >= y - 4) {
+            block = 3;
+          }
+          data[(y * size + z) * size + x] = (byte) block;
+        }
+      }
+    }
+    CompoundTag hut = new CompoundTag();
+    hut.putShort("Width", (short) size);
+    hut.putShort("Height", (short) height);
+    hut.putShort("Length", (short) size);
+    hut.put("Palette", palette);
+    hut.putByteArray("BlockData", data);
+    NbtIo.writeCompressed(hut, SCHEMATICS.resolve("huette.schem"));
+
+    ListTag states = new ListTag();
+    for (String name : List.of("stone_bricks", "red_wool")) {
+      CompoundTag state = new CompoundTag();
+      state.putString("Name", "minecraft:" + name);
+      states.add(state);
+    }
+    ListTag placed = new ListTag();
+    for (int y = 0; y < 10; y++) {
+      for (int i = 0; i < 9; i++) {
+        CompoundTag block = new CompoundTag();
+        block.put("pos", numbers(i % 3, y, i / 3));
+        block.putInt("state", y == 9 ? 1 : 0);
+        placed.add(block);
+      }
+    }
+    CompoundTag tower = new CompoundTag();
+    tower.put("size", numbers(3, 10, 3));
+    tower.put("palette", states);
+    tower.put("blocks", placed);
+    NbtIo.writeCompressed(tower, SCHEMATICS.resolve("turm.nbt"));
+  }
+
+  private static ListTag numbers(int... values) {
+    ListTag list = new ListTag();
+    for (int value : values) {
+      list.add(IntTag.valueOf(value));
+    }
+    return list;
   }
 
   private void everyTab() {

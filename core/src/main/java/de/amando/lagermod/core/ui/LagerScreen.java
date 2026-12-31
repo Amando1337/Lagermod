@@ -2170,7 +2170,7 @@ public class LagerScreen extends SimpleActivity {
           labelText = Component.empty().append(labelText).append(Component.text("  "))
               .append(Component.translatable("lagermod.schematics.source."
                   + source.name().toLowerCase(java.util.Locale.ROOT)).color(net.labymod.api.client.component.format.TextColor.color(
-                  source == SchematicLibrary.ImageSource.PRO_LITEMATICA ? 0x22D3EE
+                  source == SchematicLibrary.ImageSource.PRO_SCHEMATIC_TOOL ? 0x22D3EE
                       : source == SchematicLibrary.ImageSource.LAGERMOD ? 0xC084FC : 0xB4B4C4)));
         }
       }

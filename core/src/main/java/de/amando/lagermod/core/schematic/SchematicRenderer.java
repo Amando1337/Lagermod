@@ -27,7 +27,7 @@ public final class SchematicRenderer {
 
   /**
    * Erzeugt das Bild und speichert es als "<name>.lagermod.png" (eigener Name, damit
-   * Pro-Litematica sein eigenes Bild weiter zeigt). Gibt die Datei zurück oder null.
+   * ProSchematicTool sein eigenes Bild weiter zeigt). Gibt die Datei zurück oder null.
    */
   public static Path createImage(Path schematic) throws IOException {
     SchematicReader.Grid grid = SchematicReader.readGrid(schematic);

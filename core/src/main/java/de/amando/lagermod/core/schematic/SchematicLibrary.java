@@ -69,14 +69,14 @@ public final class SchematicLibrary {
         + base.substring(1);
   }
 
-  /** Endung des Bildes, das LagerMod selbst macht (Pro-Litematica nimmt nur "<name>.png"). */
+  /** Endung des Bildes, das LagerMod selbst macht (ProSchematicTool nimmt nur "<name>.png"). */
   public static final String OWN_IMAGE = ".lagermod.png";
 
   /** Woher das Bild kommt. */
-  public enum ImageSource { OWN, LAGERMOD, PRO_LITEMATICA }
+  public enum ImageSource { OWN, LAGERMOD, PRO_SCHEMATIC_TOOL }
 
   /**
-   * Bild mit gleichem Namen neben der Datei, oder null. Ein eigenes oder von Pro-Litematica
+   * Bild mit gleichem Namen neben der Datei, oder null. Ein eigenes oder von ProSchematicTool
    * gespeichertes Bild ("name.png") hat Vorrang vor dem Bild von LagerMod ("name.lagermod.png").
    */
   public static Path imageFor(Path file) {
@@ -95,7 +95,7 @@ public final class SchematicLibrary {
   }
 
   /**
-   * Woher das Bild kommt: von LagerMod, von Pro-Litematica (speichert Datei und Bild zusammen,
+   * Woher das Bild kommt: von LagerMod, von ProSchematicTool (speichert Datei und Bild zusammen,
    * also fast zur selben Zeit) oder ein eigenes. Null ohne Bild.
    */
   public static ImageSource imageSource(Path file) {
@@ -106,7 +106,7 @@ public final class SchematicLibrary {
     if (image.getFileName().toString().endsWith(OWN_IMAGE)) {
       return ImageSource.LAGERMOD;
     }
-    return Math.abs(modified(image) - modified(file)) <= 60_000L ? ImageSource.PRO_LITEMATICA
+    return Math.abs(modified(image) - modified(file)) <= 60_000L ? ImageSource.PRO_SCHEMATIC_TOOL
         : ImageSource.OWN;
   }
 

@@ -341,7 +341,7 @@
   "lagermod.editor.schematicAutoImage": "Schematics: 3D-Bild selbst machen",
   "lagermod.schematics.making_image": "Bild wird gemacht …",
   "lagermod.editor.schematicImageTag": "Schematics: zeigen, von wem das Bild ist",
-  "lagermod.schematics.source.pro_litematica": "Bild: Pro-Litematica",
+  "lagermod.schematics.source.pro_schematic_tool": "Bild: ProSchematicTool",
   "lagermod.schematics.source.lagermod": "Bild: LagerMod",
   "lagermod.schematics.source.own": "Bild: eigenes",
   "lagermod.schematics.total": "Insgesamt %s Blöcke, %s Arten",

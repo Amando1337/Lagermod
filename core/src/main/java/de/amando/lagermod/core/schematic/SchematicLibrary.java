@@ -106,8 +106,37 @@ public final class SchematicLibrary {
     if (image.getFileName().toString().endsWith(OWN_IMAGE)) {
       return ImageSource.LAGERMOD;
     }
-    return Math.abs(modified(image) - modified(file)) <= 60_000L ? ImageSource.PRO_SCHEMATIC_TOOL
-        : ImageSource.OWN;
+    if (Math.abs(modified(image) - modified(file)) <= 60_000L || looksLikeProSchematicTool(image)) {
+      return ImageSource.PRO_SCHEMATIC_TOOL;
+    }
+    return ImageSource.OWN;
+  }
+
+  private static final Map<String, Boolean> PRO_CHECK = new HashMap<>();
+
+  /**
+   * ProSchematicTool speichert sein Bild auch beim Ansehen, also oft lange nach der Datei.
+   * Seine Bilder haben oben links immer denselben lila Verlauf (0x3B2A5C): daran erkennen.
+   */
+  private static synchronized boolean looksLikeProSchematicTool(Path image) {
+    String key = image.toAbsolutePath() + "@" + modified(image);
+    Boolean known = PRO_CHECK.get(key);
+    if (known != null) {
+      return known;
+    }
+    boolean result = false;
+    try {
+      java.awt.image.BufferedImage read = javax.imageio.ImageIO.read(image.toFile());
+      if (read != null) {
+        int rgb = read.getRGB(0, 0);
+        result = Math.abs(((rgb >> 16) & 0xFF) - 0x3B) <= 3
+            && Math.abs(((rgb >> 8) & 0xFF) - 0x2A) <= 3 && Math.abs((rgb & 0xFF) - 0x5C) <= 3;
+      }
+    } catch (Exception | LinkageError ignored) {
+      // nicht lesbar: dann eben "eigenes Bild"
+    }
+    PRO_CHECK.put(key, result);
+    return result;
   }
 
   private static Path userImageFor(Path file) {

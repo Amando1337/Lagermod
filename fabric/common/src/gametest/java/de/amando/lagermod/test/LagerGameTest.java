@@ -1,5 +1,6 @@
 package de.amando.lagermod.test;
 
+import de.amando.lagermod.core.schematic.SchematicLibrary;
 import de.amando.lagermod.core.data.ChestLocation;
 import de.amando.lagermod.core.data.ChestPosition;
 import de.amando.lagermod.core.data.LagerStore;
@@ -228,6 +229,22 @@ public final class LagerGameTest implements FabricClientGameTest {
         "Trotz eigenem Bild wurde ein zweites gemacht");
     BufferedImage image = ImageIO.read(hut.toFile());
     this.check(image.getWidth() >= 160 && image.getHeight() >= 90, "Das 3D-Bild ist zu klein");
+    this.imageSources();
+  }
+
+  /** ProSchematicTool speichert sein Bild auch lange nach der Datei: am lila Rand erkennbar. */
+  private void imageSources() throws IOException {
+    Path folder = Files.createTempDirectory("lagermod-bild");
+    for (boolean purple : new boolean[] {true, false}) {
+      Path file = Files.write(folder.resolve(purple ? "lila.schem" : "rot.schem"), new byte[1]);
+      Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(1_000_000L));
+      BufferedImage image = new BufferedImage(16, 9, BufferedImage.TYPE_INT_RGB);
+      image.setRGB(0, 0, purple ? 0x3B2A5C : 0xFF0000);
+      ImageIO.write(image, "png", folder.resolve(purple ? "lila.png" : "rot.png").toFile());
+      SchematicLibrary.ImageSource source = SchematicLibrary.imageSource(file);
+      this.check(source == (purple ? SchematicLibrary.ImageSource.PRO_SCHEMATIC_TOOL
+          : SchematicLibrary.ImageSource.OWN), "Falsche Herkunft vom Bild: " + source);
+    }
   }
 
   /** Eine Hütte als .schem und ein Turm als .nbt, beide ohne Bild. */

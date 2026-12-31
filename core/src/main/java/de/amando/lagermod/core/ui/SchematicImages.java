@@ -98,7 +98,8 @@ final class SchematicImages {
    * Hat die Schematic noch kein Bild, wird im Hintergrund ein 3D-Bild gemacht und neben der
    * Datei gespeichert. Danach läuft {@code done} im Spiel-Thread. True, solange es gemacht wird.
    */
-  static synchronized boolean generate(Path schematic, Runnable done) {
+  static synchronized boolean generate(Path schematic, net.labymod.api.util.logging.Logging logger,
+      Runnable done) {
     if (SchematicLibrary.imageFor(schematic) != null) {
       return false;
     }
@@ -111,10 +112,17 @@ final class SchematicImages {
     }
     WORKER.execute(() -> {
       boolean ok = false;
+      long start = System.currentTimeMillis();
+      logger.info("LagerMod: mache Schematic-Bild fuer " + schematic.getFileName());
       try {
-        ok = SchematicRenderer.createImage(schematic) != null;
-      } catch (Exception | LinkageError | OutOfMemoryError ignored) {
+        Path image = SchematicRenderer.createImage(schematic);
+        ok = image != null;
+        logger.info("LagerMod: Schematic-Bild " + (ok ? "fertig: " + image.getFileName()
+            : "leer (keine Bloecke)") + " in " + (System.currentTimeMillis() - start) + " ms");
+      } catch (Exception | LinkageError | OutOfMemoryError exception) {
         // Datei kaputt, zu groß oder Ordner schreibgeschützt: dann eben ohne Bild
+        logger.warn("LagerMod: Schematic-Bild ging nicht fuer " + schematic.getFileName(),
+            exception);
       }
       synchronized (SchematicImages.class) {
         RUNNING.remove(key);

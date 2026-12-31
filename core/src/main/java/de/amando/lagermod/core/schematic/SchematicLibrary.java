@@ -90,7 +90,7 @@ public final class SchematicLibrary {
     if (parent == null) {
       return null;
     }
-    Path own = parent.resolve(baseName(file) + OWN_IMAGE);
+    Path own = parent.resolve(file.getFileName() + OWN_IMAGE);
     return Files.isRegularFile(own) ? own : null;
   }
 

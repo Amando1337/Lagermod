@@ -1,0 +1,77 @@
+name: Fabric Build
+
+on:
+  push:
+    paths: [ "fabric/**", "core/src/main/**", ".github/workflows/fabric.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: fabric
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew collectJars --continue
+      - name: list jar contents
+        run: for f in build/libs/*.jar; do echo "$f"; unzip -l "$f"; done
+      - name: api dump
+        if: always() && contains(github.event.head_commit.message, '[dump]')
+        run: |
+          ./gradlew apiDump --continue
+          for v in 1.21.11 26.4; do echo "##DUMP $v"; gzip -9c versions/$v/build/api-dump.txt | base64 -w 4000; echo "##END"; done
+      # The finished jars as text, for places that can read the log but not the artifact
+      - name: jars in the log
+        if: contains(github.event.head_commit.message, '[jar]')
+        run: for f in build/libs/*.jar; do sha256sum "$f"; echo "##JAR $(basename "$f")"; base64 -w 4000 "$f"; echo "##ENDE"; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lagermod-fabric
+          path: fabric/build/libs/*.jar
+
+  # Starts each Minecraft version for real, uses the mod and prints the pictures into the log
+  # (base64 between ##BILD and ##ENDE).
+  play:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: [ '1.21.11', '26.4' ]
+        language: [ 'de_de', 'en_us' ]
+    defaults:
+      run:
+        working-directory: fabric
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew
+      # Without a graphics card: Mesa draws in software (26.4 needs Vulkan or OpenGL over EGL)
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1 libegl-mesa0 libgl1-mesa-dri
+      # Loom starts its own virtual screen
+      - name: play
+        timeout-minutes: 8
+        env:
+          SDL_VIDEO_FORCE_EGL: '1'
+          LAGERMOD_TEST_LANGUAGE: ${{ matrix.language }}
+        run: ./gradlew :mc-${{ matrix.minecraft }}:runClientGameTest
+      - name: pictures
+        if: always()
+        run: |
+          find versions/${{ matrix.minecraft }}/build/run -name '*.png' -path '*screenshots*' | sort | while read -r f; do
+            echo "##BILD ${{ matrix.minecraft }}-${{ matrix.language }} $(basename "$f")"; base64 -w 4000 "$f"; echo "##ENDE"
+          done

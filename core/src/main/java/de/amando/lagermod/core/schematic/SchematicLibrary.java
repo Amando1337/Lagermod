@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  */
 public final class SchematicLibrary {
 
-  public static final List<String> EXTENSIONS = List.of(".litematic", ".schematic", ".schem");
+  public static final List<String> EXTENSIONS = List.of(".litematic", ".schematic", ".schem", ".nbt");
   private static final List<String> IMAGE_EXTENSIONS = List.of(".png", ".jpg", ".jpeg");
 
   private static final Path FOLDER = Paths.get("schematics");
@@ -69,8 +69,77 @@ public final class SchematicLibrary {
         + base.substring(1);
   }
 
-  /** Bild mit gleichem Namen neben der Datei, oder null. */
+  /** Endung des Bildes, das LagerMod selbst macht (ProSchematicTool nimmt nur "<name>.png"). */
+  public static final String OWN_IMAGE = ".lagermod.png";
+
+  /** Woher das Bild kommt. */
+  public enum ImageSource { OWN, LAGERMOD, PRO_SCHEMATIC_TOOL }
+
+  /**
+   * Bild mit gleichem Namen neben der Datei, oder null. Ein eigenes oder von ProSchematicTool
+   * gespeichertes Bild ("name.png") hat Vorrang vor dem Bild von LagerMod ("name.lagermod.png").
+   */
   public static Path imageFor(Path file) {
+    Path image = userImageFor(file);
+    return image != null ? image : ownImageFor(file);
+  }
+
+  /** Das Bild, das LagerMod gemacht hat, oder null. */
+  public static Path ownImageFor(Path file) {
+    Path parent = file.getParent();
+    if (parent == null) {
+      return null;
+    }
+    Path own = parent.resolve(file.getFileName() + OWN_IMAGE);
+    return Files.isRegularFile(own) ? own : null;
+  }
+
+  /**
+   * Woher das Bild kommt: von LagerMod, von ProSchematicTool (speichert Datei und Bild zusammen,
+   * also fast zur selben Zeit) oder ein eigenes. Null ohne Bild.
+   */
+  public static ImageSource imageSource(Path file) {
+    Path image = imageFor(file);
+    if (image == null) {
+      return null;
+    }
+    if (image.getFileName().toString().endsWith(OWN_IMAGE)) {
+      return ImageSource.LAGERMOD;
+    }
+    if (Math.abs(modified(image) - modified(file)) <= 60_000L || looksLikeProSchematicTool(image)) {
+      return ImageSource.PRO_SCHEMATIC_TOOL;
+    }
+    return ImageSource.OWN;
+  }
+
+  private static final Map<String, Boolean> PRO_CHECK = new HashMap<>();
+
+  /**
+   * ProSchematicTool speichert sein Bild auch beim Ansehen, also oft lange nach der Datei.
+   * Seine Bilder haben oben links immer denselben lila Verlauf (0x3B2A5C): daran erkennen.
+   */
+  private static synchronized boolean looksLikeProSchematicTool(Path image) {
+    String key = image.toAbsolutePath() + "@" + modified(image);
+    Boolean known = PRO_CHECK.get(key);
+    if (known != null) {
+      return known;
+    }
+    boolean result = false;
+    try {
+      java.awt.image.BufferedImage read = javax.imageio.ImageIO.read(image.toFile());
+      if (read != null) {
+        int rgb = read.getRGB(0, 0);
+        result = Math.abs(((rgb >> 16) & 0xFF) - 0x3B) <= 3
+            && Math.abs(((rgb >> 8) & 0xFF) - 0x2A) <= 3 && Math.abs((rgb & 0xFF) - 0x5C) <= 3;
+      }
+    } catch (Exception | LinkageError ignored) {
+      // nicht lesbar: dann eben "eigenes Bild"
+    }
+    PRO_CHECK.put(key, result);
+    return result;
+  }
+
+  private static Path userImageFor(Path file) {
     Path parent = file.getParent();
     if (parent == null) {
       return null;
@@ -120,7 +189,7 @@ public final class SchematicLibrary {
   /** Kopiert eine gewählte Schematic (und ein Bild mit gleichem Namen daneben) in den Ordner. */
   public static Path importSchematic(Path source) throws IOException {
     if (!isSchematic(source)) {
-      throw new IOException("Nur .litematic und .schematic");
+      throw new IOException("Nur .litematic, .schematic, .schem und .nbt");
     }
     Files.createDirectories(folder());
     Path target = folder().resolve(source.getFileName().toString());

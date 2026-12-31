@@ -1,5 +1,7 @@
 package de.amando.lagermod.core.ui;
 
+import de.amando.lagermod.core.update.UpdateCheck;
+
 import de.amando.lagermod.core.LagerAddon;
 import de.amando.lagermod.core.data.ChangeResult;
 import de.amando.lagermod.core.LagerConfig;
@@ -108,6 +110,8 @@ public class LagerScreen extends SimpleActivity {
   private static String cbFilter;
   /** Kurze Hilfe: 0 = zu, sonst Schritt 1 bis HELP_STEPS. */
   private static int helpStep;
+  /** Box "Neue Version" statt des Reiter-Inhalts. */
+  private static boolean updateOpen;
   private static final int HELP_STEPS = 4;
 
   private final LagerAddon addon;
@@ -154,6 +158,8 @@ public class LagerScreen extends SimpleActivity {
   private TextFieldWidget rowInput;
   private TextFieldWidget chestInput;
   private TextFieldWidget nameInput;
+  private TextFieldWidget serverNameInput;
+  private String keptServerName;
   private TextFieldWidget categoryInput;
   private TextFieldWidget noteInput;
   private TextFieldWidget projectNameInput;
@@ -232,7 +238,9 @@ public class LagerScreen extends SimpleActivity {
       this.buildScanView(root);
     } else {
       root.addContent(this.buildTabs());
-      if (helpStep > 0) {
+      if (updateOpen && this.updateShown()) {
+        this.buildUpdateView(root);
+      } else if (helpStep > 0) {
         this.buildHelpView(root);
       } else switch (this.tab) {
         case ITEMS, CHESTS -> this.buildStockView(root);
@@ -272,8 +280,13 @@ public class LagerScreen extends SimpleActivity {
 
     ComponentWidget title = ComponentWidget.component(Component.translatable("lagermod.gui.title"));
     title.addId("lager-title");
+    String server = this.lager().currentServer();
+    String serverName = this.lager().serverName();
     ComponentWidget subtitle = ComponentWidget.component(Component.translatable(
-        "lagermod.gui.subtitle_storage", Component.text(this.lager().activeStorage().getName())));
+        "lagermod.gui.subtitle_server", Component.text(this.lager().activeStorage().getName()),
+        serverName != null ? Component.text(serverName)
+            : "local".equals(server) ? Component.translatable("lagermod.gui.singleplayer")
+            : Component.text(server)));
     subtitle.addId("lager-subtitle");
     headerText.addContent(title);
     headerText.addContent(subtitle);
@@ -316,10 +329,49 @@ public class LagerScreen extends SimpleActivity {
       actions.addEntry(badge);
     }
 
+    if (this.scan == null && this.updateShown()) {
+      // Eigenes oranges Schild statt ButtonWidget: Themes wie LabySky färben Knöpfe sonst grau
+      // Farbe aus F9: jede Farbe hat eigene LSS-IDs (…-c0 bis …-c8)
+      int colorIndex = updateColorIndex(this.addon.configuration().updateColor().get());
+      DivWidget update = new DivWidget();
+      update.addId(updateOpen ? "lager-upd-pill-active" : "lager-upd-pill");
+      if (!updateOpen) {
+        update.addId("lager-upd-pill-c" + colorIndex);
+      }
+      ComponentWidget updateText = ComponentWidget.component(Component.translatable(
+          "lagermod.update.badge", Component.text(UpdateCheck.latest())));
+      updateText.addId("lager-upd-pill-text");
+      if (updateOpen || UPDATE_DARK_TEXT[colorIndex]) {
+        updateText.addId("lager-upd-pill-text-dark");
+      }
+      update.addChild(updateText);
+      update.setPressable(() -> {
+        this.keepForm();
+        updateOpen = !updateOpen;
+        helpStep = 0;
+        this.reload();
+      });
+      if (this.addon.configuration().updateGlow().get()) {
+        // Leuchtender Rand: halbdurchsichtige gelbe Fläche hinter dem Knopf
+        DivWidget glowOuter = new DivWidget();
+        glowOuter.addId("lager-upd-glow-outer");
+        glowOuter.addId("lager-upd-glow-outer-c" + colorIndex);
+        DivWidget glow = new DivWidget();
+        glow.addId("lager-upd-glow");
+        glow.addId("lager-upd-glow-c" + colorIndex);
+        glow.addChild(update);
+        glowOuter.addChild(glow);
+        actions.addEntry(glowOuter);
+      } else {
+        actions.addEntry(update);
+      }
+    }
+
     if (this.scan == null && this.addon.configuration().helpButton().get()) {
       ButtonWidget help = ButtonWidget.component(Component.text("?"), () -> {
         this.keepForm();
         helpStep = helpStep > 0 ? 0 : 1;
+        updateOpen = false;
         this.reload();
       });
       help.addId(helpStep > 0 ? "lager-btn-help-active" : "lager-btn-help");
@@ -419,6 +471,111 @@ public class LagerScreen extends SimpleActivity {
     };
   }
 
+  private boolean updateShown() {
+    return this.addon.configuration().updateHint().get() && UpdateCheck.available();
+  }
+
+  /** Update-Box: gelber Streifen, Version alt → neu, was neu ist, Neustart-Hinweis. */
+  private void buildUpdateView(FlexibleContentWidget root) {
+    DivWidget area = new DivWidget();
+    area.addId("lager-help-area");
+    boolean german = "de".equals(java.util.Locale.getDefault().getLanguage());
+    java.util.List<String> changes = UpdateCheck.changes(german);
+    int lines = Math.max(0, Math.min(6, changes.size()));
+
+    FlexibleContentWidget box = new FlexibleContentWidget();
+    box.orientation().set(FlexibleContentOrientation.VERTICAL);
+    box.addId("lager-upd-box");
+    box.addId("lager-upd-box-" + lines);
+
+    DivWidget stripe = new DivWidget();
+    stripe.addId("lager-upd-stripe");
+    box.addContent(stripe);
+
+    HorizontalListWidget head = new HorizontalListWidget();
+    head.addId("lager-upd-head");
+    DivWidget icon = new DivWidget();
+    icon.addId("lager-upd-icon");
+    ComponentWidget arrow = ComponentWidget.component(Component.text("⬆"));
+    arrow.addId("lager-upd-icon-text");
+    icon.addChild(arrow);
+    head.addEntry(icon);
+    ComponentWidget title = ComponentWidget.component(
+        Component.translatable("lagermod.update.headline"));
+    title.addId("lager-upd-title");
+    head.addEntry(title);
+    box.addContent(head);
+
+    HorizontalListWidget versions = new HorizontalListWidget();
+    versions.addId("lager-upd-versions");
+    DivWidget oldPill = new DivWidget();
+    oldPill.addId("lager-upd-pill-old");
+    ComponentWidget oldText = ComponentWidget.component(Component.translatable(
+        "lagermod.update.you_have", Component.text(UpdateCheck.current())));
+    oldText.addId("lager-upd-pill-old-text");
+    oldPill.addChild(oldText);
+    versions.addEntry(oldPill);
+    ComponentWidget to = ComponentWidget.component(Component.text("→"));
+    to.addId("lager-upd-arrow");
+    versions.addEntry(to);
+    DivWidget newPill = new DivWidget();
+    newPill.addId("lager-upd-pill-new");
+    ComponentWidget newText = ComponentWidget.component(Component.translatable(
+        "lagermod.update.new_version", Component.text(UpdateCheck.latest())));
+    newText.addId("lager-upd-pill-new-text");
+    newPill.addChild(newText);
+    versions.addEntry(newPill);
+    box.addContent(versions);
+
+    DivWidget line = new DivWidget();
+    line.addId("lager-upd-line");
+    box.addContent(line);
+
+    ComponentWidget whatsNew = ComponentWidget.component(
+        Component.translatable("lagermod.update.whats_new"));
+    whatsNew.addId("lager-upd-subtitle");
+    box.addContent(whatsNew);
+
+    net.labymod.api.client.component.format.TextColor green =
+        net.labymod.api.client.component.format.TextColor.color(0x22C55E);
+    for (int i = 0; i < lines; i++) {
+      ComponentWidget change = ComponentWidget.component(Component.empty()
+          .append(Component.text("✔ ", green)).append(Component.text(changes.get(i))));
+      change.addId("lager-upd-change");
+      box.addContent(change);
+    }
+
+    DivWidget restartBox = new DivWidget();
+    restartBox.addId("lager-upd-restart");
+    ComponentWidget restart = ComponentWidget.component(Component.translatable(
+        UpdateCheck.isLabyMod() ? "lagermod.update.restart" : "lagermod.update.restart_fabric"));
+    restart.addId("lager-upd-restart-text");
+    restartBox.addChild(restart);
+    box.addContent(restartBox);
+
+    HorizontalListWidget buttons = new HorizontalListWidget();
+    buttons.addId("lager-upd-buttons");
+    if (UpdateCheck.hasDownloadPage()) {
+      ButtonWidget open = ButtonWidget.component(Component.translatable(UpdateCheck.isLabyMod()
+          ? "lagermod.update.open_laby" : "lagermod.update.open_fabric"),
+          UpdateCheck::openDownloadPage);
+      open.addId("lager-btn-update-open");
+      buttons.addEntry(open);
+    }
+    ButtonWidget close = ButtonWidget.component(Component.translatable("lagermod.update.later"),
+        () -> {
+          updateOpen = false;
+          this.reload();
+        });
+    close.addId("lager-help-btn");
+    close.addId("lager-upd-close");
+    buttons.addEntry(close);
+    box.addContent(buttons);
+
+    area.addChild(box);
+    root.addFlexibleContent(area);
+  }
+
   private void buildHelpView(FlexibleContentWidget root) {
     int step = Math.max(1, Math.min(HELP_STEPS, helpStep));
     DivWidget area = new DivWidget();
@@ -512,6 +669,10 @@ public class LagerScreen extends SimpleActivity {
     }
 
     root.addContent(this.buildListBar());
+    HorizontalListWidget categoryRow = this.buildCategoryFilterRow();
+    if (categoryRow != null) {
+      root.addContent(categoryRow);
+    }
     // Gewählte Kategorie mit Notiz: zeigen, was in diese Kisten gehört
     if (categoryFilter != null && this.addon.configuration().categories().get()) {
       String note = this.lager().categoryNote(categoryFilter);
@@ -543,24 +704,6 @@ public class LagerScreen extends SimpleActivity {
 
     HorizontalListWidget controls = new HorizontalListWidget();
     controls.addId("lager-list-bar-controls");
-    boolean useCategories = this.addon.configuration().categories().get();
-    List<String> categories = useCategories ? this.lager().categories() : List.of();
-    if (categoryFilter != null && categories.stream()
-        .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
-      categoryFilter = null;
-    }
-    if (!categories.isEmpty()) {
-      controls.addEntry(this.chip(Component.translatable("lagermod.category.all"),
-          categoryFilter == null, null));
-      int shown = 0;
-      for (String category : categories) {
-        if (shown++ >= 10) {
-          break;
-        }
-        controls.addEntry(this.chip(this.categoryLabel(category),
-            category.equalsIgnoreCase(categoryFilter), category));
-      }
-    }
     this.addCbChips(controls);
     if (this.tab == Tab.ITEMS && sort == Sort.SPACE) {
       sort = Sort.NAME;
@@ -580,6 +723,49 @@ public class LagerScreen extends SimpleActivity {
     controls.addEntry(sortButton);
     bar.addEntry(controls);
     return bar;
+  }
+
+  /**
+   * Kategorien als eigene Zeile unter der Leiste, links beginnend mit "Alle".
+   * Vorher standen sie rechts neben Titel, CB und Sortierung und liefen links aus dem Fenster.
+   */
+  private HorizontalListWidget buildCategoryFilterRow() {
+    boolean useCategories = this.addon.configuration().categories().get();
+    List<String> categories = useCategories ? this.lager().categories() : List.of();
+    if (categoryFilter != null && categories.stream()
+        .noneMatch(category -> category.equalsIgnoreCase(categoryFilter))) {
+      categoryFilter = null;
+    }
+    if (categories.isEmpty()) {
+      return null;
+    }
+    HorizontalListWidget row = new HorizontalListWidget();
+    row.addId("lager-chip-row");
+    row.addEntry(this.chip(Component.translatable("lagermod.category.all"),
+        categoryFilter == null, null));
+    int shown = 0;
+    for (String category : categories) {
+      if (shown++ >= 10) {
+        break;
+      }
+      row.addEntry(this.chip(this.categoryLabel(category),
+          category.equalsIgnoreCase(categoryFilter), category));
+    }
+    return row;
+  }
+
+  /** Helle Farben (Gelb, Türkis, Weiß) bekommen dunkle Schrift. Reihenfolge wie TITLE_COLORS. */
+  private static final boolean[] UPDATE_DARK_TEXT =
+      {false, true, false, true, false, false, false, false, true};
+
+  private static int updateColorIndex(int color) {
+    int[] colors = de.amando.lagermod.core.data.HudPanel.TITLE_COLORS;
+    for (int i = 0; i < colors.length; i++) {
+      if (colors[i] == (color & 0xFFFFFF)) {
+        return i;
+      }
+    }
+    return 4;
   }
 
   private static int compareCb(String a, String b) {
@@ -1283,6 +1469,10 @@ public class LagerScreen extends SimpleActivity {
     this.addFeedback(root);
     this.addStaleHint(root);
     root.addContent(this.buildListBar());
+    HorizontalListWidget categoryRow = this.buildCategoryFilterRow();
+    if (categoryRow != null) {
+      root.addContent(categoryRow);
+    }
     ComponentWidget legend = ComponentWidget.component(Component.translatable(
         "lagermod.map.legend"));
     legend.addId("lager-section-title");
@@ -1959,8 +2149,11 @@ public class LagerScreen extends SimpleActivity {
           thumb.addId("lager-schem-thumb");
           row.addChild(thumb);
         } else {
-          ComponentWidget none = ComponentWidget.component(Component.translatable(
-              "lagermod.schematics.no_image"));
+          boolean making = this.addon.configuration().schematicAutoImage().get()
+              && SchematicImages.generate(file, this.addon.logger(),
+              this::reloadSchematics);
+          ComponentWidget none = ComponentWidget.component(Component.translatable(making
+              ? "lagermod.schematics.making_image" : "lagermod.schematics.no_image"));
           none.addId("lager-schem-thumb-empty");
           row.addChild(none);
         }
@@ -1971,7 +2164,18 @@ public class LagerScreen extends SimpleActivity {
         shown += " (" + file.getFileName().toString().substring(
             SchematicLibrary.baseName(file).length()) + ")";
       }
-      ComponentWidget label = ComponentWidget.component(Component.text(shown));
+      Component labelText = Component.text(shown);
+      if (images && this.addon.configuration().schematicImageTag().get()) {
+        SchematicLibrary.ImageSource source = SchematicLibrary.imageSource(file);
+        if (source != null) {
+          labelText = Component.empty().append(labelText).append(Component.text("  "))
+              .append(Component.translatable("lagermod.schematics.source."
+                  + source.name().toLowerCase(java.util.Locale.ROOT)).color(net.labymod.api.client.component.format.TextColor.color(
+                  source == SchematicLibrary.ImageSource.PRO_SCHEMATIC_TOOL ? 0x22D3EE
+                      : source == SchematicLibrary.ImageSource.LAGERMOD ? 0xC084FC : 0xB4B4C4)));
+        }
+      }
+      ComponentWidget label = ComponentWidget.component(labelText);
       label.addId("lager-schem-label");
       ComponentWidget info = ComponentWidget.component(Component.text(this.schematicInfo(file)));
       info.addId("lager-schem-info");
@@ -1991,6 +2195,13 @@ public class LagerScreen extends SimpleActivity {
     ScrollWidget scroll = new ScrollWidget(rows);
     scroll.addId("lager-scroll");
     root.addFlexibleContent(scroll);
+  }
+
+  /** Ein neues Schematic-Bild ist fertig: Reiter neu aufbauen, wenn er noch offen ist. */
+  private void reloadSchematics() {
+    if (this.tab == Tab.SCHEMATICS) {
+      this.reload();
+    }
   }
 
   private void buildSchematicDetail(FlexibleContentWidget root, java.nio.file.Path file) {
@@ -2019,6 +2230,13 @@ public class LagerScreen extends SimpleActivity {
         picture.setCleanupOnDispose(false);
         picture.addId("lager-schem-image");
         top.addEntry(picture);
+      } else if (this.addon.configuration().schematicAutoImage().get()
+          && SchematicImages.generate(file, this.addon.logger(),
+              this::reloadSchematics)) {
+        ComponentWidget making = ComponentWidget.component(Component.translatable(
+            "lagermod.schematics.making_image"));
+        making.addId("lager-schem-thumb-empty");
+        top.addEntry(making);
       }
     }
     FlexibleContentWidget side = new FlexibleContentWidget();
@@ -2190,7 +2408,7 @@ public class LagerScreen extends SimpleActivity {
   }
 
   private void pickSchematic() {
-    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic", "*.schem"},
+    this.pickFile("lagermod.schematics.pick_title", new String[] {"*.litematic", "*.schematic", "*.schem", "*.nbt"},
         "lagermod.schematics.pick_description", path -> {
           try {
             java.nio.file.Path copied = SchematicLibrary.importSchematic(path);
@@ -2755,6 +2973,44 @@ public class LagerScreen extends SimpleActivity {
         });
     rename.addId("lager-btn-small");
     panel.addContent(this.row("lager-form-row", this.column(this.nameInput), create, rename));
+
+    // Eigener Name für den Server, auf dem man gerade ist (2.18.0)
+    String server = this.lager().currentServer();
+    ComponentWidget serverLabel = ComponentWidget.component(Component.translatable(
+        "lagermod.server.address", "local".equals(server)
+            ? Component.translatable("lagermod.gui.singleplayer") : Component.text(server)));
+    serverLabel.addId("lager-form-title");
+    panel.addContent(serverLabel);
+    if (this.keptServerName == null) {
+      String saved = this.lager().serverName();
+      this.keptServerName = saved == null ? "" : saved;
+    }
+    this.serverNameInput = this.field("lagermod.placeholder.server_name", "lager-field",
+        this.keptServerName);
+    ButtonWidget saveServer = ButtonWidget.component(Component.translatable("lagermod.btn.save"),
+        () -> {
+          this.keepForm();
+          if (this.keptServerName.isBlank()) {
+            this.say(Component.translatable("lagermod.feedback.name_missing"), true);
+          } else {
+            this.lager().setServerName(this.keptServerName);
+            this.say(Component.translatable("lagermod.feedback.server_named",
+                Component.text(this.keptServerName)), false);
+          }
+          this.reload();
+        });
+    saveServer.addId("lager-btn-add");
+    ButtonWidget resetServer = ButtonWidget.component(
+        Component.translatable("lagermod.btn.reset_name"), () -> {
+          this.keepForm();
+          this.lager().setServerName(null);
+          this.keptServerName = "";
+          this.say(Component.translatable("lagermod.feedback.server_name_reset"), false);
+          this.reload();
+        });
+    resetServer.addId("lager-btn-small");
+    panel.addContent(this.row("lager-form-row", this.column(this.serverNameInput), saveServer,
+        resetServer));
 
     ButtonWidget export = ButtonWidget.component(Component.translatable("lagermod.btn.export"),
         () -> {
@@ -3440,6 +3696,7 @@ public class LagerScreen extends SimpleActivity {
     this.keptRow = textOf(this.rowInput, this.keptRow);
     this.keptChest = textOf(this.chestInput, this.keptChest);
     this.keptName = textOf(this.nameInput, this.keptName);
+    this.keptServerName = textOf(this.serverNameInput, this.keptServerName);
     this.keptCategory = textOf(this.categoryInput, this.keptCategory);
     this.keptNote = textOf(this.noteInput, this.keptNote);
     this.keptProjectName = textOf(this.projectNameInput, this.keptProjectName);

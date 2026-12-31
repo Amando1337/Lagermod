@@ -147,7 +147,7 @@ public final class LagerRepository {
   private LagerStore read(Path file) {
     try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
       LagerStore store = GSON.fromJson(reader, LagerStore.class);
-      if (store == null || store.getStorages() == null) {
+      if (store == null || store.allStorages() == null) {
         return null;
       }
       return store;

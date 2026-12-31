@@ -1,0 +1,5 @@
+# One class per line, or "list some.package." (see apiDump in common/shared.gradle)
+net.minecraft.util.Util
+net.minecraft.util.Util$OS
+org.lwjgl.sdl.SDLMisc
+net.minecraft.client.gui.screens.ConfirmLinkScreen

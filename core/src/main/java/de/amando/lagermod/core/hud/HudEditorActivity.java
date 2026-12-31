@@ -339,6 +339,10 @@ public class HudEditorActivity extends Activity {
         config.schematicsTab()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImages"),
         config.schematicImages()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicAutoImage"),
+        config.schematicAutoImage()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.schematicImageTag"),
+        config.schematicImageTag()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.cbTag"),
         config.cbTag()));
     this.rows.add(new HintRow("cbOwnColor"));
@@ -351,6 +355,13 @@ public class HudEditorActivity extends Activity {
         config.firstStartHelp()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.helpButton"),
         config.helpButton()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.updateHint"),
+        config.updateHint()));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.updateGlow"),
+        config.updateGlow()));
+    this.rows.add(new HintRow("updateColor"));
+    this.rows.add(new ColorRow(() -> config.updateColor().get(),
+        value -> config.updateColor().set(value & 0xFFFFFF)));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockTime"),
         config.clockTime()));
     this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.clockSeconds"),
@@ -373,6 +384,25 @@ public class HudEditorActivity extends Activity {
         () -> config.staleDays().get(), value -> config.staleDays().set(value)));
     this.rows.add(new KeysRow(config));
     this.rows.add(new HintRow("keysHint"));
+
+    // Eigenes Ladebild "Allingtonia Studios": eigene Datei, gilt nach einem Neustart
+    this.rows.add(new SectionRow("startbild",
+        de.amando.lagermod.core.startbild.StartbildPreview.IMAGE, COLOR_POSITION));
+    this.rows.add(new SwitchRow(Component.translatable("lagermod.editor.startbild"),
+        de.amando.lagermod.core.startbild.StartbildSetting::enabled,
+        de.amando.lagermod.core.startbild.StartbildSetting::setEnabled));
+    this.rows.add(new Row() {
+      @Override
+      float height() {
+        return de.amando.lagermod.core.startbild.StartbildPreview.HEIGHT;
+      }
+
+      @Override
+      void render(ScreenCanvas canvas, float x, float y, float width) {
+        de.amando.lagermod.core.startbild.StartbildPreview.render(canvas, x, y, width);
+      }
+    });
+    this.rows.add(new HintRow("startbildHint"));
   }
 
   private boolean fullyVisible(Row row) {

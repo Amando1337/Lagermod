@@ -47,8 +47,32 @@ public final class LagerService {
     return this.revision;
   }
 
+  private String lastActiveId;
+
   public Storage activeStorage() {
-    return this.store.getActiveStorage();
+    Storage active = this.store.getActiveStorage();
+    if (!active.getId().equals(this.lastActiveId)) {
+      // Anderer Server oder anderes Lager: zwischengespeicherte Summen gelten nicht mehr
+      this.lastActiveId = active.getId();
+      this.revision++;
+    }
+    return active;
+  }
+
+  /** Eigener Name des aktuellen Servers, oder null. */
+  public String serverName() {
+    return this.store.serverName(this.store.currentServer());
+  }
+
+  public void setServerName(String name) {
+    this.remember();
+    this.store.setServerName(this.store.currentServer(), name);
+    this.changed();
+  }
+
+  /** Server des aktiven Lagers, für die Anzeige oben im Fenster. */
+  public String currentServer() {
+    return this.store.currentServer();
   }
 
   // ===== Lager (mehrere) =====
@@ -66,7 +90,7 @@ public final class LagerService {
     this.remember();
     Storage storage = new Storage(name == null || name.isBlank() ? "Lager "
         + (this.store.getStorages().size() + 1) : name.trim());
-    this.store.getStorages().add(storage);
+    this.store.addStorage(storage);
     this.store.setActiveStorage(storage.getId());
     this.changed();
     return storage;
@@ -84,7 +108,7 @@ public final class LagerService {
    */
   public boolean deleteActiveStorage() {
     this.remember();
-    this.store.getStorages().remove(this.activeStorage());
+    this.store.removeStorage(this.activeStorage());
     // repair() legt ein leeres "Mein Lager" an, wenn keins mehr da ist
     this.store.repair();
     this.changed();
@@ -510,7 +534,7 @@ public final class LagerService {
       return false;
     }
     this.store.getHudPanels().remove(panel);
-    for (Storage storage : this.store.getStorages()) {
+    for (Storage storage : this.store.allStorages()) {
       storage.removePanelPins(panel.getId());
     }
     this.changed();
@@ -538,7 +562,7 @@ public final class LagerService {
     }
     Storage storage = new Storage("Endertruhe");
     storage.setEnder(true);
-    this.store.getStorages().add(storage);
+    this.store.addStorage(storage);
     this.changed();
     return storage;
   }
@@ -562,7 +586,7 @@ public final class LagerService {
       }
     }
     Storage fresh = new Storage(LagerStore.DEFAULT_STORAGE_NAME);
-    this.store.getStorages().add(fresh);
+    this.store.addStorage(fresh);
     return fresh;
   }
 
@@ -1153,7 +1177,7 @@ public final class LagerService {
     if (imported.getMinimums() != null) {
       fresh.getMinimums().putAll(imported.getMinimums());
     }
-    this.store.getStorages().add(fresh);
+    this.store.addStorage(fresh);
     this.store.repair();
     this.store.setActiveStorage(fresh.getId());
     this.changed();

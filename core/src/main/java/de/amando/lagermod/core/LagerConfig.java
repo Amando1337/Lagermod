@@ -78,11 +78,21 @@ public class LagerConfig extends AddonConfig {
   /** Reiter "Schematics" und ob die Bilder geladen werden. */
   private final ConfigProperty<Boolean> schematicsTab = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> schematicImages = new ConfigProperty<>(true);
+  /** Fehlt das Bild, macht LagerMod selbst ein 3D-Bild und legt es neben die Datei. */
+  private final ConfigProperty<Boolean> schematicAutoImage = new ConfigProperty<>(true);
+  /** Kleiner Hinweis hinter dem Namen, woher das Bild kommt. */
+  private final ConfigProperty<Boolean> schematicImageTag = new ConfigProperty<>(true);
   /** Kurze Hilfe beim ersten Öffnen und der "?"-Knopf oben. */
   private final ConfigProperty<Boolean> firstStartHelp = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> helpButton = new ConfigProperty<>(true);
   /** Merkt sich, dass die Hilfe schon einmal gezeigt wurde (kein Schalter). */
   private final ConfigProperty<Boolean> helpSeen = new ConfigProperty<>(false);
+  /** Orangenes Schild im Lager, wenn eine neuere Version da ist. */
+  private final ConfigProperty<Boolean> updateHint = new ConfigProperty<>(true);
+  /** Leuchtender Rand um den Update-Knopf. */
+  private final ConfigProperty<Boolean> updateGlow = new ConfigProperty<>(true);
+  /** Farbe vom Update-Knopf und seinem Leuchten (eine der Farben aus HudPanel.TITLE_COLORS). */
+  private final ConfigProperty<Integer> updateColor = new ConfigProperty<>(0xF97316);
   /** Uhrzeit und Datum im HUD: was angezeigt wird. */
   private final ConfigProperty<Boolean> clockTime = new ConfigProperty<>(true);
   private final ConfigProperty<Boolean> clockDate = new ConfigProperty<>(true);
@@ -250,6 +260,14 @@ public class LagerConfig extends AddonConfig {
     return this.schematicImages;
   }
 
+  public ConfigProperty<Boolean> schematicAutoImage() {
+    return this.schematicAutoImage;
+  }
+
+  public ConfigProperty<Boolean> schematicImageTag() {
+    return this.schematicImageTag;
+  }
+
   public ConfigProperty<Boolean> cbTag() {
     return this.cbTag;
   }
@@ -268,6 +286,18 @@ public class LagerConfig extends AddonConfig {
 
   public ConfigProperty<Boolean> helpButton() {
     return this.helpButton;
+  }
+
+  public ConfigProperty<Integer> updateColor() {
+    return this.updateColor;
+  }
+
+  public ConfigProperty<Boolean> updateGlow() {
+    return this.updateGlow;
+  }
+
+  public ConfigProperty<Boolean> updateHint() {
+    return this.updateHint;
   }
 
   public ConfigProperty<Boolean> helpSeen() {

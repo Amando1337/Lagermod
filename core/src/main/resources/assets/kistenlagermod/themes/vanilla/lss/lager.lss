@@ -1130,3 +1130,417 @@
 .lager-help-btn-main:hover {
     background-color: #9333EA;
 }
+
+.lager-btn-update,
+.lager-btn-update-active {
+    text-alignment-x: center;
+    text-alignment-y: center;
+    height: 18;
+    width: 110;
+    box-sizing: border-box;
+    padding: 0;
+    border-radius: 4;
+    background-color: #EAB308;
+    text-color: #120E1C;
+    font-size: 0.85;
+}
+
+.lager-btn-update:hover {
+    background-color: #FACC15;
+}
+
+.lager-btn-update-active {
+    background-color: #22D3EE;
+}
+
+.lager-update-title {
+    text-color: #EAB308;
+    font-size: 1.1;
+}
+
+.lager-update-note {
+    text-color: #B4B4C4;
+    font-size: 0.85;
+}
+
+.lager-btn-update-open {
+    height: 18;
+    width: 130;
+    text-alignment-x: center;
+    text-alignment-y: center;
+    border-radius: 4;
+    background-color: #EAB308;
+    text-color: #120E1C;
+    font-size: 0.85;
+}
+
+.lager-btn-update-open:hover {
+    background-color: #FACC15;
+}
+
+/* Update-Box (2.16.0-beta.5) */
+.lager-upd-box {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: 300;
+    height: 122;
+    box-sizing: border-box;
+    background-color: rgba(30, 24, 48, 0.97);
+    border-radius: 6;
+    padding: 0 12 10 12;
+    space-between-entries: 4;
+}
+.lager-upd-box-1 { height: 137; }
+.lager-upd-box-2 { height: 152; }
+.lager-upd-box-3 { height: 167; }
+.lager-upd-box-4 { height: 182; }
+.lager-upd-box-5 { height: 197; }
+.lager-upd-box-6 { height: 212; }
+
+.lager-upd-stripe {
+    width: 100%;
+    height: 2;
+    background-color: #EAB308;
+    border-radius: 1;
+}
+
+.lager-upd-head {
+    width: 100%;
+    height: 16;
+    space-between-entries: 6;
+}
+
+.lager-upd-icon {
+    width: 14;
+    height: 14;
+    background-color: #EAB308;
+    border-radius: 7;
+}
+
+.lager-upd-icon-text {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #120E1C;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-upd-title {
+    width: fit-content;
+    height: 14;
+    text-color: #EAB308;
+    font-size: 1.15;
+    shadow: false;
+}
+
+.lager-upd-versions {
+    width: 100%;
+    height: 14;
+    space-between-entries: 5;
+}
+
+.lager-upd-pill-old {
+    width: 120;
+    height: 13;
+    background-color: #2A2835;
+    border-radius: 3;
+}
+
+.lager-upd-pill-new {
+    width: 70;
+    height: 13;
+    background-color: #22C55E;
+    border-radius: 3;
+}
+
+.lager-upd-pill-old-text,
+.lager-upd-pill-new-text {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    font-size: 0.75;
+    shadow: false;
+    text-color: #B4B4C4;
+}
+
+.lager-upd-pill-new-text {
+    text-color: #0B0912;
+}
+
+.lager-upd-arrow {
+    width: fit-content;
+    height: 13;
+    text-color: #B4B4C4;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-upd-line {
+    width: 100%;
+    height: 1;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.lager-upd-subtitle {
+    width: 100%;
+    height: 11;
+    text-color: #FFFFFF;
+    font-size: 0.9;
+    shadow: false;
+}
+
+.lager-upd-change {
+    width: 100%;
+    height: 11;
+    text-color: #E0E0EA;
+    font-size: 0.85;
+    shadow: false;
+}
+
+.lager-upd-restart {
+    width: 100%;
+    height: 16;
+    background-color: rgba(34, 211, 238, 0.12);
+    border-radius: 4;
+}
+
+.lager-upd-restart-text {
+    left: 6;
+    top: 50%;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #22D3EE;
+    font-size: 0.8;
+    shadow: false;
+}
+
+.lager-upd-buttons {
+    width: 100%;
+    height: 18;
+    layout: stack;
+    space-between-entries: 6;
+}
+
+.lager-upd-close {
+    background-color: #A855F7;
+    text-color: #FFFFFF;
+}
+
+.lager-upd-close:hover {
+    background-color: #C084FC;
+}
+
+/* Leuchtender Rand um den Update-Knopf (Idee A) */
+.lager-upd-glow-outer {
+    width: 118;
+    height: 26;
+    background-color: rgba(249, 115, 22, 0.07);
+    border-radius: 8;
+}
+
+.lager-upd-glow {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: 114;
+    height: 22;
+    background-color: rgba(249, 115, 22, 0.22);
+    border-radius: 6;
+}
+
+.lager-upd-glow .lager-upd-pill,
+.lager-upd-glow .lager-upd-pill-active {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+}
+
+/* Update-Schild (2.17.0-beta.2): orange wie Vorschau B, als DivWidget, damit kein Theme es grau färbt */
+.lager-upd-pill,
+.lager-upd-pill-active {
+    width: 110;
+    height: 18;
+    background-color: #F97316;
+    border-radius: 9;
+}
+
+.lager-upd-pill:hover {
+    background-color: #FB923C;
+}
+
+.lager-upd-pill-active {
+    background-color: #22D3EE;
+}
+
+.lager-upd-pill-text {
+    left: 50%;
+    top: 50%;
+    alignment-x: center;
+    alignment-y: center;
+    width: fit-content;
+    height: fit-content;
+    text-color: #FFFFFF;
+    font-size: 0.85;
+    shadow: false;
+}
+
+/* Update-Knopf: Farbe aus F9 (2.17.0-beta.3), Reihenfolge wie HudPanel.TITLE_COLORS */
+.lager-upd-pill-c0 {
+    background-color: #A855F7;
+}
+
+.lager-upd-pill-c0:hover {
+    background-color: #BD7FF9;
+}
+
+.lager-upd-glow-outer-c0 {
+    background-color: rgba(168, 85, 247, 0.07);
+}
+
+.lager-upd-glow-c0 {
+    background-color: rgba(168, 85, 247, 0.22);
+}
+
+.lager-upd-pill-c1 {
+    background-color: #22D3EE;
+}
+
+.lager-upd-pill-c1:hover {
+    background-color: #59DEF2;
+}
+
+.lager-upd-glow-outer-c1 {
+    background-color: rgba(34, 211, 238, 0.07);
+}
+
+.lager-upd-glow-c1 {
+    background-color: rgba(34, 211, 238, 0.22);
+}
+
+.lager-upd-pill-c2 {
+    background-color: #22C55E;
+}
+
+.lager-upd-pill-c2:hover {
+    background-color: #59D386;
+}
+
+.lager-upd-glow-outer-c2 {
+    background-color: rgba(34, 197, 94, 0.07);
+}
+
+.lager-upd-glow-c2 {
+    background-color: rgba(34, 197, 94, 0.22);
+}
+
+.lager-upd-pill-c3 {
+    background-color: #EAB308;
+}
+
+.lager-upd-pill-c3:hover {
+    background-color: #EFC645;
+}
+
+.lager-upd-glow-outer-c3 {
+    background-color: rgba(234, 179, 8, 0.07);
+}
+
+.lager-upd-glow-c3 {
+    background-color: rgba(234, 179, 8, 0.22);
+}
+
+.lager-upd-pill-c4 {
+    background-color: #F97316;
+}
+
+.lager-upd-pill-c4:hover {
+    background-color: #FA9650;
+}
+
+.lager-upd-glow-outer-c4 {
+    background-color: rgba(249, 115, 22, 0.07);
+}
+
+.lager-upd-glow-c4 {
+    background-color: rgba(249, 115, 22, 0.22);
+}
+
+.lager-upd-pill-c5 {
+    background-color: #E11D48;
+}
+
+.lager-upd-pill-c5:hover {
+    background-color: #E85575;
+}
+
+.lager-upd-glow-outer-c5 {
+    background-color: rgba(225, 29, 72, 0.07);
+}
+
+.lager-upd-glow-c5 {
+    background-color: rgba(225, 29, 72, 0.22);
+}
+
+.lager-upd-pill-c6 {
+    background-color: #EC4899;
+}
+
+.lager-upd-pill-c6:hover {
+    background-color: #F075B2;
+}
+
+.lager-upd-glow-outer-c6 {
+    background-color: rgba(236, 72, 153, 0.07);
+}
+
+.lager-upd-glow-c6 {
+    background-color: rgba(236, 72, 153, 0.22);
+}
+
+.lager-upd-pill-c7 {
+    background-color: #3B82F6;
+}
+
+.lager-upd-pill-c7:hover {
+    background-color: #6CA1F8;
+}
+
+.lager-upd-glow-outer-c7 {
+    background-color: rgba(59, 130, 246, 0.07);
+}
+
+.lager-upd-glow-c7 {
+    background-color: rgba(59, 130, 246, 0.22);
+}
+
+.lager-upd-pill-c8 {
+    background-color: #FFFFFF;
+}
+
+.lager-upd-pill-c8:hover {
+    background-color: #FFFFFF;
+}
+
+.lager-upd-glow-outer-c8 {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.lager-upd-glow-c8 {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.lager-upd-pill-text-dark {
+    text-color: #120E1C;
+}

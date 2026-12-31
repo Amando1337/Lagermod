@@ -1,0 +1,171 @@
+// Shared setup of every Minecraft version project. Applied after the Loom plugin.
+def common = rootProject.file('common/src')
+def addon = rootProject.file('../core/src/main')
+def sharedDir = layout.buildDirectory.dir('generated/shared')
+
+version = "${rootProject.property('mod_version')}+${project.property('minecraft_version')}"
+group = 'de.amando'
+base.archivesName = 'lagermod'
+
+sourceSets {
+	main {
+		java.srcDir("${common}/main/java")
+		resources.srcDir("${common}/main/resources")
+		// The addon itself, see copyShared
+		java.srcDir(sharedDir)
+	}
+}
+
+// Starts a real Minecraft, uses the mod and takes pictures (runClientGameTest in GitHub Actions)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'lagermod-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+sourceSets {
+	gametest {
+		java.srcDir("${common}/gametest/java")
+		resources.srcDir("${common}/gametest/resources")
+	}
+}
+
+// All of LagerMod comes straight from the LabyMod addon in ../core, so a change there also reaches
+// the Fabric version. Only LabyMod's API is replaced: the package de.amando.lagermod.laby holds the
+// same classes, written for Fabric. The storage gets its own folder.
+def replacements = [
+	'LagerAddon.java': [
+		['Paths.get("labymod-neo", "configs", "kistenlagermod")', 'Paths.get("config", "lagermod")'],
+		// There is no older Fabric version whose storage could be taken over
+		['Paths.get("config", "labymod", "kistenlager.json")', 'Paths.get("config", "lagermod", "alt.json")']
+	],
+	'ItemNames.java': [
+		['"/assets/kistenlagermod/item_aliases.txt"', '"/assets/lagermod/item_aliases.txt"']
+	],
+	'Startbild.java': [
+		['"/assets/kistenlagermod/startbild/logo.png"', '"/assets/lagermod/startbild/logo.png"']
+	],
+	'StartbildSetting.java': [
+		['Paths.get("labymod-neo", "configs", "kistenlagermod", "startbild.json")',
+			'Paths.get("config", "lagermod", "startbild.json")']
+	],
+	'StartbildPreview.java': [
+		['ResourceLocation.create("kistenlagermod",', 'ResourceLocation.create("lagermod",']
+	],
+	'HudEditorActivity.java': [
+		['de.amando.lagermod.core.startbild.StartbildPreview.IMAGE,',
+			'de.amando.lagermod.startbild.StartbildIcon.ICON,']
+	]
+]
+def copyShared = tasks.register('copyShared', Sync) {
+	from("${addon}/java")
+	into sharedDir
+	filteringCharset = 'UTF-8'
+	inputs.property 'replacements', replacements.toString()
+	filter { it.replace('net.labymod.api', 'de.amando.lagermod.laby') }
+	doLast {
+		replacements.each { name, pairs ->
+			def file = fileTree(sharedDir).filter { it.name == name }.singleFile
+			def text = file.getText('UTF-8')
+			pairs.each { pair ->
+				if (!text.contains(pair[0])) {
+					throw new GradleException("${name} no longer contains ${pair[0]}")
+				}
+				text = text.replace(pair[0], pair[1])
+			}
+			file.setText(text, 'UTF-8')
+		}
+		// The start screen section is the last one in the addon, here it comes second
+		def editor = fileTree(sharedDir).filter { it.name == 'HudEditorActivity.java' }.singleFile
+		def code = editor.getText('UTF-8')
+		def lastRow = 'new HintRow("startbildHint"));\n'
+		int start = code.indexOf('    this.rows.add(new SectionRow("startbild",')
+		int end = code.indexOf(lastRow) + lastRow.length()
+		int target = code.indexOf('    this.rows.add(new SectionRow("position",')
+		if (start < 0 || end < start || target < 0 || target > start) {
+			throw new GradleException('HudEditorActivity.java: start screen section not found')
+		}
+		editor.setText(code.substring(0, target) + code.substring(start, end) + '\n'
+			+ code.substring(target, start) + code.substring(end), 'UTF-8')
+	}
+}
+tasks.named('compileJava') { dependsOn copyShared }
+
+processResources {
+	// Texts, item short names, the icon and the style sheet also come from the addon.
+	from("${addon}/resources/assets/kistenlagermod") {
+		include 'i18n/*.json', 'item_aliases.txt', 'textures/icon.png', 'startbild/*',
+			'themes/vanilla/lss/lager.lss'
+		eachFile { it.path = it.path.replace('i18n/', 'lang/').replace('textures/', '')
+			.replace('themes/vanilla/lss/', '') }
+		includeEmptyDirs = false
+		into 'assets/lagermod'
+	}
+	def props = [
+		version   : project.version,
+		minecraft : project.property('minecraft_dep'),
+		java      : project.property('java_version')
+	]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = Integer.parseInt(project.property('java_version'))
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	def v = JavaVersion.toVersion(project.property('java_version'))
+	sourceCompatibility = v
+	targetCompatibility = v
+}
+
+jar {
+	from(rootProject.file('LICENSE')) {
+		rename { 'LICENSE_lagermod' }
+	}
+}
+
+// Writes the public API of the Minecraft and Fabric classes the mod uses to build/api-dump.txt,
+// so the code can be checked against each version (run in GitHub Actions).
+tasks.register('apiDump') {
+
+	doLast {
+		def out = layout.buildDirectory.file('api-dump.txt').get().asFile
+		out.parentFile.mkdirs()
+		def wanted = rootProject.file('dump/wanted.txt').readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') }
+		def jars = sourceSets.main.compileClasspath.files.findAll { it.name.endsWith('.jar') }
+		def text = new StringBuilder()
+		text << "=== jars\n"
+		jars.each { text << it.name << '\n' }
+		def javap = "${System.getProperty('java.home')}/bin/javap"
+		wanted.each { line ->
+			if (line.startsWith('list ')) {
+				def prefix = line.substring(5).replace('.', '/')
+				text << "=== list ${prefix}\n"
+				jars.each { jar ->
+					new java.util.zip.ZipFile(jar).withCloseable { zip ->
+						zip.entries().each { e ->
+							if (e.name.startsWith(prefix) && e.name.endsWith('.class') && !e.name.contains('$')) {
+								text << e.name << '\n'
+							}
+						}
+					}
+				}
+			} else {
+				def cp = jars.join(File.pathSeparator)
+				def proc = [javap, '-protected', '-cp', cp, line].execute()
+				def sout = new StringBuilder(), serr = new StringBuilder()
+				proc.waitForProcessOutput(sout, serr)
+				text << "=== ${line}\n" << sout << serr
+			}
+		}
+		out.text = text.toString()
+	}
+}

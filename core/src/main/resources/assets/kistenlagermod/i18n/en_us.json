@@ -341,7 +341,7 @@
   "lagermod.editor.schematicAutoImage": "Schematics: make 3D picture",
   "lagermod.schematics.making_image": "Making picture …",
   "lagermod.editor.schematicImageTag": "Schematics: show where the picture is from",
-  "lagermod.schematics.source.pro_litematica": "Picture: Pro-Litematica",
+  "lagermod.schematics.source.pro_schematic_tool": "Picture: ProSchematicTool",
   "lagermod.schematics.source.lagermod": "Picture: LagerMod",
   "lagermod.schematics.source.own": "Picture: own",
   "lagermod.schematics.total": "%s blocks in total, %s kinds",

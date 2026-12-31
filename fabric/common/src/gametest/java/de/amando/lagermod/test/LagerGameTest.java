@@ -206,8 +206,8 @@ public final class LagerGameTest implements FabricClientGameTest {
     writeHut();
     this.press(Keys.F8);
     this.clickText("lagermod.tab.schematics");
-    Path hut = SCHEMATICS.resolve("huette.lagermod.png");
-    Path tower = SCHEMATICS.resolve("turm.lagermod.png");
+    Path hut = SCHEMATICS.resolve("huette.schem.lagermod.png");
+    Path tower = SCHEMATICS.resolve("turm.nbt.lagermod.png");
     this.game.waitFor(client -> Files.isRegularFile(hut) && Files.isRegularFile(tower), 200);
     this.game.waitTicks(20);
     this.picture("75-schematic-bilder");
@@ -224,7 +224,7 @@ public final class LagerGameTest implements FabricClientGameTest {
     this.expectWindow(false);
     this.check(java.util.Arrays.equals(own, Files.readAllBytes(SCHEMATICS.resolve("haus.png"))),
         "Das eigene Bild wurde geändert");
-    this.check(Files.notExists(SCHEMATICS.resolve("haus.lagermod.png")),
+    this.check(Files.notExists(SCHEMATICS.resolve("haus.schem.lagermod.png")),
         "Trotz eigenem Bild wurde ein zweites gemacht");
     BufferedImage image = ImageIO.read(hut.toFile());
     this.check(image.getWidth() >= 160 && image.getHeight() >= 90, "Das 3D-Bild ist zu klein");

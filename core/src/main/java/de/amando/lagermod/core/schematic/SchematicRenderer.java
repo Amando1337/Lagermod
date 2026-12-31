@@ -26,8 +26,8 @@ public final class SchematicRenderer {
   }
 
   /**
-   * Erzeugt das Bild und speichert es als "<name>.lagermod.png" (eigener Name, damit
-   * Pro-Litematica sein eigenes Bild weiter zeigt). Gibt die Datei zurück oder null.
+   * Erzeugt das Bild und speichert es als "<datei>.lagermod.png" (eigener Name, damit
+   * ProSchematicTool sein eigenes Bild weiter zeigt). Gibt die Datei zurück oder null.
    */
   public static Path createImage(Path schematic) throws IOException {
     SchematicReader.Grid grid = SchematicReader.readGrid(schematic);
@@ -42,13 +42,13 @@ public final class SchematicRenderer {
     if (image == null) {
       return null;
     }
-    Path target = schematic.getParent().resolve(SchematicLibrary.baseName(schematic)
+    // Ganzer Dateiname, damit "2630.litematic" und "2630.schematic" je ein eigenes Bild haben
+    Path target = schematic.getParent().resolve(schematic.getFileName()
         + SchematicLibrary.OWN_IMAGE);
     if (Files.exists(target)) {
       return target;
     }
-    Path temp = schematic.getParent().resolve(SchematicLibrary.baseName(schematic)
-        + ".lagermod-tmp");
+    Path temp = schematic.getParent().resolve(schematic.getFileName() + ".lagermod-tmp");
     ImageIO.write(image, "png", temp.toFile());
     try {
       Files.move(temp, target);

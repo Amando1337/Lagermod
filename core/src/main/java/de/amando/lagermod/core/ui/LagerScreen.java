@@ -2150,7 +2150,8 @@ public class LagerScreen extends SimpleActivity {
           row.addChild(thumb);
         } else {
           boolean making = this.addon.configuration().schematicAutoImage().get()
-              && SchematicImages.generate(file, this::reloadSchematics);
+              && SchematicImages.generate(file, this.addon.logger(),
+              this::reloadSchematics);
           ComponentWidget none = ComponentWidget.component(Component.translatable(making
               ? "lagermod.schematics.making_image" : "lagermod.schematics.no_image"));
           none.addId("lager-schem-thumb-empty");
@@ -2170,7 +2171,7 @@ public class LagerScreen extends SimpleActivity {
           labelText = Component.empty().append(labelText).append(Component.text("  "))
               .append(Component.translatable("lagermod.schematics.source."
                   + source.name().toLowerCase(java.util.Locale.ROOT)).color(net.labymod.api.client.component.format.TextColor.color(
-                  source == SchematicLibrary.ImageSource.PRO_LITEMATICA ? 0x22D3EE
+                  source == SchematicLibrary.ImageSource.PRO_SCHEMATIC_TOOL ? 0x22D3EE
                       : source == SchematicLibrary.ImageSource.LAGERMOD ? 0xC084FC : 0xB4B4C4)));
         }
       }
@@ -2230,7 +2231,8 @@ public class LagerScreen extends SimpleActivity {
         picture.addId("lager-schem-image");
         top.addEntry(picture);
       } else if (this.addon.configuration().schematicAutoImage().get()
-          && SchematicImages.generate(file, this::reloadSchematics)) {
+          && SchematicImages.generate(file, this.addon.logger(),
+              this::reloadSchematics)) {
         ComponentWidget making = ComponentWidget.component(Component.translatable(
             "lagermod.schematics.making_image"));
         making.addId("lager-schem-thumb-empty");
